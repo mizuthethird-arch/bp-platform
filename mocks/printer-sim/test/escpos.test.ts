@@ -53,6 +53,10 @@ describe('parseTicket', () => {
     expect(ticket(escpos.align(value), escpos.text('x')).lines[0]).toMatchObject({ align });
   });
 
+  it('uses left for an alignment value it does not know', () => {
+    expect(ticket(escpos.align(9), escpos.text('x')).lines[0]).toMatchObject({ align: 'left' });
+  });
+
   it('prints text that has no line feed at the end of the stream', () => {
     expect(ticket(Buffer.from('sin salto')).lines).toMatchObject([{ text: 'sin salto' }]);
   });
@@ -60,6 +64,7 @@ describe('parseTicket', () => {
   it('accepts the full cut and the cut with feed', () => {
     expect(ticket(escpos.text('a'), escpos.fullCut).cut).toBe(true);
     expect(ticket(escpos.text('a'), escpos.cut).cut).toBe(true);
+    expect(ticket(escpos.text('a'), Buffer.from([0x1d, 0x56, 0x41, 0x03])).cut).toBe(true);
   });
 
   it('has no cut when the stream does not send one', () => {

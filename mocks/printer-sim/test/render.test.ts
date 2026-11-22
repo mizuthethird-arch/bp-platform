@@ -22,7 +22,8 @@ describe('renderPng', () => {
   it('draws bold text with more dark pixels and a wider letter with a bigger size', () => {
     const plain = png(escpos.text('H')).darkCount();
     expect(png(escpos.bold(true), escpos.text('H')).darkCount()).toBeGreaterThan(plain);
-    expect(png(escpos.size(0x10), escpos.text('H')).darkIn(24, 0, 60, 30)).toBe(true);
+    expect(png(escpos.text('H')).darkIn(12, 0, 24, 40)).toBe(false);
+    expect(png(escpos.size(0x10), escpos.text('H')).darkIn(12, 0, 24, 40)).toBe(true);
   });
 
   it('draws different pixels for different characters and for accents', () => {

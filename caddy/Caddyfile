@@ -27,3 +27,9 @@ https://pay.bp.localhost {
 
 	reverse_proxy payments-sim:4010
 }
+
+https://printer.bp.localhost {
+	tls internal
+
+	reverse_proxy printer-sim:4020
+}

@@ -1,3 +1,4 @@
+import { connect } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createRegistry, parsePrinters } from '../src/domain/printers.ts';
 import { escpos, readPng, sendRaw, startSim } from './helpers.ts';
@@ -46,6 +47,22 @@ describe('TCP listener', () => {
   });
 });
 
+describe('TCP listener errors', () => {
+  it('survives a client that resets the connection and keeps printing', async () => {
+    await new Promise<void>((resolve) => {
+      const socket = connect(sim.barPort, '127.0.0.1', () => {
+        socket.write(Buffer.from('partial'));
+        socket.resetAndDestroy();
+      });
+      socket.on('error', () => undefined);
+      socket.on('close', () => resolve());
+    });
+    await sendRaw(sim.barPort, receipt('despues'));
+    const found = await sim.waitForJobs(1);
+    expect(found.some((job) => job.text.startsWith('despues'))).toBe(true);
+  });
+});
+
 describe('GET /jobs', () => {
   it('lists the newest ticket first and keeps only the last 50 per printer', async () => {
     const registry = createRegistry(['bar'], 3);
@@ -58,6 +75,14 @@ describe('GET /jobs', () => {
     const full = createRegistry(['bar']);
     for (let index = 0; index < 51; index += 1) full.addJob('bar', receipt(String(index)));
     expect(full.jobs('bar')).toHaveLength(50);
+  });
+
+  it('answers 400 when the printer query is repeated', async () => {
+    expect((await sim.get('/jobs?printer=bar&printer=kitchen')).status).toBe(400);
+  });
+
+  it('is ready', async () => {
+    expect((await sim.get('/readyz')).status).toBe(200);
   });
 
   it('answers 404 for a printer that does not exist', async () => {
