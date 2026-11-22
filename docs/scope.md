@@ -40,3 +40,14 @@ Bar Praza is a bar in Galicia (Spain). Languages: es and gl. Money: integer cent
 | Table QR ordering | v1 is pickup only; ordering at the table is a different flow. |
 | Reservations | Not needed to take pickup orders; kept out to protect the v1 date. |
 | Aggregators (P15) | Third-party delivery platforms need their own integrations and contracts. |
+
+## 3. Operating rules (PENDING client confirmation)
+
+These values are assumptions taken from the seed data. They are not confirmed until the client answers `docs/client-confirmation.md`.
+
+| Rule | Assumed value | Confirmed by client |
+| --- | --- | --- |
+| Opening hours | Fri-Sun 12:00-02:00 (Europe/Madrid) | pending |
+| Minimum preparation time | 20 minutes | pending |
+| Pickup capacity | 4 orders per 15-minute slot | pending |
+| Languages | es and gl | pending |
