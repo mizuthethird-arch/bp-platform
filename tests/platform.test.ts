@@ -19,8 +19,8 @@ function healthOf(service: string): string {
 function mysqlAs(user: string, sql: string) {
   return spawnSync(
     'docker',
-    ['compose', 'exec', '-T', '-e', `MYSQL_PWD=${password(`db_password_${user}`)}`, 'mysql', 'mysql', `-u${user}`, '--force', '-e', sql],
-    { encoding: 'utf8' },
+    ['compose', 'exec', '-T', '-e', `MYSQL_PWD=${password(`db_password_${user}`)}`, 'mysql', 'mysql', `-u${user}`, '--force'],
+    { encoding: 'utf8', input: sql },
   );
 }
 
@@ -45,7 +45,7 @@ describe('platform', () => {
     const others = SERVICES_WITH_DB.filter((other) => other !== service);
     const own = mysqlAs(service, `USE ${service};`);
     expect(own.status).toBe(0);
-    const result = mysqlAs(service, others.map((other) => `USE ${other};`).join(' '));
+    const result = mysqlAs(service, others.map((other) => `USE ${other};`).join('\n'));
     const denied = result.stderr.match(/ERROR 1044/g) ?? [];
     expect(denied).toHaveLength(others.length);
   }, 30000);
