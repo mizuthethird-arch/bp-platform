@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
 
 REPOS="${BP_REPOS_DIR:-..}"
-INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs seaweedfs-init mailpit oauth wiremock payments-sim push-sink printer-sim lgtm verdaccio"
+INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs seaweedfs-init mailpit oauth wiremock payments-sim push-sink printer-sim lgtm verdaccio legacy"
 FULL_MOCKS="stripe-mock"
 CORE="gateway identity venue realtime catalog ordering payments reports notify customers content ops"
 FULL="inventory fiscal growth booking staffing hardware channels intel procurement"
