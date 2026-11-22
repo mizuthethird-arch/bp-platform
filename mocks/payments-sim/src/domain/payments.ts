@@ -47,3 +47,17 @@ export function settle(session: Session, status: 'paid' | 'failed'): void {
   if (session.status !== 'open') throw new DomainError('conflict', `Session already ${session.status}`);
   session.status = status;
 }
+
+export type Refund = { id: string; session_id: string; amount_cents: number; status: 'succeeded' };
+
+/** Refunds the requested amount, or what is left when none is given. Only a paid session can be refunded. */
+export function refund(session: Session, requested?: number): Refund {
+  if (session.status !== 'paid') throw new DomainError('conflict', 'Only a paid session can be refunded');
+  const remaining = session.amount_cents - session.refunded_cents;
+  const amount = requested ?? remaining;
+  if (amount < 1 || amount > remaining) {
+    throw new DomainError('invalid', `amount_cents must be a whole number between 1 and ${remaining}`);
+  }
+  session.refunded_cents += amount;
+  return { id: `re_${randomUUID()}`, session_id: session.id, amount_cents: amount, status: 'succeeded' };
+}

@@ -1,11 +1,11 @@
 import { AppError, createService, type ErrorCode } from '@barpraza/service-kit';
 import type { Express, Request, RequestHandler, Response } from 'express';
 import type { z } from 'zod';
-import { createSession, DomainError, settle, type Session } from '../../domain/payments.js';
+import { createSession, DomainError, refund, settle, type Refund, type Session } from '../../domain/payments.js';
 import { buildEvent } from '../../domain/signing.js';
 import { deliver } from '../providers/webhook.js';
 import { challengePage, checkoutPage, resultPage } from './pages.js';
-import { createSessionSchema } from './schemas.js';
+import { createSessionSchema, refundSchema } from './schemas.js';
 
 export type PaymentsSimOptions = { publicUrl: string; webhookSecret: string; webhookUrl?: string | undefined };
 
@@ -42,6 +42,7 @@ function parseBody<T extends z.ZodType>(schema: T, body: unknown): z.infer<T> {
  */
 export function buildApp(options: PaymentsSimOptions): Express {
   const sessions = new Map<string, Session>();
+  const refundsByKey = new Map<string, Refund>();
 
   const find = (id: string): Session => {
     const session = sessions.get(id);
@@ -67,6 +68,26 @@ export function buildApp(options: PaymentsSimOptions): Express {
       res.type('html').send(resultPage(session, status));
     });
 
+  const createRefund = guard(async (req, res) => {
+    const key = req.header('idempotency-key');
+    const first = key ? refundsByKey.get(key) : undefined;
+    if (first) {
+      res.status(201).json(first);
+      return;
+    }
+    const body = parseBody(refundSchema, req.body);
+    const session = find(body.session_id);
+    const done = refund(session, body.amount_cents);
+    if (key) refundsByKey.set(key, done);
+    await notify('refund.succeeded', {
+      refund_id: done.id,
+      session_id: session.id,
+      amount_cents: done.amount_cents,
+      currency: session.currency,
+    });
+    res.status(201).json(done);
+  });
+
   return createService({
     serviceName: 'payments-sim',
     ping: async () => true,
@@ -82,6 +103,8 @@ export function buildApp(options: PaymentsSimOptions): Express {
           res.json(find(String(req.params.id)));
         }),
       );
+
+      app.post('/v1/refunds', createRefund);
 
       app.get(
         '/s/:id',

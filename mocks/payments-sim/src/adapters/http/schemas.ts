@@ -11,3 +11,8 @@ export const createSessionSchema = z.object({
   method: z.enum(METHODS),
   return_url: webUrl.optional(),
 });
+
+export const refundSchema = z.object({
+  session_id: z.string(),
+  amount_cents: z.number().int().min(1).optional(),
+});
