@@ -732,7 +732,34 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  e2e:
+    profiles: [e2e]
+    build:
+      context: ./e2e
+    working_dir: /work
+    environment:
+      E2E_BASE_URL: https://bp.localhost
+      E2E_CADDY_HOST: caddy
+      MAILPIT_URL: http://mailpit:8025
+      WIREMOCK_URL: http://wiremock:8080
+      PUSH_SINK_URL: http://push-sink:4030
+      PRINTER_SIM_URL: http://printer-sim:4020
+    volumes:
+      - ./:/work
+      - e2e-node-modules:/work/node_modules
+      - caddy-data:/caddy-data:ro
+    command: ["sh", "e2e/run.sh"]
+    depends_on:
+      caddy:
+        condition: service_healthy
+      panel:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    restart: "no"
+
 volumes:
+  e2e-node-modules:
   legacy-node-modules:
   panel-node-modules:
   verdaccio-storage:

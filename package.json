@@ -6,6 +6,7 @@
   "scripts": {
     "gen-secrets": "node scripts/run-gen-secrets.ts",
     "test": "vitest run",
+    "e2e": "playwright test -c e2e/playwright.config.ts",
     "coverage": "vitest run --coverage",
     "test-platform": "vitest run --config vitest.platform.config.ts",
     "typecheck": "tsc --noEmit",
@@ -13,12 +14,14 @@
   },
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.1175.0",
+    "@playwright/test": "1.65.1",
     "@types/node": "26.6.6",
     "@types/nodemailer": "^8.0.2",
     "@vitest/coverage-v8": "5.1.1",
     "nodemailer": "^7.0.13",
     "typescript": "6.0.3",
     "vitest": "5.1.1",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   }
 }

@@ -8,3 +8,4 @@ secrets/
 mysql/init/01-databases.sql
 *.pem
 caddy/root.crt
+e2e/artifacts

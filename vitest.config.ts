@@ -5,7 +5,7 @@ export default defineConfig({
     include: ['test/**/*.test.ts', 'mocks/payments-sim/test/**/*.test.ts', 'mocks/push-sink/test/**/*.test.ts', 'mocks/printer-sim/test/**/*.test.ts'],
     coverage: {
       provider: 'v8',
-      include: ['scripts/**/*.ts'],
+      include: ['scripts/**/*.ts', 'e2e/helpers/**/*.ts'],
       exclude: ['scripts/run-gen-secrets.ts', 'scripts/run-gen-rabbit-definitions.ts', 'scripts/run-hook.ts'],
       thresholds: { lines: 98, branches: 98, functions: 98, statements: 98 },
     },

@@ -94,3 +94,11 @@ Measured with the infra running (idle): about 1.5 GB (MySQL 0.5, ClickHouse 0.4,
 | A service build fails to install `@barpraza/*` | Verdaccio is empty (after `make reset`) or not healthy. Check `make ps` and republish the packages |
 | `up` times out waiting for lgtm or mysql | First start pulls images and initialises databases. Run `make up` again; check `make logs s=mysql` |
 | Containers are killed or very slow | Docker has too little RAM. See the RAM section |
+
+## Seed and e2e (T026)
+
+`make seed` loads the monolith reference data and then runs `pnpm seed` in each service whose `bp-<service>` repo exists, in dependency order. Every seed is idempotent and refuses `NODE_ENV=production`. `seed/fixtures.json` holds the Bar Praza venue, the roles owner, floor and kitchen and the test users owner@, sala@ and cocina@barpraza.test, with fixed ids, for the services that load it. The monolith still seeds its own accounts (encargado@, sala@, cocina@example.com), and the smoke spec signs in with those.
+
+`make e2e` runs the Playwright suite in `e2e/` headless inside a container (`mcr.microsoft.com/playwright`, pinned in `e2e/Dockerfile`) that trusts the Caddy CA. The stack must be up. On failure, traces are kept in `e2e/artifacts/traces` and the logs of every service in `e2e/artifacts/service-logs.log`. `e2e/helpers` reads Mailpit, WireMock, push-sink and printer-sim. Without `make`: `bash scripts/platform.sh e2e`.
+
+The smoke spec requests and verifies the 6-digit code through fetch calls from the page, because the panel reads the CSRF cookie as `bp_csrf` and the monolith sets `__Host-bp_csrf` (T027), so the panel's own code form gets a 403.
