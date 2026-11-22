@@ -19,14 +19,14 @@ describe('compose.yaml infra', () => {
   });
 
   it('uses the images the platform asks for', () => {
-    const images = INFRA.map((name) => compose.services[name].image ?? '');
-    expect(images.join(' ')).toMatch(/mysql:8\.4/);
-    expect(images.join(' ')).toMatch(/rabbitmq:4-management/);
-    expect(images.join(' ')).toMatch(/valkey\/valkey:8/);
-    expect(images.join(' ')).toMatch(/clickhouse\/clickhouse-server:/);
-    expect(images.join(' ')).toMatch(/chrislusf\/seaweedfs:/);
-    expect(images.join(' ')).toMatch(/grafana\/otel-lgtm:/);
-    expect(images.join(' ')).toMatch(/caddy:2/);
+    const images = INFRA.map((name) => compose.services[name].image ?? '').join(' ');
+    expect(images).toMatch(/mysql:8\.4/);
+    expect(images).toMatch(/rabbitmq:4-management/);
+    expect(images).toMatch(/valkey\/valkey:8/);
+    expect(images).toMatch(/clickhouse\/clickhouse-server:/);
+    expect(images).toMatch(/chrislusf\/seaweedfs:/);
+    expect(images).toMatch(/grafana\/otel-lgtm:/);
+    expect(images).toMatch(/caddy:2/);
   });
 
   it('binds every published port to 127.0.0.1', () => {
@@ -36,10 +36,10 @@ describe('compose.yaml infra', () => {
   });
 
   it('exposes the RabbitMQ management UI on 127.0.0.1:15672', () => {
-    expect(compose.services.rabbitmq.ports).toContain('127.0.0.1:15672:15672');
+    expect(compose.services.rabbitmq?.ports).toContain('127.0.0.1:15672:15672');
   });
 
   it('gives every infra container a healthcheck', () => {
-    for (const name of INFRA) expect(compose.services[name].healthcheck, name).toBeDefined();
+    for (const name of INFRA) expect(compose.services[name]?.healthcheck, name).toBeDefined();
   });
 });
