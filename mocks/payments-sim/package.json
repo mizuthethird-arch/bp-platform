@@ -1,0 +1,27 @@
+{
+  "name": "payments-sim",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.18.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx watch src/main.ts",
+    "start": "node dist/main.js",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@barpraza/service-kit": "0.4.1",
+    "express": "5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.6",
+    "@vitest/coverage-v8": "5.1.1",
+    "tsx": "4.21.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.1"
+  }
+}

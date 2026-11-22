@@ -34,6 +34,7 @@ describe('scripts/platform.sh', () => {
     }
     expect(line.split(' ')).not.toContain('identity');
     expect(line.split(' ')).not.toContain('fiscal');
+    expect(line.split(' ')).not.toContain('stripe-mock');
     expect(err).toContain('skipping identity');
   });
 
@@ -51,6 +52,7 @@ describe('scripts/platform.sh', () => {
     expect(line).toContain('--profile core --profile full up -d --wait');
     expect(line.split(' ')).toContain('fiscal');
     expect(line.split(' ')).toContain('gateway');
+    expect(line.split(' ')).toContain('stripe-mock');
   });
 
   it('down and reset take both profiles, and reset wipes volumes', () => {
@@ -125,7 +127,7 @@ describe('scripts/platform.sh hook', () => {
 
   it('starts the mock providers with the infra', () => {
     const line = dockerLines(platform('up').out)[0];
-    for (const name of ['mailpit', 'oauth', 'wiremock']) expect(line.split(' ')).toContain(name);
+    for (const name of ['mailpit', 'oauth', 'wiremock', 'payments-sim']) expect(line.split(' ')).toContain(name);
   });
 
   it('has a hook target in the Makefile', () => {

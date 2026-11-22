@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const MOCK_IDS = ['mail', 's3', 'oauth-google', 'sms-whatsapp', 'aeat', 'aggregators', 'google-business', 'instagram', 'weather', 'fixtures', 'ocr', 'claude-api'];
+const MOCK_IDS = ['mail', 's3', 'oauth-google', 'sms-whatsapp', 'aeat', 'aggregators', 'google-business', 'instagram', 'weather', 'fixtures', 'ocr', 'claude-api', 'payments-sim', 'stripe-mock'];
 const doc = readFileSync('docs/mocks.md', 'utf8');
 
 describe('docs/mocks.md', () => {
@@ -17,4 +17,13 @@ describe('docs/mocks.md', () => {
   it('explains make hook', () => {
     expect(doc).toContain('make hook p=');
   });
+});
+
+describe('docs/mocks.md payments', () => {
+  it.each(['/v1/checkout-sessions', '/v1/refunds', '/v1/webhook-samples', 'pay.bp.localhost', 'PAYMENTS_SIM_WEBHOOK_SECRET', '12111'])(
+    'explains %s',
+    (text) => {
+      expect(doc).toContain(text);
+    },
+  );
 });
