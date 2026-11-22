@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+export MSYS_NO_PATHCONV=1
+
+REPOS="${BP_REPOS_DIR:-..}"
+INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs lgtm verdaccio"
+CORE="gateway identity venue realtime catalog ordering payments reports notify customers content ops"
+FULL="inventory fiscal growth booking staffing hardware channels intel procurement"
+WITH_DB="identity venue catalog ordering reports payments inventory customers content notify ops fiscal growth booking staffing hardware channels intel procurement"
+ALL_PROFILES="--profile core --profile full"
+
+run() {
+  if [ -n "${PLATFORM_DRY_RUN:-}" ]; then echo "$*"; else "$@"; fi
+}
+
+fail() {
+  echo "$1" >&2
+  exit 1
+}
+
+is_in() {
+  case " $2 " in *" $1 "*) return 0 ;; *) return 1 ;; esac
+}
+
+existing() {
+  for name in "$@"; do
+    if [ -d "$REPOS/bp-$name" ]; then echo "$name"; else echo "skipping $name: $REPOS/bp-$name does not exist yet" >&2; fi
+  done
+}
+
+ensure_secrets() {
+  if [ ! -f secrets/mysql_root_password.txt ] || [ ! -f mysql/init/01-databases.sql ]; then
+    run bash scripts/secrets.sh
+  fi
+}
+
+up() {
+  ensure_secrets
+  # shellcheck disable=SC2086
+  run docker compose $1 up -d --wait $INFRA $(existing $2)
+}
+
+trust_ca() {
+  run docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt caddy/root.crt
+  case "$(uname -s)" in
+    MINGW* | MSYS* | CYGWIN*) run certutil -user -addstore Root "$(cygpath -w caddy/root.crt 2>/dev/null || echo caddy/root.crt)" ;;
+    Darwin) run security add-trusted-cert -d -r trustRoot -k "$HOME/Library/Keychains/login.keychain-db" caddy/root.crt ;;
+    *)
+      run sudo cp caddy/root.crt /usr/local/share/ca-certificates/bp-caddy-root.crt
+      run sudo update-ca-certificates
+      ;;
+  esac
+  echo "Restart the browser. Firefox keeps its own store: import caddy/root.crt in Settings > Certificates."
+}
+
+target="${1:-}"
+service="${2:-}"
+
+case "$target" in
+  up) up "--profile core" "$CORE" ;;
+  up-full) up "$ALL_PROFILES" "$CORE $FULL" ;;
+  down) run docker compose $ALL_PROFILES down ;;
+  reset) run docker compose $ALL_PROFILES down -v --remove-orphans ;;
+  ps) run docker compose $ALL_PROFILES ps ;;
+  logs)
+    [ -n "$service" ] || fail "usage: make logs s=<service>"
+    is_in "$service" "$INFRA $CORE $FULL" || fail "unknown service: $service"
+    run docker compose $ALL_PROFILES logs -f --tail 100 "$service"
+    ;;
+  migrate)
+    [ -n "$service" ] || fail "usage: make migrate s=<service>"
+    is_in "$service" "$WITH_DB" || fail "$service has no database to migrate"
+    run docker compose $ALL_PROFILES run --rm -e "DB_USER=${service}_migrator" -e DB_PASSWORD_FILE=/run/secrets/db_migrator_password "$service" pnpm migrate up
+    ;;
+  trust-ca) trust_ca ;;
+  secrets) run bash scripts/secrets.sh ;;
+  test-platform)
+    run env CI=true pnpm install --frozen-lockfile
+    run pnpm test-platform
+    ;;
+  seed | e2e) fail "make $target is added by T026 (seed data and the e2e harness)" ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | secrets | test-platform | seed | e2e" ;;
+esac

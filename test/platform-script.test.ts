@@ -1,0 +1,113 @@
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+let repos = '';
+
+beforeEach(() => {
+  repos = mkdtempSync(join(tmpdir(), 'bp-repos-'));
+  for (const name of ['bp-gateway', 'bp-ops', 'bp-fiscal']) mkdirSync(join(repos, name));
+});
+
+afterEach(() => rmSync(repos, { recursive: true, force: true }));
+
+function platform(...args: string[]) {
+  const result = spawnSync('bash', ['scripts/platform.sh', ...args], {
+    encoding: 'utf8',
+    env: { ...process.env, PLATFORM_DRY_RUN: '1', BP_REPOS_DIR: repos },
+  });
+  return { status: result.status, out: result.stdout, err: result.stderr };
+}
+
+const dockerLines = (out: string) => out.split('\n').filter((line) => line.startsWith('docker compose'));
+
+describe('scripts/platform.sh', () => {
+  it('up starts the infra and only the core services whose repo exists', () => {
+    const { status, out, err } = platform('up');
+    expect(status).toBe(0);
+    const [line] = dockerLines(out);
+    expect(line).toContain('--profile core up -d --wait');
+    for (const name of ['caddy', 'mysql', 'rabbitmq', 'valkey', 'clickhouse', 'seaweedfs', 'lgtm', 'verdaccio', 'gateway', 'ops']) {
+      expect(line.split(' ')).toContain(name);
+    }
+    expect(line.split(' ')).not.toContain('identity');
+    expect(line.split(' ')).not.toContain('fiscal');
+    expect(err).toContain('skipping identity');
+  });
+
+  it('up does not fail when no service repo exists', () => {
+    rmSync(join(repos, 'bp-gateway'), { recursive: true });
+    rmSync(join(repos, 'bp-ops'), { recursive: true });
+    const { status, out } = platform('up');
+    expect(status).toBe(0);
+    expect(dockerLines(out)[0]).toContain('mysql');
+  });
+
+  it('up-full adds the full services that exist', () => {
+    const { out } = platform('up-full');
+    const line = dockerLines(out)[0];
+    expect(line).toContain('--profile core --profile full up -d --wait');
+    expect(line.split(' ')).toContain('fiscal');
+    expect(line.split(' ')).toContain('gateway');
+  });
+
+  it('down and reset take both profiles, and reset wipes volumes', () => {
+    expect(dockerLines(platform('down').out)[0]).toBe('docker compose --profile core --profile full down');
+    expect(dockerLines(platform('reset').out)[0]).toBe('docker compose --profile core --profile full down -v --remove-orphans');
+  });
+
+  it('ps and logs call docker compose', () => {
+    expect(dockerLines(platform('ps').out)[0]).toBe('docker compose --profile core --profile full ps');
+    expect(dockerLines(platform('logs', 'ops').out)[0]).toBe('docker compose --profile core --profile full logs -f --tail 100 ops');
+  });
+
+  it('logs and migrate need a service name', () => {
+    expect(platform('logs').status).toBe(1);
+    expect(platform('migrate').status).toBe(1);
+  });
+
+  it('migrate runs the service migrate job as its migrator user', () => {
+    const { out } = platform('migrate', 'ordering');
+    expect(dockerLines(out)[0]).toBe(
+      'docker compose --profile core --profile full run --rm -e DB_USER=ordering_migrator -e DB_PASSWORD_FILE=/run/secrets/db_migrator_password ordering pnpm migrate up',
+    );
+  });
+
+  it('rejects a service that does not exist and services without a database', () => {
+    expect(platform('migrate', 'nope').status).toBe(1);
+    expect(platform('logs', 'nope').status).toBe(1);
+    expect(platform('migrate', 'gateway').status).toBe(1);
+  });
+
+  it('says seed and e2e are not available yet', () => {
+    for (const target of ['seed', 'e2e']) {
+      const { status, err } = platform(target);
+      expect(status).toBe(1);
+      expect(err).toContain('T026');
+    }
+  });
+
+  it('rejects an unknown target with the list of targets', () => {
+    const { status, err } = platform('nope');
+    expect(status).toBe(1);
+    expect(err).toContain('usage:');
+  });
+});
+
+describe('Makefile', () => {
+  const makefile = readFileSync('Makefile', 'utf8');
+
+  it.each(['up', 'up-full', 'down', 'reset', 'seed', 'e2e', 'secrets', 'logs', 'ps', 'migrate', 'test-platform'])(
+    'has the %s target calling the platform script',
+    (target) => {
+      expect(makefile).toMatch(new RegExp(`^${target}:`, 'm'));
+    },
+  );
+
+  it('passes s=<svc> to logs and migrate', () => {
+    expect(makefile).toContain('bash scripts/platform.sh logs $(s)');
+    expect(makefile).toContain('bash scripts/platform.sh migrate $(s)');
+  });
+});

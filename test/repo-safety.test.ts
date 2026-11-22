@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 describe('secret safety rules', () => {
   const ignore = readFileSync('.gitignore', 'utf8').split('\n');
 
-  it.each(['.env', 'env/*.env', 'secrets/', '*.pem'])('git ignores %s', (rule) => {
+  it.each(['.env', 'env/*.env', 'secrets/', 'mysql/init/01-databases.sql', '*.pem'])('git ignores %s', (rule) => {
     expect(ignore).toContain(rule);
   });
 
