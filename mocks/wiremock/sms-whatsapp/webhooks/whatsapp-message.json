@@ -1,0 +1,27 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "dev-waba-id",
+      "changes": [
+        {
+          "field": "messages",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": { "display_phone_number": "34900000000", "phone_number_id": "dev-phone-id" },
+            "contacts": [{ "profile": { "name": "Cliente Dev" }, "wa_id": "34600000000" }],
+            "messages": [
+              {
+                "from": "34600000000",
+                "id": "wamid.DEV0000000000000000",
+                "timestamp": "1795380000",
+                "type": "text",
+                "text": { "body": "Hola" }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

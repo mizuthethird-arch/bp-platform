@@ -74,6 +74,10 @@ case "$target" in
     is_in "$service" "$WITH_DB" || fail "$service has no database to migrate"
     run docker compose $ALL_PROFILES run --rm -e "DB_USER=${service}_migrator" -e DB_PASSWORD_FILE=/run/secrets/db_migrator_password "$service" pnpm migrate up
     ;;
+  hook)
+    [ -n "$service" ] && [ -n "${3:-}" ] || fail "usage: make hook p=<provider> e=<event> (set HOOK_URL to the receiver)"
+    run node scripts/run-hook.ts "$service" "$3"
+    ;;
   trust-ca) trust_ca ;;
   secrets) run bash scripts/secrets.sh ;;
   test-platform)
@@ -81,5 +85,5 @@ case "$target" in
     run pnpm test-platform
     ;;
   seed | e2e) fail "make $target is added by T026 (seed data and the e2e harness)" ;;
-  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | secrets | test-platform | seed | e2e" ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | secrets | hook <provider> <event> | test-platform | seed | e2e" ;;
 esac
