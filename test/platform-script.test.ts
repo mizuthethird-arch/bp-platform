@@ -111,3 +111,24 @@ describe('Makefile', () => {
     expect(makefile).toContain('bash scripts/platform.sh migrate $(s)');
   });
 });
+
+describe('scripts/platform.sh hook', () => {
+  it('runs the hook simulator with the provider and event', () => {
+    const { out } = platform('hook', 'aggregators', 'uber-eats-order');
+    expect(out).toContain('node scripts/run-hook.ts aggregators uber-eats-order');
+  });
+
+  it('needs a provider and an event', () => {
+    expect(platform('hook').status).toBe(1);
+    expect(platform('hook', 'aggregators').status).toBe(1);
+  });
+
+  it('starts the mock providers with the infra', () => {
+    const line = dockerLines(platform('up').out)[0];
+    for (const name of ['mailpit', 'oauth', 'wiremock']) expect(line.split(' ')).toContain(name);
+  });
+
+  it('has a hook target in the Makefile', () => {
+    expect(readFileSync('Makefile', 'utf8')).toContain('bash scripts/platform.sh hook $(p) $(e)');
+  });
+});
