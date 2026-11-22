@@ -19,6 +19,12 @@ describe('secret safety rules', () => {
     expect(readFileSync('.gitleaks.toml', 'utf8')).toContain('useDefault = true');
   });
 
+  it('allowlists only the dev password hashes in rabbitmq/definitions.json', () => {
+    const config = readFileSync('.gitleaks.toml', 'utf8');
+    expect(config.match(/paths = \[(.*)\]/)?.[1]).toBe("'''rabbitmq/definitions\\.json'''");
+    expect(config.match(/^\[allowlist\]/gm)).toHaveLength(1);
+  });
+
   it('keeps the env examples tracked', () => {
     expect(existsSync('env/gateway.env.example')).toBe(true);
   });

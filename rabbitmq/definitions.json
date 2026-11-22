@@ -1,0 +1,326 @@
+{
+  "users": [
+    {
+      "name": "gateway",
+      "password_hash": "pnyjuAKJH57Euj2altqu3BDTnCXOMETGkFKDm4X82oJw+SOw",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "identity",
+      "password_hash": "wp20/n9zH/PUlZj9mODSyi3g8gD1ZZ07aeLcP2Jf8nfrSZBP",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "venue",
+      "password_hash": "DTZ5j1/DcpBtnMWxJOMF0oFN0OzJVM1BWLpWMCy0CMvTd2e6",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "realtime",
+      "password_hash": "/JMAbaASPmW2KxPuzWTqfaHr5YutqYXDJJacE+vGlpkgb1tj",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "catalog",
+      "password_hash": "WzG/cuxlEl15PjIQ13vGEG96y1wN67TidKHnmdeuiaoIZdE5",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "ordering",
+      "password_hash": "EXJrv8WuEW3NWoqKmakgILkGQaDmGkhCnu/x12V/H9t1713P",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "reports",
+      "password_hash": "gVFeW/QDC1GOv4O1qc/ftsliwJ+yj5iE5UTu5ccLVkQYofrT",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "payments",
+      "password_hash": "SPtwzuI/YSCSNx2cXNP5yZ1HLlfEJ8y8Z70iD/zrge5KSTCe",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "inventory",
+      "password_hash": "1d8L5SXMqGEF1T+EFlgsWg30x2pajnOijldw9W1w0G25+Dmy",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "customers",
+      "password_hash": "bHtpCGd9dyZZ0HsuYtf8az8DKaMIXH96Yi6Ax8L2C9LLqWUK",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "content",
+      "password_hash": "CgjxMd5ar9FNa837/GG9J1GJIM4zeL7CUHHYIYx6YIIKN1EO",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "notify",
+      "password_hash": "K+trq9NCTAZaAkVNoyCDarSjtTYa2jux5dJnczxpcvpmvzQa",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "ops",
+      "password_hash": "kcQGXxh6qv3I+VK1CKrmyIssxa96YGrsLvrEC0RYx3RMJNCT",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "fiscal",
+      "password_hash": "+1PGsyrZtrvTUTyxZ1EY8z31/q4NWzUghfXtthO0yTeS3jA+",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "growth",
+      "password_hash": "NQQuoxldBnuxmNmnT+991YdTr5Z/6wkT190VLfbX2kM0jG5v",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "booking",
+      "password_hash": "bJQXBM8qmOkXH8R9fgPWoN0iBZ1Twn+FYqGZJmxuyZQ11oiK",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "staffing",
+      "password_hash": "j2DkpPSCk+4QRJOytkiK0DKD0fFgxirXEypj/NguwQK5tZz6",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "hardware",
+      "password_hash": "8WY62XWSfoWEGUIegjvKR1+v0caQxS35yQX0ftlooukfrt+Y",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "channels",
+      "password_hash": "y2GGW1MUIcEOEIb5EsJJk5oyTChLSIqCVltlEHWx/nU9NBew",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "intel",
+      "password_hash": "NPZaSTXyiQPbURGSKy6H3AP15FrqcC61x5ucTn+VEb3T6Xsr",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "procurement",
+      "password_hash": "CFcVWEoJDQtqX7KVucThjwVUmMXSBiIBoXHvkMQVn/SpgqoH",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ""
+    },
+    {
+      "name": "guest",
+      "password_hash": "7D7MPjJkHfVgLsQT0/37dXZy8rUV8RBZ73G2KULdd/Nn8K8Q",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": "administrator"
+    }
+  ],
+  "vhosts": [
+    {
+      "name": "bp"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "gateway",
+      "vhost": "bp",
+      "configure": "^gateway.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|gateway.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|gateway.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "identity",
+      "vhost": "bp",
+      "configure": "^identity.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|identity.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|identity.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "venue",
+      "vhost": "bp",
+      "configure": "^venue.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|venue.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|venue.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "realtime",
+      "vhost": "bp",
+      "configure": "^realtime.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|realtime.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|realtime.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "catalog",
+      "vhost": "bp",
+      "configure": "^catalog.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|catalog.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|catalog.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "ordering",
+      "vhost": "bp",
+      "configure": "^ordering.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|ordering.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|ordering.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "reports",
+      "vhost": "bp",
+      "configure": "^reports.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|reports.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|reports.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "payments",
+      "vhost": "bp",
+      "configure": "^payments.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|payments.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|payments.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "inventory",
+      "vhost": "bp",
+      "configure": "^inventory.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|inventory.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|inventory.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "customers",
+      "vhost": "bp",
+      "configure": "^customers.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|customers.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|customers.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "content",
+      "vhost": "bp",
+      "configure": "^content.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|content.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|content.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "notify",
+      "vhost": "bp",
+      "configure": "^notify.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|notify.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|notify.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "ops",
+      "vhost": "bp",
+      "configure": "^ops.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|ops.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|ops.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "fiscal",
+      "vhost": "bp",
+      "configure": "^fiscal.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|fiscal.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|fiscal.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "growth",
+      "vhost": "bp",
+      "configure": "^growth.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|growth.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|growth.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "booking",
+      "vhost": "bp",
+      "configure": "^booking.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|booking.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|booking.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "staffing",
+      "vhost": "bp",
+      "configure": "^staffing.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|staffing.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|staffing.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "hardware",
+      "vhost": "bp",
+      "configure": "^hardware.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|hardware.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|hardware.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "channels",
+      "vhost": "bp",
+      "configure": "^channels.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|channels.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|channels.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "intel",
+      "vhost": "bp",
+      "configure": "^intel.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|intel.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|intel.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "procurement",
+      "vhost": "bp",
+      "configure": "^procurement.events(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|procurement.events(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|procurement.events(.retry.[0-9a-z]+|.dlq)?)$"
+    },
+    {
+      "user": "guest",
+      "vhost": "bp",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "bp.events",
+      "vhost": "bp",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "bp.retry",
+      "vhost": "bp",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "bp.dlq",
+      "vhost": "bp",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ]
+}
