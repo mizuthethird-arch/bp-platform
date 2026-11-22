@@ -1,12 +1,18 @@
 https://bp.localhost {
 	tls internal
 
+	handle /api/v1/console/stream {
+		reverse_proxy legacy:3000 {
+			flush_interval -1
+		}
+	}
+
 	handle /api/v1/* {
-		reverse_proxy gateway:3000
+		reverse_proxy legacy:3000
 	}
 
 	handle {
-		respond "Bar Praza platform is running. The panel is added by T027." 200
+		reverse_proxy panel:5173
 	}
 }
 

@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
 
 REPOS="${BP_REPOS_DIR:-..}"
-INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs seaweedfs-init mailpit oauth wiremock payments-sim push-sink printer-sim lgtm verdaccio"
+INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs seaweedfs-init mailpit oauth wiremock payments-sim push-sink printer-sim lgtm verdaccio legacy-migrate legacy panel"
 FULL_MOCKS="stripe-mock"
 CORE="gateway identity venue realtime catalog ordering payments reports notify customers content ops"
 FULL="inventory fiscal growth booking staffing hardware channels intel procurement"
@@ -85,6 +85,7 @@ case "$target" in
     run env CI=true pnpm install --frozen-lockfile
     run pnpm test-platform
     ;;
-  seed | e2e) fail "make $target is added by T026 (seed data and the e2e harness)" ;;
+  seed) run docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts ;;
+  e2e) fail "make e2e is added by T026 (seed data and the e2e harness)" ;;
   *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | secrets | hook <provider> <event> | test-platform | seed | e2e" ;;
 esac

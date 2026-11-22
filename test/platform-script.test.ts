@@ -83,12 +83,16 @@ describe('scripts/platform.sh', () => {
     expect(platform('migrate', 'gateway').status).toBe(1);
   });
 
-  it('says seed and e2e are not available yet', () => {
-    for (const target of ['seed', 'e2e']) {
-      const { status, err } = platform(target);
-      expect(status).toBe(1);
-      expect(err).toContain('T026');
-    }
+  it('seeds the legacy reference data through the legacy container', () => {
+    const { status, out } = platform('seed');
+    expect(status).toBe(0);
+    expect(out).toContain('docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts');
+  });
+
+  it('says e2e is not available yet', () => {
+    const { status, err } = platform('e2e');
+    expect(status).toBe(1);
+    expect(err).toContain('T026');
   });
 
   it('rejects an unknown target with the list of targets', () => {

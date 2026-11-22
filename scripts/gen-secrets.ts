@@ -10,6 +10,11 @@ export const SERVICES = [
 
 export const SERVICES_WITH_DB = SERVICES.filter((s) => s !== 'gateway' && s !== 'realtime');
 
+/** The monolith keeps its own database and env file until every path is extracted (T291). */
+export const LEGACY = "legacy";
+
+const DATABASES = [...SERVICES_WITH_DB, LEGACY];
+
 const randomBase64Url = (bytes: number) => randomBytes(bytes).toString('base64url');
 
 /** Writes the file only when it does not exist yet. Returns the file content. */
@@ -34,7 +39,7 @@ function vapidKeys(): { publicKey: string; privateKey: string } {
 }
 
 function databasesSql(read: (name: string) => string): string {
-  const statements = SERVICES_WITH_DB.flatMap((service) => {
+  const statements = DATABASES.flatMap((service) => {
     const users = [
       { user: service, password: read(`db_password_${service}`) },
       { user: `${service}_migrator`, password: read(`db_migrator_password_${service}`) },
@@ -76,7 +81,7 @@ export function generateSecrets(root: string): void {
   secret('vapid_public_key', () => vapid.publicKey);
   secret('vapid_private_key', () => vapid.privateKey);
 
-  for (const service of SERVICES_WITH_DB) {
+  for (const service of DATABASES) {
     secret(`db_password_${service}`, () => randomBase64Url(24));
     secret(`db_migrator_password_${service}`, () => randomBase64Url(24));
   }
@@ -90,4 +95,8 @@ export function generateSecrets(root: string): void {
     const target = join(root, 'env', `${service}.env`);
     if (!existsSync(target)) copyFileSync(example, target);
   }
+
+  const legacyExample = join(root, 'env', `${LEGACY}.env.example`);
+  const legacyTarget = join(root, 'env', `${LEGACY}.env`);
+  if (existsSync(legacyExample) && !existsSync(legacyTarget)) copyFileSync(legacyExample, legacyTarget);
 }
