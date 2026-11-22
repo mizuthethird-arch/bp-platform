@@ -7,7 +7,7 @@ type Service = { image?: string; ports?: string[]; healthcheck?: unknown; volume
 const compose = parse(readFileSync('compose.yaml', 'utf8')) as { services: Record<string, Service> };
 
 describe('compose.yaml mock providers', () => {
-  it.each(['mailpit', 'oauth', 'wiremock'])('pins %s to a version and gives it a healthcheck', (name) => {
+  it.each(['mailpit', 'wiremock'])('pins %s to a version and gives it a healthcheck', (name) => {
     expect(compose.services[name]?.image, name).toMatch(/:v?\d[\w.-]*$/);
     expect(compose.services[name]?.healthcheck, name).toBeDefined();
   });
@@ -38,5 +38,14 @@ describe('compose.yaml mock providers', () => {
   it('creates the three buckets with a one-shot job', () => {
     const text = JSON.stringify(compose.services['seaweedfs-init']);
     for (const bucket of ['bp-photos', 'bp-exports', 'bp-invoices']) expect(text).toContain(bucket);
+  });
+});
+
+describe('compose.yaml oauth', () => {
+  it('pins the image, loads the JSON config and binds to 127.0.0.1', () => {
+    const service = compose.services.oauth as Service & { environment?: Record<string, string> };
+    expect(service.image).toMatch(/:\d[\w.-]*$/);
+    expect(service.environment?.JSON_CONFIG_PATH).toBe('/config/config.json');
+    expect(service.ports).toContain('127.0.0.1:8082:8080');
   });
 });

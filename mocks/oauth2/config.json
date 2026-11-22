@@ -1,0 +1,21 @@
+{
+  "interactiveLogin": true,
+  "tokenCallbacks": [
+    {
+      "issuerId": "google",
+      "tokenExpiry": 3600,
+      "requestMappings": [
+        {
+          "requestParam": "scope",
+          "match": "owner@barpraza.test",
+          "claims": { "sub": "owner", "email": "owner@barpraza.test", "email_verified": true, "name": "Owner Bar Praza", "aud": ["bp"] }
+        },
+        {
+          "requestParam": "scope",
+          "match": "cliente@barpraza.test",
+          "claims": { "sub": "cliente", "email": "cliente@barpraza.test", "email_verified": true, "name": "Cliente Bar Praza", "aud": ["bp"] }
+        }
+      ]
+    }
+  ]
+}
