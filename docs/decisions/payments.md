@@ -28,3 +28,14 @@ Note: `venue.venue_settings` does not exist yet in any repo. These are the value
 Every comp and refund needs a reason text. Nobody else, including Encargado, can refund.
 
 Note: the permission keys and the roles Encargado and "Sala y barra" are named in the task but are not defined in any repo yet (identity owns roles). They must be created there with these exact names; this file does not create them.
+
+## 3. Shifts and cash (T002.03)
+
+- One shift per business day, in Europe/Madrid. A shift opened on Sunday evening and closed after midnight still belongs to Sunday (same rule as the 02:00 close in `docs/scope.md`).
+- Opening: the person opening the shift types the opening float (cash in the till), in cents.
+- Closing: the person closing the shift types the counted cash, in cents.
+- Expected cash = opening float + cash payments - cash refunds.
+- Difference = counted cash - expected cash.
+- If the difference is not 0, the shift cannot close without a note from the owner explaining it.
+- Card terminal payments are listed in the shift report but are not counted as cash.
+- Who may open and close a shift: Encargado (permission key to be named by the payments service task, not invented here).
