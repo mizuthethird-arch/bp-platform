@@ -1,6 +1,6 @@
 # Veri*factu decision: who issues tickets (C01)
 
-Status: approved on 2026-11-22. Approval reported by Eliuth Bompart (engineer) in the project thread. The gestoría's own written confirmation is not attached yet; add it in section 5 when available.
+Status: approved on 2026-11-22. Approval reported by Eliuth Bompart (engineer) in the project thread. The gestoría will not give written confirmation; the owner's approval is the final record (section 5).
 Depends on: `docs/scope.md` v1.0 (app-issued fiscal tickets are parked; the bar's till issues them).
 
 ## 1. Tax regime and deadline (T003.01)
@@ -44,7 +44,7 @@ Questions to send to the client (ask the POS supplier if the client does not kno
 
 ## 3. Decision: POS or app (T003.03)
 
-Decision (approved 2026-11-22; the gestoría's written confirmation in section 5 is still to attach): **v1 issues no tickets or invoices, in the app or in a fiscal service.** The current system does not print tickets or a Z report, and the client will add that much later.
+Decision (approved 2026-11-22): **v1 issues no tickets or invoices, in the app or in a fiscal service.** The current system does not print tickets or a Z report, and the client will add that much later.
 
 Why:
 
@@ -64,8 +64,6 @@ Rules for all agents until this file is final:
 2. Nothing the app prints or sends may look like an invoice or ticket. Payment receipts say "not a fiscal ticket".
 3. When the client decides to start issuing tickets, this file is reopened. Either the new POS must be Veri*factu ready, or the fiscal service becomes a must before 1 July 2027.
 
-Question for the gestoría: is it acceptable that the bar does not issue tickets today, and that v1 only records payments? The gestoría decides if the bar must issue simplified invoices now.
-
 ## 4. Record (T003.04)
 
 | Field | Value |
@@ -73,16 +71,16 @@ Question for the gestoría: is it acceptable that the bar does not issue tickets
 | Decision | v1 issues no tickets; ticket issuing is decided later |
 | Date | 2026-11-22 |
 | Tax regime | IRPF |
-| Deadline | 1 July 2027 (to confirm) |
-| Gestoría contact | untitled: not provided yet |
+| Deadline | 1 July 2027 |
+| Gestoría contact | not provided; the gestoría is not part of this decision |
 | Blueprint item C01 | decided, marked in the blueprint |
 
-## 5. Gestoría confirmation (T003.05)
+## 5. Approval (T003.05)
 
 | Field | Value |
 | --- | --- |
-| Confirmed by | approved by the engineer (reported); gestoría not yet |
+| Approved by | The owner, reported by Eliuth Bompart (engineer) |
 | Date | 2026-11-22 |
-| Evidence | project thread. Attach the gestoría's email or signed PDF here when received |
+| Evidence | Project thread. The gestoría will not confirm in writing, so the owner's approval is final. |
 
-The gestoría must confirm in writing: the tax regime, the 1 July 2027 deadline, and that v1 may record payments without issuing tickets.
+The owner accepts the risk that the gestoría has not reviewed the tax regime, the 1 July 2027 deadline or the no-tickets decision. Reopen this file if the bar starts issuing tickets.
