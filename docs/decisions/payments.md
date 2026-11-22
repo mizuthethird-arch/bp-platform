@@ -21,11 +21,11 @@ Note: `venue.venue_settings` does not exist yet in any repo. These are the value
 
 | Permission key | Who | Meaning |
 | --- | --- | --- |
-| payments.collect | Owner | Record cash or card terminal payment at pickup |
+| payments.collect | Owner, Encargado, Sala y barra | Record cash or card terminal payment at pickup |
 | payments.comp | Owner | Give an invitation (order or items at 0 EUR) |
 | payments.refund | Owner only (locked) | Give money back after a payment |
 
-Every comp and refund needs a reason text. Nobody else can charge, comp or refund in v1. The roles Encargado and Sala y barra get no payment permission for now; this can be widened later by changing the permission keys.
+Every comp and refund needs a reason text. Staff (Encargado, Sala y barra) can only charge. Comps and refunds are owner only in v1.
 
 Note: the permission keys and the roles (owner, Encargado, "Sala y barra") are named in the task but are not defined in any repo yet (identity owns roles). They must be created there with these exact names; this file does not create them.
 
@@ -42,7 +42,7 @@ Note: the permission keys and the roles (owner, Encargado, "Sala y barra") are n
 
 ## 4. Card terminal and parked options (T002.04)
 
-- Card terminal: manual amount entry. The owner types the amount on the bar's terminal and then records "card" in the console. There is no terminal (datáfono) integration in v1.
+- Card terminal: manual amount entry. Whoever charges (owner or staff) types the amount on the bar's terminal and then records "card" in the console. There is no terminal (datáfono) integration in v1.
 - Parked, not built in v1: online card payments with Stripe, or Redsys with Bizum. In Part 1 they would be simulated by payments-sim; in Part 2 each real provider would be its own task. `online_payment_enabled` stays 0 until then.
 
 ## 5. Client confirmation (T002.05)
