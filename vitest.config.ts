@@ -6,7 +6,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['scripts/**/*.ts'],
-      exclude: ['scripts/run-gen-secrets.ts'],
+      exclude: ['scripts/run-gen-secrets.ts', 'scripts/run-gen-rabbit-definitions.ts'],
       thresholds: { lines: 98, branches: 98, functions: 98, statements: 98 },
     },
   },

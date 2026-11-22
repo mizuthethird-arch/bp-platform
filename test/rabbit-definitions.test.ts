@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SERVICES } from '../scripts/gen-secrets.ts';
-import { buildDefinitions, passwordHash } from '../scripts/gen-rabbit-definitions.ts';
+import { buildDefinitions, passwordHash, writeDefinitions } from '../scripts/gen-rabbit-definitions.ts';
 
 const file = JSON.parse(readFileSync('rabbitmq/definitions.json', 'utf8'));
 const compose = readFileSync('compose.yaml', 'utf8');
@@ -81,5 +83,13 @@ describe('compose.yaml', () => {
   it('mounts the definitions into RabbitMQ and loads them at startup', () => {
     expect(compose).toContain('./rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro');
     expect(compose).toContain('load_definitions');
+  });
+});
+
+describe('writeDefinitions', () => {
+  it('writes the definitions as JSON to the given path', () => {
+    const path = join(mkdtempSync(join(tmpdir(), 'bp-rabbit-')), 'definitions.json');
+    writeDefinitions(path);
+    expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual(buildDefinitions());
   });
 });
