@@ -41,3 +41,48 @@ Questions to send to the client (ask the POS supplier if the client does not kno
 | Z report | unknown |
 | Veri*factu ready | unknown |
 | Receives orders by API | unknown |
+
+## 3. Decision: POS or app (T003.03)
+
+Proposed decision (not final until the gestoría confirms in section 5): **the bar's POS keeps issuing tickets.**
+
+Why:
+
+- v1 is pay at pickup (`docs/decisions/payments.md`). Staff charge at the till and record cash or card in the console.
+- If the app does not issue invoices or tickets, it is not billing software for this purpose, so the app needs no Veri*factu work in v1.
+- `docs/scope.md` already parks app-issued fiscal tickets.
+
+| | POS issues tickets (proposed) | App issues tickets |
+| --- | --- | --- |
+| payments service | records payments only | records payments only |
+| fiscal service (P14) | not needed in v1 | must exist before the deadline, built against the aeat-mock WireMock stubs |
+| Deadline risk | on the POS supplier | on us |
+
+Conditions that make the proposal valid. If any is false, the decision changes to "app issues tickets":
+
+1. The POS supplier confirms in writing that the POS is Veri*factu ready before the deadline in section 1.
+2. Every sale, including app orders paid at pickup, is rung up on the POS by staff, so the POS issues the ticket. The app never prints or sends anything that looks like an invoice or ticket.
+3. The gestoría agrees that the app only records payments.
+
+Rule for all agents until this file is final: do not build ticket or invoice issuing in any service.
+
+## 4. Record (T003.04)
+
+| Field | Value |
+| --- | --- |
+| Decision | POS issues tickets (proposed) |
+| Date of proposal | 2026-11-22 |
+| Tax regime | unknown |
+| Deadline | unknown |
+| Gestoría contact | unknown |
+| Blueprint item C01 | not marked decided yet; mark it when section 5 is filled |
+
+## 5. Gestoría confirmation (T003.05)
+
+| Field | Value |
+| --- | --- |
+| Confirmed by | not yet |
+| Date | not yet |
+| Evidence | attach the gestoría's email or signed PDF here |
+
+The gestoría must confirm in writing: the tax regime, the deadline, and that the POS issues the tickets.
