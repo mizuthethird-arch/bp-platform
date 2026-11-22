@@ -1,0 +1,45 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+
+type Service = { image?: string; ports?: string[]; healthcheck?: unknown };
+const compose = parse(readFileSync('compose.yaml', 'utf8')) as { services: Record<string, Service> };
+const INFRA = ['caddy', 'mysql', 'rabbitmq', 'valkey', 'clickhouse', 'seaweedfs', 'lgtm'];
+
+describe('compose.yaml infra', () => {
+  it('defines every infra container', () => {
+    for (const name of INFRA) expect(compose.services[name], name).toBeDefined();
+  });
+
+  it('pins every image to a tag that is not latest', () => {
+    for (const name of INFRA) {
+      expect(compose.services[name].image, name).toMatch(/:[\w.-]+$/);
+      expect(compose.services[name].image, name).not.toMatch(/:latest$/);
+    }
+  });
+
+  it('uses the images the platform asks for', () => {
+    const images = INFRA.map((name) => compose.services[name].image ?? '');
+    expect(images.join(' ')).toMatch(/mysql:8\.4/);
+    expect(images.join(' ')).toMatch(/rabbitmq:4-management/);
+    expect(images.join(' ')).toMatch(/valkey\/valkey:8/);
+    expect(images.join(' ')).toMatch(/clickhouse\/clickhouse-server:/);
+    expect(images.join(' ')).toMatch(/chrislusf\/seaweedfs:/);
+    expect(images.join(' ')).toMatch(/grafana\/otel-lgtm:/);
+    expect(images.join(' ')).toMatch(/caddy:2/);
+  });
+
+  it('binds every published port to 127.0.0.1', () => {
+    for (const [name, service] of Object.entries(compose.services)) {
+      for (const port of service.ports ?? []) expect(port, name).toMatch(/^127\.0\.0\.1:/);
+    }
+  });
+
+  it('exposes the RabbitMQ management UI on 127.0.0.1:15672', () => {
+    expect(compose.services.rabbitmq.ports).toContain('127.0.0.1:15672:15672');
+  });
+
+  it('gives every infra container a healthcheck', () => {
+    for (const name of INFRA) expect(compose.services[name].healthcheck, name).toBeDefined();
+  });
+});
