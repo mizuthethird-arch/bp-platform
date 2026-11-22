@@ -1,2 +1,5 @@
 .env
 verdaccio/htpasswd
+node_modules
+.pnpm-store
+coverage
