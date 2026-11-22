@@ -5,7 +5,7 @@ import { DomainError } from '../../domain/errors.js';
 import type { Job, Registry } from '../../domain/printers.js';
 import { renderPng } from '../../domain/render.js';
 import { jobsPage } from './pages.js';
-import { jobsQuerySchema } from './schemas.js';
+import { jobsQuerySchema, stateSchema } from './schemas.js';
 
 const CODE_BY_KIND: Record<DomainError['kind'], ErrorCode> = {
   not_found: 'not_found',
@@ -57,6 +57,16 @@ export function buildApp(registry: Registry) {
       app.get('/printers', (_req, res) => {
         res.json(registry.printers());
       });
+
+      app.post(
+        '/printers/:name/state',
+        guard((req, res) => {
+          const name = String(req.params.name);
+          const { state } = parse(stateSchema, req.body);
+          registry.setState(name, state);
+          res.json({ name, state });
+        }),
+      );
 
       app.get(
         '/jobs',

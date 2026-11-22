@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { DomainError } from './errors.js';
 import { parseTicket, ticketText, type Ticket } from './escpos.js';
 
-export type PrinterState = 'online' | 'offline' | 'paper_out';
+export const PRINTER_STATES = ['online', 'offline', 'paper_out'] as const;
+export type PrinterState = (typeof PRINTER_STATES)[number];
 export type Job = Ticket & { id: string; printer: string; received_at: string; text: string };
 export type PrinterConfig = { name: string; port: number };
 
@@ -33,6 +34,14 @@ export function createRegistry(names: string[], maxJobs = 50) {
   };
 
   return {
+    state(name: string): PrinterState {
+      assertPrinter(name);
+      return states.get(name) as PrinterState;
+    },
+    setState(name: string, state: PrinterState) {
+      assertPrinter(name);
+      states.set(name, state);
+    },
     printers: () => [...states].map(([name, state]) => ({ name, state })),
     /** Parses the bytes the printer received and keeps the ticket. */
     addJob(name: string, bytes: Buffer): Job {
