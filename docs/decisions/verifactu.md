@@ -1,6 +1,6 @@
 # Veri*factu decision: who issues tickets (C01)
 
-Status: draft. The facts in sections 1 and 2 are unknown until the client and the gestoría answer. Nothing here is invented: empty cells stay empty.
+Status: draft. Answers from the client reported by Eliuth Bompart (engineer) on 2026-11-22. The gestoría has not confirmed in writing yet.
 Depends on: `docs/scope.md` v1.0 (app-issued fiscal tickets are parked; the bar's till issues them).
 
 ## 1. Tax regime and deadline (T003.01)
@@ -14,9 +14,9 @@ Veri*factu applies to billing software (SIF). Deadlines from RD 1007/2023, moved
 
 | Fact | Value |
 | --- | --- |
-| Tax regime of the bar (IS or IRPF) | unknown, ask the client |
-| Deadline that applies | depends on the line above |
-| Gestoría name and contact | unknown, ask the client |
+| Tax regime of the bar (IS or IRPF) | IRPF (autónomo), reported by the engineer |
+| Deadline that applies | 1 July 2027, to be confirmed by the gestoría |
+| Gestoría name and contact | untitled: not provided yet |
 
 Questions to send to the client and the gestoría:
 
@@ -37,44 +37,44 @@ Questions to send to the client (ask the POS supplier if the client does not kno
 | Question | Answer |
 | --- | --- |
 | POS name and supplier | unknown |
-| Tickets | unknown |
-| Z report | unknown |
+| Tickets | none: the current system does not print them |
+| Z report | none: the current system does not make one |
 | Veri*factu ready | unknown |
 | Receives orders by API | unknown |
 
 ## 3. Decision: POS or app (T003.03)
 
-Proposed decision (not final until the gestoría confirms in section 5): **the bar's POS keeps issuing tickets.**
+Proposed decision (not final until the gestoría confirms in section 5): **v1 issues no tickets or invoices, in the app or in a fiscal service.** The current system does not print tickets or a Z report, and the client will add that much later.
 
 Why:
 
-- v1 is pay at pickup (`docs/decisions/payments.md`). Staff charge at the till and record cash or card in the console.
-- If the app does not issue invoices or tickets, it is not billing software for this purpose, so the app needs no Veri*factu work in v1.
-- `docs/scope.md` already parks app-issued fiscal tickets.
+- v1 is pay at pickup (`docs/decisions/payments.md`). The payments service only records payments.
+- If the app does not issue invoices or tickets, it is not billing software for Veri*factu in v1.
+- `docs/scope.md` parks app-issued fiscal tickets.
 
-| | POS issues tickets (proposed) | App issues tickets |
+| | Later: a POS issues tickets | Later: the app issues tickets |
 | --- | --- | --- |
 | payments service | records payments only | records payments only |
-| fiscal service (P14) | not needed in v1 | must exist before the deadline, built against the aeat-mock WireMock stubs |
+| fiscal service (P14) | not needed | must exist before 1 July 2027, built against the aeat-mock WireMock stubs |
 | Deadline risk | on the POS supplier | on us |
 
-Conditions that make the proposal valid. If any is false, the decision changes to "app issues tickets":
+Rules for all agents until this file is final:
 
-1. The POS supplier confirms in writing that the POS is Veri*factu ready before the deadline in section 1.
-2. Every sale, including app orders paid at pickup, is rung up on the POS by staff, so the POS issues the ticket. The app never prints or sends anything that looks like an invoice or ticket.
-3. The gestoría agrees that the app only records payments.
+1. Do not build ticket or invoice issuing in any service.
+2. Nothing the app prints or sends may look like an invoice or ticket. Payment receipts say "not a fiscal ticket".
+3. When the client decides to start issuing tickets, this file is reopened. Either the new POS must be Veri*factu ready, or the fiscal service becomes a must before 1 July 2027.
 
-Rule for all agents until this file is final: do not build ticket or invoice issuing in any service.
+Question for the gestoría: is it acceptable that the bar does not issue tickets today, and that v1 only records payments? The gestoría decides if the bar must issue simplified invoices now.
 
 ## 4. Record (T003.04)
 
 | Field | Value |
 | --- | --- |
-| Decision | POS issues tickets (proposed) |
+| Decision | v1 issues no tickets; ticket issuing is decided later |
 | Date of proposal | 2026-11-22 |
-| Tax regime | unknown |
-| Deadline | unknown |
-| Gestoría contact | unknown |
+| Tax regime | IRPF |
+| Deadline | 1 July 2027 (to confirm) |
+| Gestoría contact | untitled: not provided yet |
 | Blueprint item C01 | not marked decided yet; mark it when section 5 is filled |
 
 ## 5. Gestoría confirmation (T003.05)
@@ -85,4 +85,4 @@ Rule for all agents until this file is final: do not build ticket or invoice iss
 | Date | not yet |
 | Evidence | attach the gestoría's email or signed PDF here |
 
-The gestoría must confirm in writing: the tax regime, the deadline, and that the POS issues the tickets.
+The gestoría must confirm in writing: the tax regime, the 1 July 2027 deadline, and that v1 may record payments without issuing tickets.
