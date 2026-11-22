@@ -21,3 +21,9 @@ https://pedir.bp.localhost {
 		respond "Bar Praza ordering PWA is added with bp-public-pwa." 200
 	}
 }
+
+https://pay.bp.localhost {
+	tls internal
+
+	reverse_proxy payments-sim:4010
+}

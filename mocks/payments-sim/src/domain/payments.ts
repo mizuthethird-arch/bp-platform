@@ -1,0 +1,49 @@
+import { randomUUID } from 'node:crypto';
+
+export const METHODS = ['card', 'bizum', 'apple_pay', 'google_pay'] as const;
+export type Method = (typeof METHODS)[number];
+
+export type Session = {
+  id: string;
+  url: string;
+  status: 'open' | 'paid' | 'failed';
+  amount_cents: number;
+  currency: 'EUR';
+  method: Method;
+  return_url?: string;
+  refunded_cents: number;
+};
+
+/** A rule the caller broke. The HTTP adapter turns the kind into a status. */
+export class DomainError extends Error {
+  readonly kind: 'not_found' | 'conflict' | 'invalid';
+
+  constructor(kind: DomainError['kind'], message: string) {
+    super(message);
+    this.kind = kind;
+  }
+}
+
+type NewSession = { amount_cents: number; method: Method; return_url?: string | undefined };
+
+/** Creates an open session whose hosted page is `<publicUrl>/s/<id>`. */
+export function createSession(input: NewSession, publicUrl: string): Session {
+  const id = `cs_${randomUUID()}`;
+  const session: Session = {
+    id,
+    url: `${publicUrl}/s/${id}`,
+    status: 'open',
+    amount_cents: input.amount_cents,
+    currency: 'EUR',
+    method: input.method,
+    refunded_cents: 0,
+  };
+  if (input.return_url) session.return_url = input.return_url;
+  return session;
+}
+
+/** Gives an open session its result. A session takes one result only. */
+export function settle(session: Session, status: 'paid' | 'failed'): void {
+  if (session.status !== 'open') throw new DomainError('conflict', `Session already ${session.status}`);
+  session.status = status;
+}

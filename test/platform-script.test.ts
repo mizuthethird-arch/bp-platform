@@ -125,7 +125,7 @@ describe('scripts/platform.sh hook', () => {
 
   it('starts the mock providers with the infra', () => {
     const line = dockerLines(platform('up').out)[0];
-    for (const name of ['mailpit', 'oauth', 'wiremock']) expect(line.split(' ')).toContain(name);
+    for (const name of ['mailpit', 'oauth', 'wiremock', 'payments-sim']) expect(line.split(' ')).toContain(name);
   });
 
   it('has a hook target in the Makefile', () => {
