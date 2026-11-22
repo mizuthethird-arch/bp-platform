@@ -5,4 +5,5 @@ node_modules
 coverage
 env/*.env
 secrets/
+mysql/init/01-databases.sql
 *.pem

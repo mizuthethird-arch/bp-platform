@@ -29,13 +29,38 @@ function signingKeySet(kid: string): string {
 function vapidKeys(): { publicKey: string; privateKey: string } {
   const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
   const { x, y, d } = privateKey.export({ format: 'jwk' });
-  const point = Buffer.concat([Buffer.from([4]), Buffer.from(x ?? '', 'base64url'), Buffer.from(y ?? '', 'base64url')]);
-  return { publicKey: point.toString('base64url'), privateKey: d ?? '' };
+  const point = Buffer.concat([Buffer.from([4]), Buffer.from(String(x), 'base64url'), Buffer.from(String(y), 'base64url')]);
+  return { publicKey: point.toString('base64url'), privateKey: String(d) };
+}
+
+function databasesSql(read: (name: string) => string): string {
+  const statements = SERVICES_WITH_DB.flatMap((service) => {
+    const users = [
+      { user: service, password: read(`db_password_${service}`) },
+      { user: `${service}_migrator`, password: read(`db_migrator_password_${service}`) },
+    ];
+    return [
+      `CREATE DATABASE IF NOT EXISTS \`${service}\`;`,
+      ...users.flatMap(({ user, password }) => [
+        `CREATE USER IF NOT EXISTS '${user}'@'%' IDENTIFIED BY '${password}';`,
+        `GRANT ALL ON \`${service}\`.* TO '${user}'@'%';`,
+      ]),
+    ];
+  });
+  return `${statements.join('\n')}\n`;
+}
+
+function writeDatabasesSql(root: string): void {
+  const dir = join(root, 'mysql', 'init');
+  mkdirSync(dir, { recursive: true });
+  const read = (name: string) => readFileSync(join(root, 'secrets', `${name}.txt`), 'utf8');
+  writeFileSync(join(dir, '01-databases.sql'), databasesSql(read), { mode: 0o600 });
 }
 
 /**
  * Creates secrets/*.txt (Docker secrets) and env/<service>.env from env/<service>.env.example under `root`.
- * Existing files are never touched, so running it again keeps every value.
+ * Existing secret and env files are never touched, so running it again keeps every value.
+ * Also writes mysql/init/01-databases.sql (git-ignored) from the secrets: one database, one user and one migrator per service with a database.
  */
 export function generateSecrets(root: string): void {
   const secrets = join(root, 'secrets');
@@ -53,7 +78,11 @@ export function generateSecrets(root: string): void {
 
   for (const service of SERVICES_WITH_DB) {
     secret(`db_password_${service}`, () => randomBase64Url(24));
+    secret(`db_migrator_password_${service}`, () => randomBase64Url(24));
   }
+
+  secret('mysql_root_password', () => randomBase64Url(24));
+  writeDatabasesSql(root);
 
   for (const service of SERVICES) {
     const example = join(root, 'env', `${service}.env.example`);

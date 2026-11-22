@@ -168,3 +168,41 @@ secrets:
     file: ./secrets/db_password_intel.txt
   db_password_procurement:
     file: ./secrets/db_password_procurement.txt
+  db_migrator_password_identity:
+    file: ./secrets/db_migrator_password_identity.txt
+  db_migrator_password_venue:
+    file: ./secrets/db_migrator_password_venue.txt
+  db_migrator_password_catalog:
+    file: ./secrets/db_migrator_password_catalog.txt
+  db_migrator_password_ordering:
+    file: ./secrets/db_migrator_password_ordering.txt
+  db_migrator_password_reports:
+    file: ./secrets/db_migrator_password_reports.txt
+  db_migrator_password_payments:
+    file: ./secrets/db_migrator_password_payments.txt
+  db_migrator_password_inventory:
+    file: ./secrets/db_migrator_password_inventory.txt
+  db_migrator_password_customers:
+    file: ./secrets/db_migrator_password_customers.txt
+  db_migrator_password_content:
+    file: ./secrets/db_migrator_password_content.txt
+  db_migrator_password_notify:
+    file: ./secrets/db_migrator_password_notify.txt
+  db_migrator_password_ops:
+    file: ./secrets/db_migrator_password_ops.txt
+  db_migrator_password_fiscal:
+    file: ./secrets/db_migrator_password_fiscal.txt
+  db_migrator_password_growth:
+    file: ./secrets/db_migrator_password_growth.txt
+  db_migrator_password_booking:
+    file: ./secrets/db_migrator_password_booking.txt
+  db_migrator_password_staffing:
+    file: ./secrets/db_migrator_password_staffing.txt
+  db_migrator_password_hardware:
+    file: ./secrets/db_migrator_password_hardware.txt
+  db_migrator_password_channels:
+    file: ./secrets/db_migrator_password_channels.txt
+  db_migrator_password_intel:
+    file: ./secrets/db_migrator_password_intel.txt
+  db_migrator_password_procurement:
+    file: ./secrets/db_migrator_password_procurement.txt
