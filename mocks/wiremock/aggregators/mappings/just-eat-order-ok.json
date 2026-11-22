@@ -1,0 +1,22 @@
+{
+  "name": "Just Eat get order",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/aggregators/just-eat/orders/dev-order"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "orderId": "dev-order",
+      "restaurantId": "dev-store",
+      "status": "Accepted"
+    }
+  },
+  "metadata": {
+    "note": "Placeholder shape: replace from the partner documentation when the adapter task starts"
+  }
+}

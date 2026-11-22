@@ -58,9 +58,9 @@ describe('mock-oauth2-server', () => {
 
 describe('wiremock', () => {
   const stubs: [string, string, string][] = [
-    ['sms-whatsapp', 'POST', '/sms-whatsapp/twilio/2010-04-01/Accounts/ACdev/Messages.json'],
+    ['sms-whatsapp', 'POST', '/sms-whatsapp/twilio/2010-04-01/Accounts/AC00000000000000000000000000000000/Messages.json'],
     ['aeat', 'POST', '/aeat/wlpl/TIKE-CONT/ws/SistemaFacturacion/VerifactuSOAP'],
-    ['aggregators', 'GET', '/aggregators/uber-eats/v2/eats/orders/dev-order'],
+    ['aggregators', 'GET', '/aggregators/uber-eats/v2/eats/order/dev-order'],
     ['google-business', 'GET', '/google-business/v4/accounts/dev/locations/dev/reviews'],
     ['instagram', 'POST', '/instagram/v21.0/dev/media'],
     ['weather', 'GET', '/weather/opendata/api/prediccion/especifica/municipio/diaria/15030'],
@@ -72,6 +72,25 @@ describe('wiremock', () => {
   it.each(stubs)('answers a happy stub for %s', async (_provider, method, path) => {
     const response = await fetch(`${WIREMOCK}${path}`, { method, body: method === 'POST' ? '<x/>' : undefined });
     expect(response.status).toBeLessThan(400);
+  });
+
+  it.each([
+    ['POST', '/aeat/wlpl/TIKE-CONT/ws/SistemaFacturacion/VerifactuSOAP', 500],
+    ['POST', '/claude-api/v1/messages', 529],
+    ['POST', '/sms-whatsapp/whatsapp/v21.0/dev-phone-id/messages', 400],
+    ['GET', '/aggregators/glovo/orders/error-case', 404],
+    ['GET', '/weather/opendata/api/prediccion/especifica/municipio/diaria/00000', 404],
+  ] as const)('answers the error stub for %s %s', async (method, path, status) => {
+    const response = await fetch(`${WIREMOCK}${path}`, { method, body: method === 'POST' ? 'error-case' : undefined });
+    expect(response.status).toBe(status);
+  });
+
+  it('follows the AEMET two-step answer to the forecast data', async () => {
+    const first = await fetch(`${WIREMOCK}/weather/opendata/api/prediccion/especifica/municipio/diaria/15030`);
+    const { datos } = (await first.json()) as { datos: string };
+    expect(datos).toBe(`${WIREMOCK}/weather/datos/prediccion-15030`);
+    const data = (await (await fetch(datos)).json()) as { prediccion: unknown }[];
+    expect(data[0]?.prediccion).toBeDefined();
   });
 
   it('records requests for e2e on /__admin/requests', async () => {

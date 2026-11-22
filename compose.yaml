@@ -126,6 +126,28 @@ services:
     volumes:
       - ./mocks/oauth2:/config:ro
 
+  wiremock:
+    image: wiremock/wiremock:3.13.1
+    command: ["--local-response-templating"]
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ./mocks/wiremock/sms-whatsapp/mappings:/home/wiremock/mappings/sms-whatsapp:ro
+      - ./mocks/wiremock/aeat/mappings:/home/wiremock/mappings/aeat:ro
+      - ./mocks/wiremock/aggregators/mappings:/home/wiremock/mappings/aggregators:ro
+      - ./mocks/wiremock/google-business/mappings:/home/wiremock/mappings/google-business:ro
+      - ./mocks/wiremock/instagram/mappings:/home/wiremock/mappings/instagram:ro
+      - ./mocks/wiremock/weather/mappings:/home/wiremock/mappings/weather:ro
+      - ./mocks/wiremock/fixtures/mappings:/home/wiremock/mappings/fixtures:ro
+      - ./mocks/wiremock/ocr/mappings:/home/wiremock/mappings/ocr:ro
+      - ./mocks/wiremock/claude-api/mappings:/home/wiremock/mappings/claude-api:ro
+      - ./mocks/wiremock/aeat/__files:/home/wiremock/__files/aeat:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8080/__admin/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   lgtm:
     image: grafana/otel-lgtm:0.11.0
     ports:
