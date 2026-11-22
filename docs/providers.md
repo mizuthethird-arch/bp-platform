@@ -65,3 +65,14 @@ No account is opened, and no candidate is final, until its P20 task. Domain, hos
 
 Rules: a candidate without a sandbox needs the owner's written approval before it is chosen. Card data never touches Bar Praza servers (hosted fields only). Fixtures, OCR and the payment provider are the three open choices.
 
+
+## 4. Check against the blueprint (T005.05)
+
+The blueprint has 18 mock ids. Each appears once in section 2 with a Part 1 dev task and a P20 connect task. Checked on 2026-11-22 by reading `DETAIL.mocks` of every task in the blueprint and comparing it with the rows above.
+
+Differences in the blueprint that the engineer should settle:
+
+- The switch names differ between tasks (`PROVIDER_PUSH`, `PROVIDER_GOOGLE`, `PROVIDER_WHATSAPP`, `PROVIDER_SMS`, `PROVIDER_CLAUDE`). This doc uses the names that the P20 flip tasks use.
+- `PROVIDER_PAYMENTS` is `sim|stripe|redsys` in T222 and `mock|real` in ADR-005.
+- Google Business and Instagram are built in bp-venue and bp-content in Part 1 but connected in bp-growth in P20 (T353, T354).
+- The blueprint names no secrets switch, no fixtures provider and no OCR provider.
