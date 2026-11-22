@@ -5,7 +5,8 @@ cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
 
 REPOS="${BP_REPOS_DIR:-..}"
-INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs seaweedfs-init mailpit oauth wiremock lgtm verdaccio"
+INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs seaweedfs-init mailpit oauth wiremock payments-sim lgtm verdaccio"
+FULL_MOCKS="stripe-mock"
 CORE="gateway identity venue realtime catalog ordering payments reports notify customers content ops"
 FULL="inventory fiscal growth booking staffing hardware channels intel procurement"
 WITH_DB="identity venue catalog ordering reports payments inventory customers content notify ops fiscal growth booking staffing hardware channels intel procurement"
@@ -39,7 +40,7 @@ ensure_secrets() {
 up() {
   ensure_secrets
   # shellcheck disable=SC2086
-  run docker compose $1 up -d --wait $INFRA $(existing $2)
+  run docker compose $1 up -d --wait $INFRA $(existing $2) ${3:-}
 }
 
 trust_ca() {
@@ -60,13 +61,13 @@ service="${2:-}"
 
 case "$target" in
   up) up "--profile core" "$CORE" ;;
-  up-full) up "$ALL_PROFILES" "$CORE $FULL" ;;
+  up-full) up "$ALL_PROFILES" "$CORE $FULL" "$FULL_MOCKS" ;;
   down) run docker compose $ALL_PROFILES down ;;
   reset) run docker compose $ALL_PROFILES down -v --remove-orphans ;;
   ps) run docker compose $ALL_PROFILES ps ;;
   logs)
     [ -n "$service" ] || fail "usage: make logs s=<service>"
-    is_in "$service" "$INFRA $CORE $FULL" || fail "unknown service: $service"
+    is_in "$service" "$INFRA $FULL_MOCKS $CORE $FULL" || fail "unknown service: $service"
     run docker compose $ALL_PROFILES logs -f --tail 100 "$service"
     ;;
   migrate)

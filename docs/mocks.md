@@ -63,6 +63,8 @@ e2e reads what a service sent with `GET http://127.0.0.1:8081/__admin/requests` 
 | weather | AEMET OpenData two-step answer (`datos` URL, then the forecast) | AEMET OpenData documentation. The forecast is a hand-written sample, not a recording |
 | aggregators, Uber Eats | `GET /v2/eats/order/<id>` | Uber Eats public API documentation |
 | claude-api | Messages API answer and `overloaded_error` | Anthropic API documentation |
+| payments-sim | `payments-sim` (own Node container, `mocks/payments-sim`) | `http://payments-sim:4010` | API `http://127.0.0.1:4010`, hosted page `https://pay.bp.localhost/s/<id>` | `GET /v1/checkout-sessions/<id>` and the webhooks it sends | `PROVIDER_PAYMENTS` |
+| stripe-mock | `stripe-mock` (stripe/stripe-mock, full profile only) | `http://stripe-mock:12111` | `http://127.0.0.1:12111` | Stripe API calls with any test key | `PROVIDER_PAYMENTS` |
 
 Placeholders: Glovo and Just Eat partner APIs are not public, and no provider is chosen yet for fixtures and OCR. Their stubs carry a `metadata.note` saying the shape is a placeholder. The owning task (T250, T252, T255) replaces them from the partner documentation. The AEAT stub does not validate the request against the XSD and does not sign anything.
 
@@ -83,6 +85,31 @@ The gateway does not exist yet, so its hook route does not exist either. `HOOK_U
 | sms-whatsapp | `whatsapp-message` | WhatsApp Cloud API incoming text message |
 
 The signature scheme is one common scheme for the whole stack. Each vendor signs differently (Twilio uses `X-Twilio-Signature`, Meta uses `X-Hub-Signature-256`), and the adapter task for each provider adds its real scheme when it builds the verifier. `make` is not installed on every machine: use `bash scripts/platform.sh hook <provider> <event>`.
+
+## Payments simulator
+
+Task: T023. `payments-sim` starts with `make up`. It keeps sessions in memory, so a restart forgets them. Card payments, Bizum and the wallets are parked for v1, and this is how `bp-payments` is tested without a provider.
+
+| Call | What it does |
+| --- | --- |
+| `POST /v1/checkout-sessions` | Body `{ "amount_cents": 1250, "currency": "EUR", "method": "card", "return_url": "https://..." }`. `method` is `card`, `bizum`, `apple_pay` or `google_pay`; `return_url` is optional. Answers 201 with the session and its hosted `url` |
+| `GET /v1/checkout-sessions/<id>` | The session, with status `open`, `paid` or `failed` |
+| `POST /v1/refunds` | Body `{ "session_id": "...", "amount_cents": 250 }`. Without `amount_cents` it refunds what is left. Only a paid session can be refunded. Send an `Idempotency-Key` header and a repeated key returns the first result without refunding again |
+| `GET /v1/webhook-samples` | A `valid`, a `replayed` and a `tampered` signed sample, to test that a receiver rejects the last two |
+
+The hosted page at `https://pay.bp.localhost/s/<id>` has three buttons. Pagar sends `payment.succeeded`, Fallar sends `payment.failed`, and Pagar con 3DS shows a challenge first; Autenticar then pays and Rechazar fails. A refund sends `refund.succeeded`. A session takes one result only.
+
+Webhooks go to `WEBHOOK_URL`, set in the shell as `PAYMENTS_SIM_WEBHOOK_URL`. It has no default because the gateway route that receives them does not exist yet: when it does, point it there. With no url nothing is sent. The body is JSON `{ id, type, created, data }` and the header is:
+
+```
+Signature: t=<unix seconds>,v1=<hex HMAC-SHA-256 of "<t>.<raw body>" with PAYMENTS_SIM_WEBHOOK_SECRET>
+```
+
+A receiver must recompute the HMAC over the raw body, compare in constant time and reject a timestamp older than five minutes. `PAYMENTS_SIM_WEBHOOK_SECRET` is a dev-only value in `compose.yaml`. The `replayed` sample has a correct signature with a timestamp one hour old, and the `tampered` sample changes the amount after signing.
+
+`stripe-mock` is in the full profile (`make up-full`) at `http://stripe-mock:12111`. It validates requests against the Stripe OpenAPI spec and answers with fixed objects, for an optional Stripe adapter.
+
+The image builds from `@barpraza/service-kit` on Verdaccio, so Verdaccio must be running before the first `make up`: run `docker compose up -d verdaccio` once. Run the tests of the simulator with `pnpm --dir mocks/payments-sim install` once and then `pnpm test`.
 
 ## Tests
 
