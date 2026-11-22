@@ -49,7 +49,7 @@ One row per mock id from the blueprint (`DETAIL.mocks`). "Dev task" is the Part 
 | webpush | bp-notify | `PushSender`, path set in T212 | `PROVIDER_WEBPUSH` | push-sink (local VAPID keys) | Real push services with production VAPID keys (T348) | T212 (T024) | T348 |
 | printer-sim | bp-hardware | printer port, path set in T232 | `PROVIDER_PRINTER` | printer-sim (TCP 9100) | The bar's own ESC/POS printer through a print bridge (T359) | T232 (T024) | T359 |
 | npm-registry | bp-shared, bp-platform | none (`.npmrc` and CI) | `PROVIDER_NPM_REGISTRY` | Verdaccio | GitHub Packages (T341) | T013 | T341 |
-| secrets | bp-platform (`make secrets`), service-kit config | none (service-kit config loader) | none named in the blueprint | `.env` files and Docker secrets | AWS Secrets Manager (T344) | T025 | T344 |
+| secrets | bp-platform (`make secrets`), service-kit config | none (service-kit config loader) | `SECRETS_SOURCE` (`file` in Part 1, `aws` in T344) | `.env` files and Docker secrets | AWS Secrets Manager (T344) | T025 | T344 |
 
 Switch values are `mock` or `real`, with `mock` as the default in every `.env` (ADR-005). `PROVIDER_PAYMENTS` is shared by both payment mocks and the blueprint lists `sim|stripe|redsys` for it in T222; T222 must reconcile that with ADR-005.
 

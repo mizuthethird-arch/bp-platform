@@ -13,3 +13,5 @@ Decisions: read the ADRs in [docs/adr](docs/adr) before any task.
 - [ADR-005 Providers behind ports](docs/adr/005-providers-behind-ports.md)
 
 Conversion plan: [docs/conversion-plan.md](docs/conversion-plan.md) lists every service with its repo, database, tables, events and extraction order.
+
+Secrets in dev: [docs/secrets.md](docs/secrets.md) (`bash scripts/secrets.sh` or `make secrets`).
