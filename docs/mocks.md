@@ -18,6 +18,8 @@ Task: T022. Part 1 reaches every external provider through a port with `PROVIDER
 | fixtures | `wiremock` | `http://wiremock:8080/fixtures` | `http://127.0.0.1:8081/fixtures/...` | `/__admin/requests` | `PROVIDER_FIXTURES` |
 | ocr | `wiremock` | `http://wiremock:8080/ocr` | `http://127.0.0.1:8081/ocr/...` | `/__admin/requests` | `PROVIDER_OCR` |
 | claude-api | `wiremock` | `http://wiremock:8080/claude-api` | `http://127.0.0.1:8081/claude-api/...` | `/__admin/requests` | `PROVIDER_CLAUDE_API` |
+| webpush | `push-sink` (own Node container, `mocks/push-sink`) | `http://push-sink:4030` | `http://127.0.0.1:4030` | `GET /captured` | `PROVIDER_WEBPUSH` (`PUSH_ENDPOINT_OVERRIDE`, tests only) |
+| printer-sim | `printer-sim` (own Node container, `mocks/printer-sim`) | TCP `printer-sim:9100` (bar) and `printer-sim:9101` (kitchen), web `http://printer-sim:4020` | TCP `127.0.0.1:9100` and `9101`, web `https://printer.bp.localhost` | `GET /jobs` | `PROVIDER_PRINTER` (`PRINTER_HOST`) |
 
 The blueprint text for T022 names `PROVIDER_SMS`, `PROVIDER_WHATSAPP` and `PROVIDER_CLAUDE`. This doc keeps the names of `docs/providers.md` (section 4 lists the conflict); the engineer settles it when T257 and T253 start.
 
@@ -110,6 +112,50 @@ A receiver must recompute the HMAC over the raw body, compare in constant time a
 `stripe-mock` is in the full profile (`make up-full`) at `http://stripe-mock:12111`. It validates requests against the Stripe OpenAPI spec and answers with fixed objects, for an optional Stripe adapter.
 
 The image builds from `@barpraza/service-kit` on Verdaccio, so Verdaccio must be running before the first `make up`: run `docker compose up -d verdaccio` once. Run the tests of the simulator with `pnpm --dir mocks/payments-sim install` once and then `pnpm test`.
+
+## Web Push simulator
+
+Task: T024. Web Push is the real protocol. The VAPID keys are generated locally by `bash scripts/secrets.sh` (`make secrets`) into `secrets/vapid_public_key.txt` and `secrets/vapid_private_key.txt`, which are git-ignored. They are declared as the Docker secrets `vapid_public_key` and `vapid_private_key`. `push-sink` mounts only the public one, because it only checks the signature. The service that sends pushes (bp-notify, T212) mounts both. Running `make secrets` again keeps the keys.
+
+`push-sink` stands in for the push service of a browser (FCM, Mozilla autopush), so tests need no browser.
+
+| Call | What it does |
+| --- | --- |
+| `POST /subscriptions` | Creates a test subscription. The sink makes the key pair and the auth secret a browser would make. Answers 201 with `{ id, endpoint, keys: { p256dh, auth } }`, the shape a service stores |
+| `POST /push/<id>` | The endpoint of that subscription. It checks `Authorization: vapid t=<jwt>,k=<public key>` (the key must be the local public key, the ES256 signature must verify and the token must not be expired), decrypts the `aes128gcm` body (RFC 8291) with the subscription keys and answers 201. A bad VAPID header is 401, an unknown subscription is 404 and a body that does not decrypt is 400 |
+| `GET /captured` | Every request it accepted, oldest first, as `{ id, subscription_id, received_at, payload, ttl, topic, urgency, vapid_subject }`. `payload` is the decrypted text. Add `?subscription_id=<id>` to filter |
+| `DELETE /captured` | Empties the list between tests |
+| `GET /vapid-public-key` | `{ public_key }`, the key a browser needs as `applicationServerKey` |
+
+`PUSH_ENDPOINT_OVERRIDE` is for tests only. When a service has it set, it sends every push to that url instead of the endpoint stored in the subscription, for example `PUSH_ENDPOINT_OVERRIDE=http://push-sink:4030/push/<id>`. Leave it empty in normal development.
+
+The browser-side rule: real browsers still receive real pushes from the local VAPID keys in dev. A browser that opens the PWA subscribes with the local public key and gets its own endpoint from its real push service, and the service signs with the local private key. Nothing is mocked on that path. `push-sink` is only for automated tests and for services that are not talking to a browser.
+
+The sink keeps everything in memory, so a restart forgets subscriptions and captures. To send to it, use `web-push` (npm) or any client that does RFC 8291 and RFC 8292. Run the tests of the sink with `pnpm --dir mocks/push-sink install` once, then `pnpm --dir mocks/push-sink test`.
+
+## Printer simulator
+
+Task: T024. `printer-sim` replaces the ESC/POS receipt printers and starts with `make up`. Each printer is a TCP port that takes the raw bytes a real printer takes. `PRINTERS=bar:9100,kitchen:9101` (in `compose.yaml`) lists the printer names and ports. `PROVIDER_PRINTER=mock` and `PRINTER_HOST=printer-sim` point bp-hardware at it, with port 9100 for the bar and 9101 for the kitchen.
+
+One connection is one print job: the sink reads the bytes until the client closes the connection. It understands ESC @ (reset), ESC E (bold), ESC a (alignment), ESC d (feed), GS ! (size), GS ( k (QR code) and GS V (cut). Other commands are skipped. Text is read as UTF-8.
+
+```bash
+printf '\x1b@\x1bE\x01BAR PRAZA\n\x1bE\x001 x Pulpo\n\x1dV\x42\x00' | nc 127.0.0.1 9100
+```
+
+Open `https://printer.bp.localhost` to see the last 50 tickets of each printer, newest first, as text and as the PNG (384 pixels wide, like 58 mm paper). The page reloads every 5 seconds.
+
+| Call | What it does |
+| --- | --- |
+| `GET /jobs` | The kept tickets as `{ id, printer, received_at, text, cut, lines, png_url }`, newest first. Add `?printer=<name>` for one printer (404 if it does not exist). `text` has one line per printed line, `[QR] <data>` for a QR code and `[cut]` at the end |
+| `GET /jobs/<id>.png` | The ticket as a PNG |
+| `DELETE /jobs` | Empties every printer between tests |
+| `GET /printers` | `[{ name, state }]` |
+| `POST /printers/<name>/state` | Body `{ "state": "online" }`, `"offline"` or `"paper_out"`. Answers 200 with the printer, 404 for an unknown name and 400 for another state |
+
+A printer that is `offline` drops the connection as soon as it opens and prints nothing. A printer that is `paper_out` answers the status byte `0x72` (paper end) and prints nothing. A hardware test sets the state, prints, expects the failure that raises `print.failed`, and sets `online` again. Tickets already printed are kept. The simulator keeps tickets in memory, so a restart forgets them.
+
+The image builds from `@barpraza/service-kit` on Verdaccio, like `payments-sim`. Run the tests with `pnpm --dir mocks/printer-sim install` once, then `pnpm --dir mocks/printer-sim test`.
 
 ## Tests
 
