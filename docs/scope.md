@@ -1,6 +1,6 @@
 # Bar Praza v1 scope
 
-Status: DRAFT (target version 1.0, not yet approved by the client; see section 6).
+Status: version 1.0, approved by the client on 2026-11-22 (see section 6).
 Owner of this file: bp-platform. Every agent reads it before every task.
 The conversion to 21 services does not change this scope.
 
@@ -41,7 +41,7 @@ Bar Praza is a bar in Galicia (Spain). Languages: es and gl (pt asked by the cli
 | Reservations | Not needed to take pickup orders; kept out to protect the v1 date. |
 | Aggregators (P15) | Third-party delivery platforms need their own integrations and contracts. |
 
-## 3. Operating rules (answers from the client, relayed 2026-11-22; written approval still pending)
+## 3. Operating rules (answers from the client, relayed 2026-11-22; approved in v1.0)
 
 | Rule | Value from the client | Status |
 | --- | --- | --- |
@@ -76,8 +76,8 @@ An area is done when its features in section 1 work in the whole stack (`make up
 | Field | Value |
 | --- | --- |
 | Version | 1.0 |
-| Approved by | pending |
-| Date | pending |
-| Evidence (email or signed PDF) | pending |
+| Approved by | The client, reported by Eliuth Bompart (engineer) |
+| Date | 2026-11-22 |
+| Evidence | Approval reported in the project thread on 2026-11-22. The client's own email or signed PDF is not attached yet; add it here when available. |
 
-Until this table is filled, this file is a draft.
+Reading of the approval: the scope as written is approved, with the client's answers in section 3. The four open points in section 3 had no separate answer, so they stay as written: v1 features are built in es and gl, Portuguese (pt) is not built in v1 until the client confirms it is in scope (a change to this file, version 1.1), busy hours stay undefined until the client names them, and the 02:00 close belongs to the previous day.
