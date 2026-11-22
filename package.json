@@ -7,6 +7,7 @@
     "gen-secrets": "node scripts/run-gen-secrets.ts",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
+    "test-platform": "vitest run --config vitest.platform.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
