@@ -2,7 +2,7 @@ import { AppError, createService, type ErrorCode } from '@barpraza/service-kit';
 import type { Express, Request, RequestHandler, Response } from 'express';
 import type { z } from 'zod';
 import { createSession, DomainError, refund, settle, type Refund, type Session } from '../../domain/payments.js';
-import { buildEvent } from '../../domain/signing.js';
+import { buildEvent, buildSamples } from '../../domain/signing.js';
 import { deliver } from '../providers/webhook.js';
 import { challengePage, checkoutPage, resultPage } from './pages.js';
 import { createSessionSchema, refundSchema } from './schemas.js';
@@ -105,6 +105,9 @@ export function buildApp(options: PaymentsSimOptions): Express {
       );
 
       app.post('/v1/refunds', createRefund);
+      app.get('/v1/webhook-samples', (_req, res) => {
+        res.json(buildSamples(options.webhookSecret));
+      });
 
       app.get(
         '/s/:id',
