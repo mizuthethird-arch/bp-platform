@@ -1,6 +1,6 @@
 # Payments decision for v1: pay at pickup
 
-Status: proposed (answers relayed by the engineer on 2026-11-22), waiting for the client's confirmation (T002.05).
+Status: approved on 2026-11-22. Approval reported by Eliuth Bompart (engineer) in the project thread. The client's own email is not attached yet; add it in section 5 when available.
 Depends on: `docs/scope.md` v1.0 (payment at pickup for now).
 
 ## 1. Payment mode (T002.01)
@@ -47,7 +47,7 @@ Note: the permission keys and the roles (owner, Encargado, "Sala y barra") are n
 
 ## 5. Client confirmation (T002.05)
 
-Pending. The client must confirm sections 1 to 3 by email. When received, attach it here and change Status to approved. The PM then links this file from payments tasks T130 and its console task.
+Approved on 2026-11-22, reported by the engineer. Evidence: project thread. Attach the client's email here when received. The PM then links this file from payments tasks T130 and its console task.
 
 Questions to send:
 
