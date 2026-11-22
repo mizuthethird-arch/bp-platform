@@ -34,6 +34,7 @@ describe('scripts/platform.sh', () => {
     }
     expect(line.split(' ')).not.toContain('identity');
     expect(line.split(' ')).not.toContain('fiscal');
+    expect(line.split(' ')).not.toContain('stripe-mock');
     expect(err).toContain('skipping identity');
   });
 
@@ -51,6 +52,7 @@ describe('scripts/platform.sh', () => {
     expect(line).toContain('--profile core --profile full up -d --wait');
     expect(line.split(' ')).toContain('fiscal');
     expect(line.split(' ')).toContain('gateway');
+    expect(line.split(' ')).toContain('stripe-mock');
   });
 
   it('down and reset take both profiles, and reset wipes volumes', () => {

@@ -27,6 +27,13 @@ describe('payments-sim in compose.yaml', () => {
     expect(environment?.WEBHOOK_URL).toContain('PAYMENTS_SIM_WEBHOOK_URL');
   });
 
+  it('runs a pinned stripe-mock in the full profile on 12111', () => {
+    const service = services['stripe-mock'];
+    expect(service?.image).toMatch(/^stripe\/stripe-mock:v\d+\.\d+\.\d+$/);
+    expect(service?.profiles).toEqual(['full']);
+    expect(service?.ports).toContain('127.0.0.1:12111:12111');
+  });
+
   it('serves the hosted payment page on pay.bp.localhost through Caddy', () => {
     const caddyfile = readFileSync('caddy/Caddyfile', 'utf8');
     const block = caddyfile.split(/^(?=https:\/\/)/m).find((part) => part.startsWith('https://pay.bp.localhost {'));

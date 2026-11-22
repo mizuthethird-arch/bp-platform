@@ -166,6 +166,12 @@ services:
       timeout: 3s
       retries: 20
 
+  stripe-mock:
+    profiles: [full]
+    image: stripe/stripe-mock:v0.206.0
+    ports:
+      - "127.0.0.1:12111:12111"
+
   lgtm:
     image: grafana/otel-lgtm:0.11.0
     ports:
