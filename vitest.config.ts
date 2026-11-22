@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    include: ['test/**/*.test.ts', 'mocks/payments-sim/test/**/*.test.ts'],
+    include: ['test/**/*.test.ts', 'mocks/payments-sim/test/**/*.test.ts', 'mocks/push-sink/test/**/*.test.ts', 'mocks/printer-sim/test/**/*.test.ts'],
     coverage: {
       provider: 'v8',
       include: ['scripts/**/*.ts'],
