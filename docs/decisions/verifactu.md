@@ -1,6 +1,6 @@
 # Veri*factu decision: who issues tickets (C01)
 
-Status: draft. Answers from the client reported by Eliuth Bompart (engineer) on 2026-11-22. The gestoría has not confirmed in writing yet.
+Status: approved on 2026-11-22. Approval reported by Eliuth Bompart (engineer) in the project thread. The gestoría's own written confirmation is not attached yet; add it in section 5 when available.
 Depends on: `docs/scope.md` v1.0 (app-issued fiscal tickets are parked; the bar's till issues them).
 
 ## 1. Tax regime and deadline (T003.01)
@@ -44,7 +44,7 @@ Questions to send to the client (ask the POS supplier if the client does not kno
 
 ## 3. Decision: POS or app (T003.03)
 
-Proposed decision (not final until the gestoría confirms in section 5): **v1 issues no tickets or invoices, in the app or in a fiscal service.** The current system does not print tickets or a Z report, and the client will add that much later.
+Decision (approved 2026-11-22; the gestoría's written confirmation in section 5 is still to attach): **v1 issues no tickets or invoices, in the app or in a fiscal service.** The current system does not print tickets or a Z report, and the client will add that much later.
 
 Why:
 
@@ -71,18 +71,18 @@ Question for the gestoría: is it acceptable that the bar does not issue tickets
 | Field | Value |
 | --- | --- |
 | Decision | v1 issues no tickets; ticket issuing is decided later |
-| Date of proposal | 2026-11-22 |
+| Date | 2026-11-22 |
 | Tax regime | IRPF |
 | Deadline | 1 July 2027 (to confirm) |
 | Gestoría contact | untitled: not provided yet |
-| Blueprint item C01 | not marked decided yet; mark it when section 5 is filled |
+| Blueprint item C01 | decided, marked in the blueprint |
 
 ## 5. Gestoría confirmation (T003.05)
 
 | Field | Value |
 | --- | --- |
-| Confirmed by | not yet |
-| Date | not yet |
-| Evidence | attach the gestoría's email or signed PDF here |
+| Confirmed by | approved by the engineer (reported); gestoría not yet |
+| Date | 2026-11-22 |
+| Evidence | project thread. Attach the gestoría's email or signed PDF here when received |
 
 The gestoría must confirm in writing: the tax regime, the 1 July 2027 deadline, and that v1 may record payments without issuing tickets.
