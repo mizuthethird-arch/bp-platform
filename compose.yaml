@@ -222,6 +222,29 @@ services:
       timeout: 5s
       retries: 30
 
+  legacy-migrate:
+    build:
+      context: ${LEGACY_BACKEND_DIR:-../dasboard-backend-bar-praza-project}
+      target: dev
+    env_file: env/legacy.env
+    environment:
+      DB_USER: legacy_migrator
+    command: ["sh", "/opt/with-secrets.sh", "pnpm", "exec", "tsx", "src/db/migrate-cli.ts", "up"]
+    volumes:
+      - ${LEGACY_BACKEND_DIR:-../dasboard-backend-bar-praza-project}:/app
+      - legacy-node-modules:/app/node_modules
+      - ./legacy/with-secrets.sh:/opt/with-secrets.sh:ro
+    secrets:
+      - source: db_migrator_password_legacy
+        target: db_password
+      - jwt_signing_keys
+      - jwt_active_kid
+      - magic_link_code_pepper
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
+
   legacy:
     build:
       context: ${LEGACY_BACKEND_DIR:-../dasboard-backend-bar-praza-project}
@@ -239,6 +262,8 @@ services:
       - jwt_active_kid
       - magic_link_code_pepper
     depends_on:
+      legacy-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       mailpit:
