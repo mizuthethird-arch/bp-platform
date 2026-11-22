@@ -105,6 +105,440 @@ services:
       timeout: 5s
       retries: 30
 
+  gateway:
+    profiles: [core]
+    build:
+      context: ../bp-gateway
+      target: dev
+    env_file: env/gateway.env
+    volumes:
+      - ../bp-gateway/src:/app/src
+    secrets:
+      - gateway_internal_key
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  identity:
+    profiles: [core]
+    build:
+      context: ../bp-identity
+      target: dev
+    env_file: env/identity.env
+    volumes:
+      - ../bp-identity/src:/app/src
+    secrets:
+      - source: db_password_identity
+        target: db_password
+      - source: db_migrator_password_identity
+        target: db_migrator_password
+      - gateway_internal_key
+      - jwt_signing_keys
+      - jwt_active_kid
+      - magic_link_code_pepper
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  venue:
+    profiles: [core]
+    build:
+      context: ../bp-venue
+      target: dev
+    env_file: env/venue.env
+    volumes:
+      - ../bp-venue/src:/app/src
+    secrets:
+      - source: db_password_venue
+        target: db_password
+      - source: db_migrator_password_venue
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  realtime:
+    profiles: [core]
+    build:
+      context: ../bp-realtime
+      target: dev
+    env_file: env/realtime.env
+    volumes:
+      - ../bp-realtime/src:/app/src
+    secrets:
+      - gateway_internal_key
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  catalog:
+    profiles: [core]
+    build:
+      context: ../bp-catalog
+      target: dev
+    env_file: env/catalog.env
+    volumes:
+      - ../bp-catalog/src:/app/src
+    secrets:
+      - source: db_password_catalog
+        target: db_password
+      - source: db_migrator_password_catalog
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ordering:
+    profiles: [core]
+    build:
+      context: ../bp-ordering
+      target: dev
+    env_file: env/ordering.env
+    volumes:
+      - ../bp-ordering/src:/app/src
+    secrets:
+      - source: db_password_ordering
+        target: db_password
+      - source: db_migrator_password_ordering
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  payments:
+    profiles: [core]
+    build:
+      context: ../bp-payments
+      target: dev
+    env_file: env/payments.env
+    volumes:
+      - ../bp-payments/src:/app/src
+    secrets:
+      - source: db_password_payments
+        target: db_password
+      - source: db_migrator_password_payments
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  reports:
+    profiles: [core]
+    build:
+      context: ../bp-reports
+      target: dev
+    env_file: env/reports.env
+    volumes:
+      - ../bp-reports/src:/app/src
+    secrets:
+      - source: db_password_reports
+        target: db_password
+      - source: db_migrator_password_reports
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  notify:
+    profiles: [core]
+    build:
+      context: ../bp-notify
+      target: dev
+    env_file: env/notify.env
+    volumes:
+      - ../bp-notify/src:/app/src
+    secrets:
+      - source: db_password_notify
+        target: db_password
+      - source: db_migrator_password_notify
+        target: db_migrator_password
+      - gateway_internal_key
+      - vapid_public_key
+      - vapid_private_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  customers:
+    profiles: [core]
+    build:
+      context: ../bp-customers
+      target: dev
+    env_file: env/customers.env
+    volumes:
+      - ../bp-customers/src:/app/src
+    secrets:
+      - source: db_password_customers
+        target: db_password
+      - source: db_migrator_password_customers
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  content:
+    profiles: [core]
+    build:
+      context: ../bp-content
+      target: dev
+    env_file: env/content.env
+    volumes:
+      - ../bp-content/src:/app/src
+    secrets:
+      - source: db_password_content
+        target: db_password
+      - source: db_migrator_password_content
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ops:
+    profiles: [core]
+    build:
+      context: ../bp-ops
+      target: dev
+    env_file: env/ops.env
+    volumes:
+      - ../bp-ops/src:/app/src
+    secrets:
+      - source: db_password_ops
+        target: db_password
+      - source: db_migrator_password_ops
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  inventory:
+    profiles: [full]
+    build:
+      context: ../bp-inventory
+      target: dev
+    env_file: env/inventory.env
+    volumes:
+      - ../bp-inventory/src:/app/src
+    secrets:
+      - source: db_password_inventory
+        target: db_password
+      - source: db_migrator_password_inventory
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  fiscal:
+    profiles: [full]
+    build:
+      context: ../bp-fiscal
+      target: dev
+    env_file: env/fiscal.env
+    volumes:
+      - ../bp-fiscal/src:/app/src
+    secrets:
+      - source: db_password_fiscal
+        target: db_password
+      - source: db_migrator_password_fiscal
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  growth:
+    profiles: [full]
+    build:
+      context: ../bp-growth
+      target: dev
+    env_file: env/growth.env
+    volumes:
+      - ../bp-growth/src:/app/src
+    secrets:
+      - source: db_password_growth
+        target: db_password
+      - source: db_migrator_password_growth
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  booking:
+    profiles: [full]
+    build:
+      context: ../bp-booking
+      target: dev
+    env_file: env/booking.env
+    volumes:
+      - ../bp-booking/src:/app/src
+    secrets:
+      - source: db_password_booking
+        target: db_password
+      - source: db_migrator_password_booking
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  staffing:
+    profiles: [full]
+    build:
+      context: ../bp-staffing
+      target: dev
+    env_file: env/staffing.env
+    volumes:
+      - ../bp-staffing/src:/app/src
+    secrets:
+      - source: db_password_staffing
+        target: db_password
+      - source: db_migrator_password_staffing
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  hardware:
+    profiles: [full]
+    build:
+      context: ../bp-hardware
+      target: dev
+    env_file: env/hardware.env
+    volumes:
+      - ../bp-hardware/src:/app/src
+    secrets:
+      - source: db_password_hardware
+        target: db_password
+      - source: db_migrator_password_hardware
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  channels:
+    profiles: [full]
+    build:
+      context: ../bp-channels
+      target: dev
+    env_file: env/channels.env
+    volumes:
+      - ../bp-channels/src:/app/src
+    secrets:
+      - source: db_password_channels
+        target: db_password
+      - source: db_migrator_password_channels
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  intel:
+    profiles: [full]
+    build:
+      context: ../bp-intel
+      target: dev
+    env_file: env/intel.env
+    volumes:
+      - ../bp-intel/src:/app/src
+    secrets:
+      - source: db_password_intel
+        target: db_password
+      - source: db_migrator_password_intel
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  procurement:
+    profiles: [full]
+    build:
+      context: ../bp-procurement
+      target: dev
+    env_file: env/procurement.env
+    volumes:
+      - ../bp-procurement/src:/app/src
+    secrets:
+      - source: db_password_procurement
+        target: db_password
+      - source: db_migrator_password_procurement
+        target: db_migrator_password
+      - gateway_internal_key
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   verdaccio-storage:
   caddy-data:
