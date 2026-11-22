@@ -251,6 +251,28 @@ services:
       start_period: 20s
     restart: unless-stopped
 
+  panel:
+    build:
+      context: ${PANEL_DIR:-../dashboard-frontend-bar-praza-project}
+    working_dir: /app
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      API_URL: http://legacy:3000/
+    volumes:
+      - ${PANEL_DIR:-../dashboard-frontend-bar-praza-project}:/app
+      - panel-node-modules:/app/node_modules
+    command: sh -lc "pnpm install --frozen-lockfile && pnpm dev"
+    depends_on:
+      legacy:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+
   gateway:
     profiles: [core]
     build:
@@ -687,6 +709,7 @@ services:
 
 volumes:
   legacy-node-modules:
+  panel-node-modules:
   verdaccio-storage:
   caddy-data:
   mysql-data:

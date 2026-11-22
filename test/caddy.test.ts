@@ -7,11 +7,14 @@ const makefile = readFileSync('Makefile', 'utf8');
 const gitignore = readFileSync('.gitignore', 'utf8');
 
 describe('caddy/Caddyfile', () => {
-  it.each(['https://bp.localhost', 'https://pedir.bp.localhost'])('serves %s with the internal CA', (site) => {
+  it.each([
+    ['https://bp.localhost', 'legacy:3000'],
+    ['https://pedir.bp.localhost', 'gateway:3000'],
+  ])('serves %s with the internal CA and sends /api/v1/* to %s', (site, upstream) => {
     const block = caddyfile.split(/^(?=https:\/\/)/m).find((part) => part.startsWith(site + ' {'));
     expect(block, site).toBeDefined();
     expect(block).toContain('tls internal');
-    expect(block).toContain('reverse_proxy gateway:3000');
+    expect(block).toContain(`reverse_proxy ${upstream}`);
     expect(block).toContain('/api/v1/*');
   });
 
