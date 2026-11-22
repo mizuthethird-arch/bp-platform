@@ -1,0 +1,20 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const MOCK_IDS = ['mail', 's3', 'oauth-google', 'sms-whatsapp', 'aeat', 'aggregators', 'google-business', 'instagram', 'weather', 'fixtures', 'ocr', 'claude-api'];
+const doc = readFileSync('docs/mocks.md', 'utf8');
+
+describe('docs/mocks.md', () => {
+  it.each(MOCK_IDS)('has a table row for %s', (id) => {
+    expect(doc).toMatch(new RegExp(`^\\| ${id} \\|`, 'm'));
+  });
+
+  it('explains how e2e reads Mailpit and WireMock', () => {
+    expect(doc).toContain('/api/v1/messages');
+    expect(doc).toContain('/__admin/requests');
+  });
+
+  it('explains make hook', () => {
+    expect(doc).toContain('make hook p=');
+  });
+});

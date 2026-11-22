@@ -1,0 +1,31 @@
+{
+  "name": "Google Business list reviews",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/google-business/v4/accounts/dev/locations/dev/reviews"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "reviews": [
+        {
+          "name": "accounts/dev/locations/dev/reviews/dev-review",
+          "reviewId": "dev-review",
+          "reviewer": {
+            "displayName": "Cliente Dev"
+          },
+          "starRating": "FIVE",
+          "comment": "Muy buen pulpo",
+          "createTime": "2026-11-01T12:00:00Z",
+          "updateTime": "2026-11-01T12:00:00Z"
+        }
+      ],
+      "averageRating": 5,
+      "totalReviewCount": 1
+    }
+  }
+}

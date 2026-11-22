@@ -1,0 +1,15 @@
+{
+  "name": "AEAT RegFactuSistemaFacturacion accepted",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/aeat/wlpl/TIKE-CONT/ws/SistemaFacturacion/VerifactuSOAP"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "text/xml; charset=utf-8"
+    },
+    "bodyFileName": "aeat/regfactu-ok.xml"
+  }
+}

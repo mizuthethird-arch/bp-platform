@@ -81,16 +81,72 @@ services:
 
   seaweedfs:
     image: chrislusf/seaweedfs:4.00
-    command: ["server", "-s3", "-dir=/data"]
+    command: ["server", "-s3", "-s3.config=/etc/seaweedfs/s3.json", "-dir=/data"]
     ports:
       - "127.0.0.1:8333:8333"
     volumes:
       - seaweedfs-data:/data
+      - ./seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9333/cluster/status"]
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:9333/cluster/status && wget -q --spider http://127.0.0.1:8888/"]
       interval: 5s
       timeout: 3s
       retries: 30
+
+  seaweedfs-init:
+    image: chrislusf/seaweedfs:4.00
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for bucket in bp-photos bp-exports bp-invoices; do
+          echo "s3.bucket.create -name $$bucket" | weed shell -master=seaweedfs:9333
+        done
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+    restart: "no"
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  oauth:
+    image: ghcr.io/navikt/mock-oauth2-server:2.1.10
+    environment:
+      JSON_CONFIG_PATH: /config/config.json
+    ports:
+      - "127.0.0.1:8082:8080"
+    volumes:
+      - ./mocks/oauth2:/config:ro
+
+  wiremock:
+    image: wiremock/wiremock:3.13.1
+    command: ["--local-response-templating"]
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ./mocks/wiremock/sms-whatsapp/mappings:/home/wiremock/mappings/sms-whatsapp:ro
+      - ./mocks/wiremock/aeat/mappings:/home/wiremock/mappings/aeat:ro
+      - ./mocks/wiremock/aggregators/mappings:/home/wiremock/mappings/aggregators:ro
+      - ./mocks/wiremock/google-business/mappings:/home/wiremock/mappings/google-business:ro
+      - ./mocks/wiremock/instagram/mappings:/home/wiremock/mappings/instagram:ro
+      - ./mocks/wiremock/weather/mappings:/home/wiremock/mappings/weather:ro
+      - ./mocks/wiremock/fixtures/mappings:/home/wiremock/mappings/fixtures:ro
+      - ./mocks/wiremock/ocr/mappings:/home/wiremock/mappings/ocr:ro
+      - ./mocks/wiremock/claude-api/mappings:/home/wiremock/mappings/claude-api:ro
+      - ./mocks/wiremock/aeat/__files:/home/wiremock/__files/aeat:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8080/__admin/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   lgtm:
     image: grafana/otel-lgtm:0.11.0

@@ -12,8 +12,11 @@
     "gen-rabbit-definitions": "node scripts/run-gen-rabbit-definitions.ts"
   },
   "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1175.0",
     "@types/node": "26.6.6",
+    "@types/nodemailer": "^8.0.2",
     "@vitest/coverage-v8": "5.1.1",
+    "nodemailer": "^7.0.13",
     "typescript": "6.0.3",
     "vitest": "5.1.1",
     "yaml": "^2.9.1"

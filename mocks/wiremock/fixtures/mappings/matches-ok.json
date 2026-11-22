@@ -1,0 +1,28 @@
+{
+  "name": "Fixtures list matches",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/fixtures/matches"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "matches": [
+        {
+          "id": "dev-match",
+          "competition": "LaLiga",
+          "home": "Celta",
+          "away": "Deportivo",
+          "kickoff": "2026-11-29T21:00:00+01:00"
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "note": "Placeholder shape: replace from the partner documentation when the adapter task starts"
+  }
+}

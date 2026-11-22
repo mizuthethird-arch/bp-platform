@@ -1,0 +1,8 @@
+{
+  "AccountSid": "AC00000000000000000000000000000000",
+  "MessageSid": "SM00000000000000000000000000000000",
+  "MessageStatus": "delivered",
+  "SmsStatus": "delivered",
+  "From": "+34900000000",
+  "To": "+34600000000"
+}

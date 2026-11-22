@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
 
 REPOS="${BP_REPOS_DIR:-..}"
-INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs lgtm verdaccio"
+INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs seaweedfs-init mailpit oauth wiremock lgtm verdaccio"
 CORE="gateway identity venue realtime catalog ordering payments reports notify customers content ops"
 FULL="inventory fiscal growth booking staffing hardware channels intel procurement"
 WITH_DB="identity venue catalog ordering reports payments inventory customers content notify ops fiscal growth booking staffing hardware channels intel procurement"
@@ -74,6 +74,10 @@ case "$target" in
     is_in "$service" "$WITH_DB" || fail "$service has no database to migrate"
     run docker compose $ALL_PROFILES run --rm -e "DB_USER=${service}_migrator" -e DB_PASSWORD_FILE=/run/secrets/db_migrator_password "$service" pnpm migrate up
     ;;
+  hook)
+    [ -n "$service" ] && [ -n "${3:-}" ] || fail "usage: make hook p=<provider> e=<event> (set HOOK_URL to the receiver)"
+    run node scripts/run-hook.ts "$service" "$3"
+    ;;
   trust-ca) trust_ca ;;
   secrets) run bash scripts/secrets.sh ;;
   test-platform)
@@ -81,5 +85,5 @@ case "$target" in
     run pnpm test-platform
     ;;
   seed | e2e) fail "make $target is added by T026 (seed data and the e2e harness)" ;;
-  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | secrets | test-platform | seed | e2e" ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | secrets | hook <provider> <event> | test-platform | seed | e2e" ;;
 esac

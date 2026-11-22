@@ -1,0 +1,8 @@
+{
+  "event_type": "orders.notification",
+  "event_id": "00000000-0000-4000-8000-000000000001",
+  "event_time": 1795380000,
+  "meta": { "resource_id": "dev-order", "status": "pos", "user_id": "dev-store" },
+  "resource_href": "https://api.uber.com/v2/eats/order/dev-order",
+  "resource_type": "order"
+}

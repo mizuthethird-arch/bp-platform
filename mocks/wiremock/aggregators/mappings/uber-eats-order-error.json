@@ -1,0 +1,21 @@
+{
+  "name": "Uber Eats order not found",
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/aggregators/uber-eats/v2/eats/order/error-case"
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "code": "not_found",
+      "message": "Order not found"
+    }
+  },
+  "metadata": {
+    "note": "Placeholder shape: replace from the partner documentation when the adapter task starts"
+  }
+}
