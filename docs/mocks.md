@@ -1,0 +1,89 @@
+# Mock providers
+
+Task: T022. Part 1 reaches every external provider through a port with `PROVIDER_<X>=mock`. `make up` starts the mocks below with the infra. No mock needs an account, and no real key goes into this repo (`docs/credentials.md`). The mock ids and switch names are the ones in `docs/providers.md`.
+
+## Containers and URLs
+
+| Mock id | Container | Inside the compose network | From the host | How e2e reads it | Switch |
+| --- | --- | --- | --- | --- | --- |
+| mail | `mailpit` (axllent/mailpit) | SMTP `mailpit:1025`, API `http://mailpit:8025` | UI and API `http://127.0.0.1:8025`, SMTP `127.0.0.1:1025` | `GET /api/v1/messages`, `GET /api/v1/message/<id>`, `DELETE /api/v1/messages` to clean up | `PROVIDER_MAIL` (`MAIL_SMTP_HOST=mailpit`) |
+| s3 | `seaweedfs` (S3 on 8333) and the one-shot `seaweedfs-init` | `http://seaweedfs:8333`, `forcePathStyle: true` | `http://127.0.0.1:8333` | AWS SDK v3 `GetObject` and `ListObjectsV2` with the key of the service under test | `PROVIDER_S3` (`S3_ENDPOINT`) |
+| oauth-google | `oauth` (mock-oauth2-server) | `http://oauth:8080/google` | `http://127.0.0.1:8082/google` | Discovery at `/google/.well-known/openid-configuration`, tokens at `/google/token` | `PROVIDER_OAUTH_GOOGLE` (`GOOGLE_ISSUER`) |
+| sms-whatsapp | `wiremock` | `http://wiremock:8080/sms-whatsapp/twilio` and `/sms-whatsapp/whatsapp` | `http://127.0.0.1:8081/sms-whatsapp/...` | `POST /__admin/requests/find` and `GET /__admin/requests` | `PROVIDER_SMS_WHATSAPP` |
+| aeat | `wiremock` | `http://wiremock:8080/aeat/wlpl/TIKE-CONT/ws/SistemaFacturacion/VerifactuSOAP` | same path on `127.0.0.1:8081` | `/__admin/requests` | `PROVIDER_AEAT` |
+| aggregators | `wiremock` | `http://wiremock:8080/aggregators/{uber-eats,glovo,just-eat}` | `http://127.0.0.1:8081/aggregators/...` | `/__admin/requests` | `PROVIDER_AGGREGATORS` |
+| google-business | `wiremock` | `http://wiremock:8080/google-business` | `http://127.0.0.1:8081/google-business/...` | `/__admin/requests` | `PROVIDER_GOOGLE_BUSINESS` |
+| instagram | `wiremock` | `http://wiremock:8080/instagram` | `http://127.0.0.1:8081/instagram/...` | `/__admin/requests` | `PROVIDER_INSTAGRAM` |
+| weather | `wiremock` (AEMET OpenData shapes) | `http://wiremock:8080/weather` | `http://127.0.0.1:8081/weather/...` | `/__admin/requests` | `PROVIDER_WEATHER` |
+| fixtures | `wiremock` | `http://wiremock:8080/fixtures` | `http://127.0.0.1:8081/fixtures/...` | `/__admin/requests` | `PROVIDER_FIXTURES` |
+| ocr | `wiremock` | `http://wiremock:8080/ocr` | `http://127.0.0.1:8081/ocr/...` | `/__admin/requests` | `PROVIDER_OCR` |
+| claude-api | `wiremock` | `http://wiremock:8080/claude-api` | `http://127.0.0.1:8081/claude-api/...` | `/__admin/requests` | `PROVIDER_CLAUDE_API` |
+
+The blueprint text for T022 names `PROVIDER_SMS`, `PROVIDER_WHATSAPP` and `PROVIDER_CLAUDE`. This doc keeps the names of `docs/providers.md` (section 4 lists the conflict); the engineer settles it when T257 and T253 start.
+
+The WireMock folders are named after the mock id, not after the vendor: Twilio and WhatsApp live in `sms-whatsapp`, AEMET in `weather`.
+
+## Mailpit
+
+Services send to `mailpit:1025` with no TLS and no login. Open the UI at `http://127.0.0.1:8025`. In e2e, list messages with `GET /api/v1/messages`, read one with `GET /api/v1/message/<ID>` and empty the inbox with `DELETE /api/v1/messages`.
+
+## SeaweedFS S3
+
+`seaweedfs/s3.json` has one identity per service that stores objects: catalog, content, reports, fiscal and procurement. The access key is `bp-<service>` and the secret is `bp-<service>-dev-only`. These are dev-only values, public in this repo on purpose. The `seaweedfs-init` job creates the buckets `bp-photos`, `bp-exports` and `bp-invoices` on every `make up`, and it is safe to run twice. Real buckets and keys are a Part 2 task (T343).
+
+## mock-oauth2-server (Google)
+
+The issuer id is `google`. The mock builds the issuer URL from the host it is called on: `http://oauth:8080/google` inside the network and `http://127.0.0.1:8082/google` from the host. A service must use one of them for both discovery and token validation. A browser sign-in flow through Caddy is left to T046.
+
+`mocks/oauth2/config.json` returns a token with `email_verified: true` for two users. The token request picks the user through `scope`:
+
+| Scope | `email` | `sub` |
+| --- | --- | --- |
+| `owner@barpraza.test` | owner@barpraza.test | owner |
+| `cliente@barpraza.test` | cliente@barpraza.test | cliente |
+
+The container has no shell, so it has no compose healthcheck. `make up` returns when it is running; it answers in a few seconds.
+
+## WireMock
+
+One WireMock serves nine providers. Each provider has its own folder, `mocks/wiremock/<mock id>/mappings`, mounted at `/home/wiremock/mappings/<mock id>`, and every stub path starts with `/<mock id>/`. A service points its base URL at `http://wiremock:8080/<mock id>/<vendor path>`.
+
+Every provider has one happy and one error stub. A GET error stub answers on a path whose id is `error-case` (or on the location, order or competition named `error-case`). A POST error stub answers when the body contains `error-case`. Everything else on a POST gets the happy answer.
+
+e2e reads what a service sent with `GET http://127.0.0.1:8081/__admin/requests` and filters with `POST /__admin/requests/find`. `DELETE /__admin/requests` empties the journal between tests. The inspector is the same admin API.
+
+### Where the shapes come from
+
+| Provider | Shape | Source |
+| --- | --- | --- |
+| aeat | `RegFactuSistemaFacturacion` answer and SOAP fault, POST on `/aeat/wlpl/TIKE-CONT/ws/SistemaFacturacion/VerifactuSOAP` | The AEAT files `SistemaFacturacion.wsdl` and `RespuestaSuministro.xsd` and `SuministroInformacion.xsd` (tikeV1.0 folder on `www2.agenciatributaria.gob.es`), plus the SOAPFault example in "Veri*Factu Descripción SWeb" 1.0.3. The element names, namespaces and enumerations are copied. The error uses code 4104 from that example |
+| sms-whatsapp | Twilio Messages and the error 21211; WhatsApp Cloud API send and the error 131030 | Twilio and Meta public API documentation |
+| google-business | Business Profile v4 `reviews` list and the standard Google error | Google public API documentation |
+| instagram | Graph API `media` and `media_publish`, error code 100 | Meta public API documentation |
+| weather | AEMET OpenData two-step answer (`datos` URL, then the forecast) | AEMET OpenData documentation. The forecast is a hand-written sample, not a recording |
+| aggregators, Uber Eats | `GET /v2/eats/order/<id>` | Uber Eats public API documentation |
+| claude-api | Messages API answer and `overloaded_error` | Anthropic API documentation |
+
+Placeholders: Glovo and Just Eat partner APIs are not public, and no provider is chosen yet for fixtures and OCR. Their stubs carry a `metadata.note` saying the shape is a placeholder. The owning task (T250, T252, T255) replaces them from the partner documentation. The AEAT stub does not validate the request against the XSD and does not sign anything.
+
+## Webhook simulator
+
+`make hook p=<provider> e=<event>` posts `mocks/wiremock/<provider>/webhooks/<event>.json` to `HOOK_URL`, signed with HMAC-SHA256 over the raw body in the `X-Bp-Signature: sha256=<hex>` header. The secret is `HOOK_SECRET` (default `dev-hook-secret`).
+
+```bash
+HOOK_URL=http://127.0.0.1:9000/hook make hook p=aggregators e=uber-eats-order
+```
+
+The gateway does not exist yet, so its hook route does not exist either. `HOOK_URL` has no default for that reason: when the gateway route is built, set it to that route. Samples:
+
+| Provider | Event | Shape |
+| --- | --- | --- |
+| aggregators | `uber-eats-order` | Uber Eats `orders.notification` |
+| sms-whatsapp | `sms-status` | Twilio status callback fields (sent as JSON here, Twilio sends a form) |
+| sms-whatsapp | `whatsapp-message` | WhatsApp Cloud API incoming text message |
+
+The signature scheme is one common scheme for the whole stack. Each vendor signs differently (Twilio uses `X-Twilio-Signature`, Meta uses `X-Hub-Signature-256`), and the adapter task for each provider adds its real scheme when it builds the verifier. `make` is not installed on every machine: use `bash scripts/platform.sh hook <provider> <event>`.
+
+## Tests
+
+`make test-platform` runs `tests/mocks.test.ts` against the running containers: SMTP in and read back through the Mailpit API, put and get on each bucket with the AWS SDK, the Google discovery document and a token per user, one happy stub per provider, error stubs, and the AEMET two-step chain. `pnpm test` checks the files without Docker: compose, `s3.json`, every mapping folder, the hook simulator against a local receiver and this document.

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SERVICES_WITH_DB } from '../scripts/gen-secrets.ts';
 
-const INFRA = ['caddy', 'mysql', 'rabbitmq', 'valkey', 'clickhouse', 'seaweedfs', 'lgtm'];
+const INFRA = ['caddy', 'mysql', 'rabbitmq', 'valkey', 'clickhouse', 'seaweedfs', 'mailpit', 'wiremock', 'lgtm'];
 const WAIT_SECONDS = 240;
 
 const compose = (...args: string[]) => execFileSync('docker', ['compose', ...args], { encoding: 'utf8' });
