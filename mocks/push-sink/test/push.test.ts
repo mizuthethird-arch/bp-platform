@@ -115,6 +115,22 @@ describe('POST /push/:id', () => {
   });
 });
 
+describe('push headers', () => {
+  it('stores the topic and urgency and rejects an urgency that does not exist', async () => {
+    const subscription = await sink.subscribe();
+    await sink.push(subscription, 'x', { headers: { topic: 'order-12', urgency: 'high' } });
+    expect((await captured())[0]).toMatchObject({ topic: 'order-12', urgency: 'high' });
+    const response = await sink.push(subscription, 'x', { headers: { urgency: 'whenever' } });
+    expect(response.status).toBe(400);
+  });
+});
+
+describe('GET /readyz', () => {
+  it('is ready', async () => {
+    expect((await sink.get('/readyz')).status).toBe(200);
+  });
+});
+
 describe('GET /captured', () => {
   it('lists every request in order and filters by subscription', async () => {
     const first = await sink.subscribe();

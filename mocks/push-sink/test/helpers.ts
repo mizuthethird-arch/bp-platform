@@ -32,9 +32,11 @@ export async function startSink() {
     });
     const body = Buffer.from(details.body as Buffer);
     if (options.tamper) body[body.length - 1] = (body[body.length - 1] ?? 0) ^ 1;
+    const headers = new Headers(details.headers as Record<string, string>);
+    Object.entries(options.headers ?? {}).forEach(([name, value]) => headers.set(name, value));
     return fetch(`${base}${new URL(subscription.endpoint).pathname}`, {
       method: 'POST',
-      headers: { ...(details.headers as Record<string, string>), ...options.headers },
+      headers,
       body,
     });
   };
