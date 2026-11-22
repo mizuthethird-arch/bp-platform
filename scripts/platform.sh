@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
 
 REPOS="${BP_REPOS_DIR:-..}"
-INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs mailpit lgtm verdaccio"
+INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs seaweedfs-init mailpit lgtm verdaccio"
 CORE="gateway identity venue realtime catalog ordering payments reports notify customers content ops"
 FULL="inventory fiscal growth booking staffing hardware channels intel procurement"
 WITH_DB="identity venue catalog ordering reports payments inventory customers content notify ops fiscal growth booking staffing hardware channels intel procurement"
