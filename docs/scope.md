@@ -1,6 +1,6 @@
 # Bar Praza v1 scope
 
-Status: DRAFT (target version 1.0, not yet approved by the client).
+Status: DRAFT (target version 1.0, not yet approved by the client; see section 6).
 Owner of this file: bp-platform. Every agent reads it before every task.
 The conversion to 21 services does not change this scope.
 
@@ -51,3 +51,27 @@ These values are assumptions taken from the seed data. They are not confirmed un
 | Minimum preparation time | 20 minutes | pending |
 | Pickup capacity | 4 orders per 15-minute slot | pending |
 | Languages | es and gl | pending |
+
+## 4. Part 1 runs only in Docker with mocks
+
+In Part 1 everything runs in Docker with `make up` and needs no external account. Every external provider is reached through a port with `PROVIDER_<X>=mock|real` and stays on `mock`. Never add real keys. Real providers arrive in Part 2, one task each.
+
+## 5. Done definition per area
+
+An area is done when its features in section 1 work in the whole stack (`make up` and `make e2e` in bp-platform pass), are tested, and the engineer has accepted them.
+
+- Ordering PWA: a customer can order for pickup as a guest and with an account, pick a slot that respects section 3, and follow the order; es and gl both work.
+- Staff console: staff sign in with a PIN on a paired device, see new orders live, move them through the statuses and record the charge at pickup.
+- Owner dashboard "Hoy en la praza": the owner signs in and sees today's orders and sales, correct to the cent.
+- Parked items (section 2): nothing is built for them in v1.
+
+## 6. Client approval
+
+| Field | Value |
+| --- | --- |
+| Version | 1.0 |
+| Approved by | pending |
+| Date | pending |
+| Evidence (email or signed PDF) | pending |
+
+Until this table is filled, this file is a draft.
