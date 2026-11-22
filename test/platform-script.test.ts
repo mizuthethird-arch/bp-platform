@@ -89,10 +89,25 @@ describe('scripts/platform.sh', () => {
     expect(out).toContain('docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts');
   });
 
+  it('seeds each existing service with a database in dependency order after the legacy seed', () => {
+    const lines = dockerLines(platform('seed').out);
+    expect(lines).toEqual([
+      'docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts',
+      'docker compose --profile core --profile full run --rm ops pnpm seed',
+      'docker compose --profile core --profile full run --rm fiscal pnpm seed',
+    ]);
+  });
+
   it('says e2e is not available yet', () => {
     const { status, err } = platform('e2e');
     expect(status).toBe(1);
     expect(err).toContain('T026');
+  });
+
+  it('does not seed services without a database or without a repo', () => {
+    const joined = dockerLines(platform('seed').out).join(' ');
+    expect(joined).not.toContain('gateway pnpm seed');
+    expect(joined).not.toContain('identity pnpm seed');
   });
 
   it('rejects an unknown target with the list of targets', () => {

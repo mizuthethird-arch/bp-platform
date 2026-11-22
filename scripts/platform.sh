@@ -10,6 +10,7 @@ FULL_MOCKS="stripe-mock"
 CORE="gateway identity venue realtime catalog ordering payments reports notify customers content ops"
 FULL="inventory fiscal growth booking staffing hardware channels intel procurement"
 WITH_DB="identity venue catalog ordering reports payments inventory customers content notify ops fiscal growth booking staffing hardware channels intel procurement"
+SEED_ORDER="identity venue catalog ordering reports payments inventory customers content notify ops fiscal growth booking staffing hardware channels intel procurement"
 ALL_PROFILES="--profile core --profile full"
 
 run() {
@@ -85,7 +86,12 @@ case "$target" in
     run env CI=true pnpm install --frozen-lockfile
     run pnpm test-platform
     ;;
-  seed) run docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts ;;
+  seed)
+    run docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts
+    for name in $(existing $SEED_ORDER); do
+      run docker compose $ALL_PROFILES run --rm "$name" pnpm seed
+    done
+    ;;
   e2e) fail "make e2e is added by T026 (seed data and the e2e harness)" ;;
   *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | secrets | hook <provider> <event> | test-platform | seed | e2e" ;;
 esac
