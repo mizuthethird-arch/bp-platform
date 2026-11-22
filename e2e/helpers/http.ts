@@ -3,5 +3,6 @@ export async function callJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
   if (!response.ok) throw new Error(`${init?.method ?? 'GET'} ${url} answered ${response.status}`);
   const text = await response.text();
-  return (text ? JSON.parse(text) : undefined) as T;
+  const isJson = response.headers.get('content-type')?.includes('json');
+  return (text && isJson ? JSON.parse(text) : undefined) as T;
 }

@@ -56,6 +56,11 @@ describe('callJson', () => {
     expect(await callJson(url, { method: 'DELETE' })).toBeUndefined();
   });
 
+  it('returns undefined for a plain-text body such as the "ok" of Mailpit', async () => {
+    handler = (_req, res) => res.writeHead(200, { 'content-type': 'text/plain' }).end('ok');
+    expect(await callJson(url, { method: 'DELETE' })).toBeUndefined();
+  });
+
   it('throws with the method, url and status on an error answer', async () => {
     handler = (_req, res) => json(res, {}, 500);
     await expect(callJson(`${url}/x`)).rejects.toThrow(`GET ${url}/x answered 500`);

@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 let repos = '';
@@ -98,10 +98,25 @@ describe('scripts/platform.sh', () => {
     ]);
   });
 
-  it('says e2e is not available yet', () => {
-    const { status, err } = platform('e2e');
-    expect(status).toBe(1);
-    expect(err).toContain('T026');
+  it('runs the e2e container with the e2e profile', () => {
+    const { status, out } = platform('e2e');
+    expect(status).toBe(0);
+    expect(dockerLines(out)).toEqual(['docker compose --profile e2e run --rm --build e2e']);
+  });
+
+  it('keeps the service logs in e2e/artifacts and fails when the suite fails', () => {
+    const bin = mkdtempSync(join(tmpdir(), 'bp-bin-'));
+    const stub = join(bin, 'docker');
+    writeFileSync(stub, ['#!/bin/sh', 'case "$*" in *" run "*) exit 1 ;; *) echo "log line" ;; esac', ''].join(String.fromCharCode(10)));
+    chmodSync(stub, 0o755);
+    const result = spawnSync('bash', ['scripts/platform.sh', 'e2e'], {
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}` },
+    });
+    expect(result.status).toBe(1);
+    expect(readFileSync('e2e/artifacts/service-logs.log', 'utf8')).toContain('log line');
+    rmSync(bin, { recursive: true, force: true });
+    rmSync('e2e/artifacts', { recursive: true, force: true });
   });
 
   it('does not seed services without a database or without a repo', () => {

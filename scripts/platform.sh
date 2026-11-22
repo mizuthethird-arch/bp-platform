@@ -32,6 +32,11 @@ existing() {
   done
 }
 
+save_logs() {
+  # shellcheck disable=SC2086
+  docker compose $ALL_PROFILES logs --no-color --tail 500 > e2e/artifacts/service-logs.log || true
+}
+
 ensure_secrets() {
   if [ ! -f secrets/mysql_root_password.txt ] || [ ! -f mysql/init/01-databases.sql ]; then
     run bash scripts/secrets.sh
@@ -92,6 +97,12 @@ case "$target" in
       run docker compose $ALL_PROFILES run --rm "$name" pnpm seed
     done
     ;;
-  e2e) fail "make e2e is added by T026 (seed data and the e2e harness)" ;;
+  e2e)
+    run mkdir -p e2e/artifacts
+    if ! run docker compose --profile e2e run --rm --build e2e; then
+      save_logs
+      exit 1
+    fi
+    ;;
   *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | secrets | hook <provider> <event> | test-platform | seed | e2e" ;;
 esac
