@@ -21,7 +21,7 @@ Task: T004.04
 | Constraints | Nullability, uniqueness, indexes and character sets are declared in the schema, not left to code |
 | Access | Raw SQL with mysql2 and parameters only. No string-built SQL |
 
-The business-date rule is one shared function in `@barpraza/service-kit` so every service computes it the same way, including on the days when the clocks change.
+The business-date rule is one shared function in `@barpraza/service-kit` so every service computes it the same way, including on the days when the clocks change. It starts from the monolith's `src/venue/business-clock.ts`.
 
 ## Consequences
 

@@ -27,7 +27,7 @@ Mocks used in Part 1 (all run in Docker from `bp-platform`):
 | Receipt printers | printer-sim (TCP 9100) |
 | npm registry for `@barpraza/*` | Verdaccio |
 
-Not used: LocalStack and MinIO. SeaweedFS is the S3 mock, so no tool with a restrictive licence or a cloud account sits in the dev stack.
+Not used: LocalStack and MinIO. SeaweedFS is the only S3 mock.
 
 ## Consequences
 
@@ -39,4 +39,4 @@ Not used: LocalStack and MinIO. SeaweedFS is the S3 mock, so no tool with a rest
 ## Trigger to revisit
 
 - A mock is missing a behaviour that causes a bug in Part 2: improve the mock and its contract test.
-- SeaweedFS or another mock changes licence or stops being maintained: replace it behind the same port.
+- A mock stops being maintained or changes licence terms: replace it behind the same port.
