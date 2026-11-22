@@ -1,6 +1,6 @@
 # Payments decision for v1: pay at pickup
 
-Status: proposed, waiting for the client's confirmation (T002.05).
+Status: proposed (answers relayed by the engineer on 2026-11-22), waiting for the client's confirmation (T002.05).
 Depends on: `docs/scope.md` v1.0 (payment at pickup for now).
 
 ## 1. Payment mode (T002.01)
@@ -21,13 +21,13 @@ Note: `venue.venue_settings` does not exist yet in any repo. These are the value
 
 | Permission key | Who | Meaning |
 | --- | --- | --- |
-| payments.collect | Encargado, Sala y barra | Record cash or card terminal payment at pickup |
-| payments.comp | Encargado | Give an invitation (order or items at 0 EUR) |
+| payments.collect | Owner | Record cash or card terminal payment at pickup |
+| payments.comp | Owner | Give an invitation (order or items at 0 EUR) |
 | payments.refund | Owner only (locked) | Give money back after a payment |
 
-Every comp and refund needs a reason text. Nobody else, including Encargado, can refund.
+Every comp and refund needs a reason text. Nobody else can charge, comp or refund in v1. The roles Encargado and Sala y barra get no payment permission for now; this can be widened later by changing the permission keys.
 
-Note: the permission keys and the roles Encargado and "Sala y barra" are named in the task but are not defined in any repo yet (identity owns roles). They must be created there with these exact names; this file does not create them.
+Note: the permission keys and the roles (owner, Encargado, "Sala y barra") are named in the task but are not defined in any repo yet (identity owns roles). They must be created there with these exact names; this file does not create them.
 
 ## 3. Shifts and cash (T002.03)
 
@@ -38,11 +38,11 @@ Note: the permission keys and the roles Encargado and "Sala y barra" are named i
 - Difference = counted cash - expected cash.
 - If the difference is not 0, the shift cannot close without a note from the owner explaining it.
 - Card terminal payments are listed in the shift report but are not counted as cash.
-- Who may open and close a shift: Encargado (permission key to be named by the payments service task, not invented here).
+- Who may open and close a shift: the owner (permission key to be named by the payments service task, not invented here).
 
 ## 4. Card terminal and parked options (T002.04)
 
-- Card terminal: manual amount entry. Staff types the amount on the bar's terminal and then records "card" in the console. There is no terminal (datáfono) integration in v1.
+- Card terminal: manual amount entry. The owner types the amount on the bar's terminal and then records "card" in the console. There is no terminal (datáfono) integration in v1.
 - Parked, not built in v1: online card payments with Stripe, or Redsys with Bizum. In Part 1 they would be simulated by payments-sim; in Part 2 each real provider would be its own task. `online_payment_enabled` stays 0 until then.
 
 ## 5. Client confirmation (T002.05)
