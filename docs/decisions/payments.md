@@ -16,3 +16,15 @@ Defaults the payments and venue services must use for v1:
 | online_payment_enabled | 0 |
 
 Note: `venue.venue_settings` does not exist yet in any repo. These are the values it must have when the venue service creates it; its migration and seed must match this table.
+
+## 2. Who may charge, comp and refund (T002.02)
+
+| Permission key | Who | Meaning |
+| --- | --- | --- |
+| payments.collect | Encargado, Sala y barra | Record cash or card terminal payment at pickup |
+| payments.comp | Encargado | Give an invitation (order or items at 0 EUR) |
+| payments.refund | Owner only (locked) | Give money back after a payment |
+
+Every comp and refund needs a reason text. Nobody else, including Encargado, can refund.
+
+Note: the permission keys and the roles Encargado and "Sala y barra" are named in the task but are not defined in any repo yet (identity owns roles). They must be created there with these exact names; this file does not create them.
