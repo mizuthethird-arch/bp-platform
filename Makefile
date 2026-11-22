@@ -1,4 +1,4 @@
-.PHONY: up up-full down reset seed e2e secrets logs ps migrate test-platform
+.PHONY: up up-full down reset seed e2e secrets logs ps migrate test-platform trust-ca
 
 up:
 	bash scripts/platform.sh up
@@ -32,3 +32,6 @@ migrate:
 
 test-platform:
 	bash scripts/platform.sh test-platform
+
+trust-ca:
+	bash scripts/platform.sh trust-ca

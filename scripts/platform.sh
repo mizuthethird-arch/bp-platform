@@ -42,6 +42,19 @@ up() {
   run docker compose $1 up -d --wait $INFRA $(existing $2)
 }
 
+trust_ca() {
+  run docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt caddy/root.crt
+  case "$(uname -s)" in
+    MINGW* | MSYS* | CYGWIN*) run certutil -user -addstore Root "$(cygpath -w caddy/root.crt 2>/dev/null || echo caddy/root.crt)" ;;
+    Darwin) run security add-trusted-cert -d -r trustRoot -k "$HOME/Library/Keychains/login.keychain-db" caddy/root.crt ;;
+    *)
+      run sudo cp caddy/root.crt /usr/local/share/ca-certificates/bp-caddy-root.crt
+      run sudo update-ca-certificates
+      ;;
+  esac
+  echo "Restart the browser. Firefox keeps its own store: import caddy/root.crt in Settings > Certificates."
+}
+
 target="${1:-}"
 service="${2:-}"
 
@@ -61,11 +74,12 @@ case "$target" in
     is_in "$service" "$WITH_DB" || fail "$service has no database to migrate"
     run docker compose $ALL_PROFILES run --rm -e "DB_USER=${service}_migrator" -e DB_PASSWORD_FILE=/run/secrets/db_migrator_password "$service" pnpm migrate up
     ;;
+  trust-ca) trust_ca ;;
   secrets) run bash scripts/secrets.sh ;;
   test-platform)
     run env CI=true pnpm install --frozen-lockfile
     run pnpm test-platform
     ;;
   seed | e2e) fail "make $target is added by T026 (seed data and the e2e harness)" ;;
-  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | secrets | test-platform | seed | e2e" ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | secrets | test-platform | seed | e2e" ;;
 esac
