@@ -30,3 +30,13 @@ Bar Praza is a bar in Galicia (Spain). Languages: es and gl. Money: integer cent
 - Today at a glance: number of orders, sales total, orders by status, upcoming pickup slots.
 - Owner sign-in (account, not PIN).
 - Language switch es / gl.
+
+## 2. Parked (not in v1)
+
+| Item | Reason |
+| --- | --- |
+| Online card payments and Bizum (P14) | v1 is paid at pickup; online payments need a payment provider and come later. |
+| App-issued fiscal tickets | The bar's till already issues them; revisit only if T003 decides otherwise. |
+| Table QR ordering | v1 is pickup only; ordering at the table is a different flow. |
+| Reservations | Not needed to take pickup orders; kept out to protect the v1 date. |
+| Aggregators (P15) | Third-party delivery platforms need their own integrations and contracts. |
