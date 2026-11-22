@@ -27,3 +27,26 @@ describe('docs/mocks.md payments', () => {
     },
   );
 });
+
+describe('docs/mocks.md push and printers', () => {
+  it.each(['webpush', 'printer-sim'])('has a table row for %s', (id) => {
+    expect(doc).toMatch(new RegExp(`^\| ${id} \|`, 'm'));
+  });
+
+  it.each([
+    'GET /captured',
+    'POST /subscriptions',
+    'PUSH_ENDPOINT_OVERRIDE',
+    'vapid_public_key',
+    'real browsers still receive real pushes',
+    'printer.bp.localhost',
+    '9100',
+    'GET /jobs',
+    '/printers/<name>/state',
+    'paper_out',
+    'PROVIDER_PRINTER',
+    'PRINTER_HOST',
+  ])('explains %s', (text) => {
+    expect(doc).toContain(text);
+  });
+});
