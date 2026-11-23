@@ -105,10 +105,10 @@ describe('scripts/platform.sh', () => {
     ]);
   });
 
-  it('runs the e2e container with the e2e profile', () => {
+  it('runs the e2e container with the e2e and core profiles, because it waits for ops', () => {
     const { status, out } = platform('e2e');
     expect(status).toBe(0);
-    expect(dockerLines(out)).toEqual(['docker compose --profile e2e run --rm --build e2e']);
+    expect(dockerLines(out)).toEqual(['docker compose --profile core --profile e2e run --rm --build e2e']);
   });
 
   it('keeps the service logs in e2e/artifacts and fails when the suite fails', () => {
