@@ -318,6 +318,24 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  identity-migrate:
+    profiles: [core]
+    build:
+      context: ../bp-identity
+      target: dev
+    env_file: env/identity.env
+    environment:
+      DB_USER: identity_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_identity
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
+
   identity:
     profiles: [core]
     build:
@@ -336,11 +354,31 @@ services:
       - jwt_active_kid
       - magic_link_code_pepper
     depends_on:
+      identity-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  venue-migrate:
+    profiles: [core]
+    build:
+      context: ../bp-venue
+      target: dev
+    env_file: env/venue.env
+    environment:
+      DB_USER: venue_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_venue
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   venue:
     profiles: [core]
@@ -357,6 +395,8 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      venue-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
@@ -378,6 +418,24 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  catalog-migrate:
+    profiles: [core]
+    build:
+      context: ../bp-catalog
+      target: dev
+    env_file: env/catalog.env
+    environment:
+      DB_USER: catalog_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_catalog
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
+
   catalog:
     profiles: [core]
     build:
@@ -393,11 +451,31 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      catalog-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  ordering-migrate:
+    profiles: [core]
+    build:
+      context: ../bp-ordering
+      target: dev
+    env_file: env/ordering.env
+    environment:
+      DB_USER: ordering_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_ordering
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   ordering:
     profiles: [core]
@@ -414,11 +492,31 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      ordering-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  payments-migrate:
+    profiles: [core]
+    build:
+      context: ../bp-payments
+      target: dev
+    env_file: env/payments.env
+    environment:
+      DB_USER: payments_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_payments
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   payments:
     profiles: [core]
@@ -435,11 +533,31 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      payments-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  reports-migrate:
+    profiles: [core]
+    build:
+      context: ../bp-reports
+      target: dev
+    env_file: env/reports.env
+    environment:
+      DB_USER: reports_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_reports
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   reports:
     profiles: [core]
@@ -456,11 +574,31 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      reports-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  notify-migrate:
+    profiles: [core]
+    build:
+      context: ../bp-notify
+      target: dev
+    env_file: env/notify.env
+    environment:
+      DB_USER: notify_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_notify
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   notify:
     profiles: [core]
@@ -479,11 +617,31 @@ services:
       - vapid_public_key
       - vapid_private_key
     depends_on:
+      notify-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  customers-migrate:
+    profiles: [core]
+    build:
+      context: ../bp-customers
+      target: dev
+    env_file: env/customers.env
+    environment:
+      DB_USER: customers_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_customers
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   customers:
     profiles: [core]
@@ -500,11 +658,31 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      customers-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  content-migrate:
+    profiles: [core]
+    build:
+      context: ../bp-content
+      target: dev
+    env_file: env/content.env
+    environment:
+      DB_USER: content_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_content
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   content:
     profiles: [core]
@@ -521,11 +699,31 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      content-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  ops-migrate:
+    profiles: [core]
+    build:
+      context: ../bp-ops
+      target: dev
+    env_file: env/ops.env
+    environment:
+      DB_USER: ops_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_ops
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   ops:
     profiles: [core]
@@ -542,11 +740,31 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      ops-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  inventory-migrate:
+    profiles: [full]
+    build:
+      context: ../bp-inventory
+      target: dev
+    env_file: env/inventory.env
+    environment:
+      DB_USER: inventory_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_inventory
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   inventory:
     profiles: [full]
@@ -563,11 +781,31 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      inventory-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  fiscal-migrate:
+    profiles: [full]
+    build:
+      context: ../bp-fiscal
+      target: dev
+    env_file: env/fiscal.env
+    environment:
+      DB_USER: fiscal_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_fiscal
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   fiscal:
     profiles: [full]
@@ -584,11 +822,31 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      fiscal-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  growth-migrate:
+    profiles: [full]
+    build:
+      context: ../bp-growth
+      target: dev
+    env_file: env/growth.env
+    environment:
+      DB_USER: growth_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_growth
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   growth:
     profiles: [full]
@@ -605,11 +863,31 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      growth-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  booking-migrate:
+    profiles: [full]
+    build:
+      context: ../bp-booking
+      target: dev
+    env_file: env/booking.env
+    environment:
+      DB_USER: booking_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_booking
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   booking:
     profiles: [full]
@@ -626,11 +904,31 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      booking-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  staffing-migrate:
+    profiles: [full]
+    build:
+      context: ../bp-staffing
+      target: dev
+    env_file: env/staffing.env
+    environment:
+      DB_USER: staffing_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_staffing
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   staffing:
     profiles: [full]
@@ -647,11 +945,31 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      staffing-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  hardware-migrate:
+    profiles: [full]
+    build:
+      context: ../bp-hardware
+      target: dev
+    env_file: env/hardware.env
+    environment:
+      DB_USER: hardware_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_hardware
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   hardware:
     profiles: [full]
@@ -668,11 +986,31 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      hardware-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  channels-migrate:
+    profiles: [full]
+    build:
+      context: ../bp-channels
+      target: dev
+    env_file: env/channels.env
+    environment:
+      DB_USER: channels_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_channels
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   channels:
     profiles: [full]
@@ -689,11 +1027,31 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      channels-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  intel-migrate:
+    profiles: [full]
+    build:
+      context: ../bp-intel
+      target: dev
+    env_file: env/intel.env
+    environment:
+      DB_USER: intel_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_intel
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   intel:
     profiles: [full]
@@ -710,11 +1068,31 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      intel-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+  procurement-migrate:
+    profiles: [full]
+    build:
+      context: ../bp-procurement
+      target: dev
+    env_file: env/procurement.env
+    environment:
+      DB_USER: procurement_migrator
+      DB_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command: ["pnpm", "migrate", "up"]
+    secrets:
+      - source: db_migrator_password_procurement
+        target: db_migrator_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: "no"
 
   procurement:
     profiles: [full]
@@ -731,6 +1109,8 @@ services:
         target: db_migrator_password
       - gateway_internal_key
     depends_on:
+      procurement-migrate:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       rabbitmq:
