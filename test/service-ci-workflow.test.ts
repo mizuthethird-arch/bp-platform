@@ -96,3 +96,42 @@ describe('service-ci.yml, contract job', () => {
     expect(contractCommands.some((c) => c.includes('contract-diff.sh') && c.includes('.base'))).toBe(true);
   });
 });
+
+describe('service-ci.yml, image job', () => {
+  const image = workflow.jobs.image as Job;
+  const imageCommands = image.steps.map((s) => s.run ?? '').join('\n');
+
+  it('runs Verdaccio as a job service and never keeps the checkout credentials', () => {
+    expect(image.services?.verdaccio?.image).toMatch(/^verdaccio\/verdaccio:\d/);
+    for (const step of image.steps.filter((s) => s.uses?.startsWith('actions/checkout@'))) {
+      expect(step.with?.['persist-credentials']).toBe(false);
+    }
+  });
+
+  it('seeds Verdaccio before it builds', () => {
+    expect(imageCommands.indexOf('seed-verdaccio.sh')).toBeGreaterThan(-1);
+    expect(imageCommands.indexOf('seed-verdaccio.sh')).toBeLessThan(imageCommands.indexOf('docker buildx build'));
+  });
+
+  it('builds the runtime target with buildx and never pushes', () => {
+    expect(imageCommands).toContain('docker buildx build');
+    expect(imageCommands).toContain('--target runtime');
+    expect(imageCommands).toContain('--load');
+    expect(imageCommands).not.toMatch(/--push|docker push/);
+  });
+
+  it('lets the build reach the Verdaccio of the job', () => {
+    expect(imageCommands).toContain('--add-host verdaccio:host-gateway');
+    expect(imageCommands).toContain('--build-arg NPM_REGISTRY=http://verdaccio:4873');
+  });
+
+  it('scans the image with Trivy and fails on high or critical', () => {
+    expect(imageCommands).toMatch(/aquasec\/trivy:\d[\w.]*\s+image/);
+    expect(imageCommands).toContain('--severity HIGH,CRITICAL');
+    expect(imageCommands).toContain('--exit-code 1');
+  });
+
+  it('checks the image for a .env file and a root user', () => {
+    expect(imageCommands).toContain('check-image.sh');
+  });
+});
