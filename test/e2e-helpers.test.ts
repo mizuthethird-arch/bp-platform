@@ -5,6 +5,7 @@ import { callJson } from '../e2e/helpers/http.ts';
 import { clearMailbox, latestMailTo, readSignInCode } from '../e2e/helpers/mailpit.ts';
 import { printedTickets, clearTickets } from '../e2e/helpers/printer-sim.ts';
 import { capturedPushes, clearPushes } from '../e2e/helpers/push-sink.ts';
+import { publishEvent } from '../e2e/helpers/rabbit.ts';
 import { clearRequests, requestsReceived } from '../e2e/helpers/wiremock.ts';
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => void;
@@ -30,6 +31,7 @@ beforeAll(async () => {
   process.env.WIREMOCK_URL = url;
   process.env.PUSH_SINK_URL = url;
   process.env.PRINTER_SIM_URL = url;
+  process.env.RABBITMQ_API_URL = url;
 });
 
 afterAll(() => {
@@ -38,6 +40,7 @@ afterAll(() => {
   delete process.env.WIREMOCK_URL;
   delete process.env.PUSH_SINK_URL;
   delete process.env.PRINTER_SIM_URL;
+  delete process.env.RABBITMQ_API_URL;
 });
 
 beforeEach(() => {
@@ -172,10 +175,47 @@ describe('printer-sim helper', () => {
   });
 });
 
+describe('rabbit helper', () => {
+  const event = {
+    id: '0b8f9d4e-5a52-4f0e-9c52-0f4f5f0a1b2c',
+    type: 'audit.entry',
+    occurred_at: '2026-11-23T10:00:00.000Z',
+    producer: 'venue',
+    venue_id: 'bar-praza',
+    data: { action: 'venue.pause' },
+  };
+
+  it('publishes the envelope to bp.events with the type as routing key and the id as message_id, as guest', async () => {
+    let received = { url: '', authorization: '', body: {} as Record<string, unknown> };
+    handler = (req, res) => {
+      let text = '';
+      req.on('data', (chunk) => (text += chunk));
+      req.on('end', () => {
+        received = { url: req.url ?? '', authorization: String(req.headers.authorization), body: JSON.parse(text) };
+        json(res, { routed: true });
+      });
+    };
+    await publishEvent(event);
+    expect(received.url).toBe('/api/exchanges/bp/bp.events/publish');
+    expect(received.authorization).toBe(`Basic ${Buffer.from('guest:guest').toString('base64')}`);
+    expect(received.body).toMatchObject({
+      routing_key: 'audit.entry',
+      payload_encoding: 'string',
+      properties: { message_id: event.id, delivery_mode: 2 },
+    });
+    expect(JSON.parse(String(received.body.payload))).toEqual(event);
+  });
+
+  it('throws when no queue is bound to the routing key', async () => {
+    handler = (_req, res) => json(res, { routed: false });
+    await expect(publishEvent(event)).rejects.toThrow('No queue is bound to audit.entry');
+  });
+});
+
 describe('default addresses', () => {
   it('use the host ports of the mocks when no variable is set', async () => {
     const saved = { ...process.env };
-    for (const name of ['MAILPIT_URL', 'WIREMOCK_URL', 'PUSH_SINK_URL', 'PRINTER_SIM_URL']) delete process.env[name];
+    for (const name of ['MAILPIT_URL', 'WIREMOCK_URL', 'PUSH_SINK_URL', 'PRINTER_SIM_URL', 'RABBITMQ_API_URL']) delete process.env[name];
     const called: string[] = [];
     vi.stubGlobal('fetch', async (input: string) => {
       called.push(input);
@@ -186,11 +226,13 @@ describe('default addresses', () => {
       await clearRequests();
       await clearPushes();
       await clearTickets();
+      await publishEvent({ id: 'x', type: 'audit.entry', occurred_at: 'x', producer: 'x', venue_id: 'x', data: {} }).catch(() => undefined);
       expect(called).toEqual([
         'http://127.0.0.1:8025/api/v1/messages',
         'http://127.0.0.1:8081/__admin/requests',
         'http://127.0.0.1:4030/captured',
         'http://127.0.0.1:4020/jobs',
+        'http://127.0.0.1:15672/api/exchanges/bp/bp.events/publish',
       ]);
     } finally {
       vi.unstubAllGlobals();
