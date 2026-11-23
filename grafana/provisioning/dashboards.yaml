@@ -1,0 +1,8 @@
+apiVersion: 1
+
+providers:
+  - name: Bar Praza
+    type: file
+    options:
+      path: /bp-dashboards
+      foldersFromFilesStructure: false

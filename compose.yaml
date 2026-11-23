@@ -211,11 +211,16 @@ services:
   lgtm:
     image: grafana/otel-lgtm:0.11.0
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3001:3000"
       - "127.0.0.1:4317:4317"
       - "127.0.0.1:4318:4318"
     volumes:
       - lgtm-data:/data
+      - ./grafana/dashboards:/bp-dashboards:ro
+      - ./grafana/provisioning/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/bar-praza.yaml:ro
+      - ./grafana/otelcol-config.yaml:/otel-lgtm/otelcol-config.yaml:ro
+    secrets:
+      - db_password_monitor
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://127.0.0.1:3000/api/health"]
       interval: 10s
@@ -774,6 +779,8 @@ volumes:
 secrets:
   mysql_root_password:
     file: ./secrets/mysql_root_password.txt
+  db_password_monitor:
+    file: ./secrets/db_password_monitor.txt
   jwt_active_kid:
     file: ./secrets/jwt_active_kid.txt
   jwt_signing_keys:

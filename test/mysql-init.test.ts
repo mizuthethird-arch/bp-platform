@@ -47,8 +47,8 @@ describe('mysql/init/01-databases.sql', () => {
     }
   });
 
-  it('never grants on every database', () => {
-    expect(read('mysql/init/01-databases.sql')).not.toMatch(/ON \*\.\*/);
+  it('never grants ALL on every database', () => {
+    expect(read('mysql/init/01-databases.sql')).not.toMatch(/GRANT ALL[^;]*ON \*\.\*/);
   });
 
   it('is rewritten from the current secrets every time', () => {

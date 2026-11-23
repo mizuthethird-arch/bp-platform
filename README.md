@@ -14,6 +14,8 @@ Decisions: read the ADRs in [docs/adr](docs/adr) before any task.
 
 Conversion plan: [docs/conversion-plan.md](docs/conversion-plan.md) lists every service with its repo, database, tables, events and extraction order.
 
+Observability: [docs/observability.md](docs/observability.md) (Grafana on http://127.0.0.1:3001, traces, logs, dashboards).
+
 Secrets in dev: [docs/secrets.md](docs/secrets.md) (`bash scripts/secrets.sh` or `make secrets`).
 
 ## Run the platform (T020)
@@ -55,7 +57,7 @@ bash scripts/platform.sh logs ops
 | `core` | gateway, identity, venue, realtime, catalog, ordering, payments, reports, notify, customers, content, ops | `up` and `up-full` |
 | `full` | inventory, fiscal, growth, booking, staffing, hardware, channels, intel, procurement | `up-full` |
 
-Every published port is bound to `127.0.0.1`. RabbitMQ UI: http://127.0.0.1:15672 (user `guest`, password `guest`, dev only). Grafana: http://127.0.0.1:3000. Caddy serves `https://bp.localhost` and `https://pedir.bp.localhost`; `/api/v1/*` on `bp.localhost` goes to the legacy monolith and `/` to the panel (T027), until the gateway takes over (T040); `pedir.bp.localhost` is added with bp-public-pwa.
+Every published port is bound to `127.0.0.1`. RabbitMQ UI: http://127.0.0.1:15672 (user `guest`, password `guest`, dev only). Grafana: http://127.0.0.1:3001 (dashboards Services, RabbitMQ and MySQL). Caddy serves `https://bp.localhost` and `https://pedir.bp.localhost`; `/api/v1/*` on `bp.localhost` goes to the legacy monolith and `/` to the panel (T027), until the gateway takes over (T040); `pedir.bp.localhost` is added with bp-public-pwa.
 
 The monolith runs as `legacy` (its own database `legacy`, started after the one-off `legacy-migrate` job) and the panel as `panel`. They build from `../dasboard-backend-bar-praza-project` and `../dashboard-frontend-bar-praza-project`; set `LEGACY_BACKEND_DIR` or `PANEL_DIR` in `.env` if your folders are named differently. `make seed` loads the monolith's reference data and one staff account per role. The `legacy` database exists only on a fresh MySQL volume, so run `make reset` once after pulling T027.
 
@@ -88,7 +90,7 @@ Measured with the infra running (idle): about 1.5 GB (MySQL 0.5, ClickHouse 0.4,
 | `up` prints `skipping <svc>: ../bp-<svc> does not exist yet` | The repo is not checked out next to bp-platform. Clone it, or ignore it: the rest still starts |
 | `secret file not found: secrets/...` | Run `make secrets` |
 | MySQL users or passwords are wrong after `make secrets` | The init script runs only on an empty volume. Run `make reset`, then `make up` |
-| `port is already allocated` on 80, 443, 3000, 3306, 5672 or 6379 | Another program uses the port. Stop it (a local MySQL or a web server is the usual one) |
+| `port is already allocated` on 80, 443, 3001, 3306, 5672 or 6379 | Another program uses the port. Stop it (a local MySQL or a web server is the usual one) |
 | Browser says the certificate is not trusted | Run `make trust-ca` and restart the browser. Firefox needs `caddy/root.crt` imported by hand |
 | `__Host-` cookie is not stored | The page must be `https://bp.localhost`, not `http://` or `localhost:<port>` |
 | A service build fails to install `@barpraza/*` | Verdaccio is empty (after `make reset`) or not healthy. Check `make ps` and republish the packages |
