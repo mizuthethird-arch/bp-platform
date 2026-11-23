@@ -16,6 +16,8 @@ Conversion plan: [docs/conversion-plan.md](docs/conversion-plan.md) lists every 
 
 Observability: [docs/observability.md](docs/observability.md) (Grafana on http://127.0.0.1:3001, traces, logs, dashboards).
 
+Migrations: [docs/migrations.md](docs/migrations.md) (up and down scripts, expand, migrate data, contract, the `<svc>-migrate` jobs).
+
 Secrets in dev: [docs/secrets.md](docs/secrets.md) (`bash scripts/secrets.sh` or `make secrets`).
 
 ## Run the platform (T020)
