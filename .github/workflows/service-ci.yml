@@ -103,3 +103,38 @@ jobs:
           sh .bp-platform/scripts/ci/seed-verdaccio.sh "$PWD/.head"
       - name: Fail on a breaking change without a major bump
         run: sh .bp-platform/scripts/ci/contract-diff.sh "$PWD/.base" "$PWD/.head"
+
+  image:
+    runs-on: ubuntu-latest
+    services:
+      verdaccio:
+        image: verdaccio/verdaccio:6.1.6
+        ports:
+          - 4873:4873
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: mizuthethird-arch/bp-platform
+          ref: main
+          path: .bp-platform
+          token: ${{ secrets.BP_READ_TOKEN }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Publish the pinned @barpraza packages into Verdaccio
+        env:
+          GH_TOKEN: ${{ secrets.BP_READ_TOKEN }}
+        run: sh .bp-platform/scripts/ci/seed-verdaccio.sh "$PWD"
+      - name: Build the runtime image, no push
+        run: docker buildx build --load --target runtime --add-host verdaccio:host-gateway --build-arg NPM_REGISTRY=http://verdaccio:4873 -t service:ci .
+      - name: Scan the image, fail on high or critical
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.67.2 image --severity HIGH,CRITICAL --exit-code 1 service:ci
+      - name: Check that the image has no .env file and runs as non-root
+        run: sh .bp-platform/scripts/ci/check-image.sh service:ci
