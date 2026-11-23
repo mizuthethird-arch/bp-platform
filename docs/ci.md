@@ -1,0 +1,37 @@
+# CI for every service repo
+
+Every `bp-<service>` repo calls one reusable workflow, `.github/workflows/service-ci.yml` in this repo. A PR fails when any job fails.
+
+```yaml
+jobs:
+  service-ci:
+    uses: mizuthethird-arch/bp-platform/.github/workflows/service-ci.yml@main
+    secrets: inherit
+```
+
+The repo needs the secret `BP_READ_TOKEN`: a fine-grained token with read access to `bp-platform` and `bp-shared`.
+
+## What the gate checks
+
+| Job | Fails on |
+| --- | --- |
+| `check` | `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm audit --audit-level moderate` (a moderate advisory), `pnpm test:ci` (Testcontainers, coverage under 98%), the suite gate (a skipped or todo test, or a test file that did not run) |
+| `contract` | Pull requests only. oasdiff of the service contract in the `@barpraza/contracts` version of the base branch against the head: a breaking change without a major bump in `info.version` |
+| `image` | `docker buildx build` of the `runtime` target (no push in Part 1), Trivy with a high or critical finding, a `.env` file in the image, or a root user |
+
+The coverage table goes to the job summary and the `coverage` folder is kept 14 days as the artifact `coverage-report`.
+
+## Where the @barpraza packages come from
+
+GitHub runners cannot reach the Verdaccio on your PC. Each job starts its own empty Verdaccio as a job service and `scripts/ci/seed-verdaccio.sh` fills it: for every `@barpraza/*` version the service pins, it checks out that `git tag` of `bp-shared` (for example `@barpraza/testing@0.1.3`), builds it and publishes it to the job's Verdaccio. The `verdaccio` host of `.npmrc` points at `127.0.0.1` in the job, so the repo `.npmrc` stays the same. A package version needs its git tag in `bp-shared` (`changeset publish` creates it; push the tags).
+
+## Nightly e2e
+
+`.github/workflows/e2e.yml` runs `make up` and `make e2e` every night at 02:30 UTC, by hand, and on pull requests that have the label `e2e`. The e2e artifacts are kept 14 days.
+
+## Run the same steps by hand
+
+```bash
+sh scripts/docker-test.sh "pnpm test:ci"   # in a service repo
+bash scripts/platform.sh up && bash scripts/platform.sh e2e   # in bp-platform
+```
