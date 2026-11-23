@@ -19,10 +19,16 @@
     "@types/node": "26.6.6",
     "@types/nodemailer": "^8.0.2",
     "@vitest/coverage-v8": "5.1.1",
-    "nodemailer": "^7.0.13",
+    "nodemailer": "^10.6.1",
     "typescript": "6.0.3",
     "vitest": "5.1.1",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
+  },
+  "pnpm": {
+    "overrides": {
+      "glob": ">=14.0.2",
+      "minimatch": ">=11.0.1"
+    }
   }
 }
