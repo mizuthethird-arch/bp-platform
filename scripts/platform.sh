@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
 
 REPOS="${BP_REPOS_DIR:-..}"
-INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs seaweedfs-init mailpit oauth wiremock payments-sim push-sink printer-sim lgtm verdaccio legacy-migrate legacy panel"
+INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs mailpit oauth wiremock payments-sim push-sink printer-sim lgtm verdaccio legacy-migrate legacy panel"
 FULL_MOCKS="stripe-mock"
 CORE="gateway identity venue realtime catalog ordering payments reports notify customers content ops"
 FULL="inventory fiscal growth booking staffing hardware channels intel procurement"
@@ -47,6 +47,8 @@ up() {
   ensure_secrets
   # shellcheck disable=SC2086
   run docker compose $1 up -d --wait $INFRA $(existing $2) ${3:-}
+  # shellcheck disable=SC2086
+  run docker compose $1 up seaweedfs-init
 }
 
 trust_ca() {
@@ -73,7 +75,7 @@ case "$target" in
   ps) run docker compose $ALL_PROFILES ps ;;
   logs)
     [ -n "$service" ] || fail "usage: make logs s=<service>"
-    is_in "$service" "$INFRA $FULL_MOCKS $CORE $FULL" || fail "unknown service: $service"
+    is_in "$service" "$INFRA seaweedfs-init $FULL_MOCKS $CORE $FULL" || fail "unknown service: $service"
     run docker compose $ALL_PROFILES logs -f --tail 100 "$service"
     ;;
   migrate)
@@ -99,7 +101,7 @@ case "$target" in
     ;;
   e2e)
     run mkdir -p e2e/artifacts
-    if ! run docker compose --profile e2e run --rm --build e2e; then
+    if ! run docker compose --profile core --profile e2e run --rm --build e2e; then
       save_logs
       exit 1
     fi

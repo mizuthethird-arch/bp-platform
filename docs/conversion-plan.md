@@ -17,7 +17,7 @@ The monolith is one Express app and one database with prefixed tables. Folders u
 | `realtime` | In-process event hub and console stream | bp-realtime |
 | `orders` | Orders service | bp-ordering |
 | `reports` | Today report | bp-reports |
-| `audit` | Audit logger (stdout only today) | each service writes audit entries to its outbox; bp-ops stores them (T034) |
+| `audit` | Audit logger (stdout only today) | each service writes audit entries to its outbox; bp-ops stores them (T034, see `audit-log.md`) |
 | `config`, `db`, `errors.ts`, `logger.ts` | Env parsing, MySQL pool, transactions, migration runner, errors, logging | `@barpraza/service-kit` (T010) |
 | `middleware` (`cookies`, `csrf`, `rate-limit`, `request-context`, `require-staff`, `error-handler`) | HTTP middleware | CSRF, rate limits and request id to bp-gateway (T040); token checks and the rest to `@barpraza/service-kit` |
 | `routes` | `staff-auth`, `staff-password`, `venue`, `orders`, `reports` | The route files follow their service |

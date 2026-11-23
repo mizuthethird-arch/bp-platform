@@ -1134,6 +1134,10 @@ services:
       WIREMOCK_URL: http://wiremock:8080
       PUSH_SINK_URL: http://push-sink:4030
       PRINTER_SIM_URL: http://printer-sim:4020
+      RABBITMQ_API_URL: http://rabbitmq:15672
+      OPS_URL: http://ops:3000
+      OPS_DB_HOST: mysql
+      OPS_DB_PASSWORD_FILE: /work/secrets/db_password_ops.txt
     volumes:
       - ./:/work
       - e2e-node-modules:/work/node_modules
@@ -1145,6 +1149,8 @@ services:
       panel:
         condition: service_healthy
       mailpit:
+        condition: service_healthy
+      ops:
         condition: service_healthy
     restart: "no"
 
