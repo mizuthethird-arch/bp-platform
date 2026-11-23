@@ -38,6 +38,13 @@ describe('scripts/platform.sh', () => {
     expect(err).toContain('skipping identity');
   });
 
+  it('up creates the buckets with the one-shot seaweedfs-init after the wait, so --wait does not see a container that exits', () => {
+    const lines = dockerLines(platform('up').out);
+    expect(lines[0].split(' ')).not.toContain('seaweedfs-init');
+    expect(lines[1]).toBe('docker compose --profile core up seaweedfs-init');
+    expect(dockerLines(platform('up-full').out)[1]).toBe('docker compose --profile core --profile full up seaweedfs-init');
+  });
+
   it('up does not fail when no service repo exists', () => {
     rmSync(join(repos, 'bp-gateway'), { recursive: true });
     rmSync(join(repos, 'bp-ops'), { recursive: true });
@@ -98,10 +105,10 @@ describe('scripts/platform.sh', () => {
     ]);
   });
 
-  it('runs the e2e container with the e2e profile', () => {
+  it('runs the e2e container with the e2e and core profiles, because it waits for ops', () => {
     const { status, out } = platform('e2e');
     expect(status).toBe(0);
-    expect(dockerLines(out)).toEqual(['docker compose --profile e2e run --rm --build e2e']);
+    expect(dockerLines(out)).toEqual(['docker compose --profile core --profile e2e run --rm --build e2e']);
   });
 
   it('keeps the service logs in e2e/artifacts and fails when the suite fails', () => {

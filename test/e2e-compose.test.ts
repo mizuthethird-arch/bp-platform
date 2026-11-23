@@ -32,11 +32,15 @@ describe('e2e container', () => {
       WIREMOCK_URL: 'http://wiremock:8080',
       PUSH_SINK_URL: 'http://push-sink:4030',
       PRINTER_SIM_URL: 'http://printer-sim:4020',
+      RABBITMQ_API_URL: 'http://rabbitmq:15672',
+      OPS_URL: 'http://ops:3000',
+      OPS_DB_HOST: 'mysql',
+      OPS_DB_PASSWORD_FILE: '/work/secrets/db_password_ops.txt',
     });
   });
 
-  it('waits for Caddy, the panel and Mailpit and runs the suite headless', () => {
-    expect(Object.keys(e2e?.depends_on ?? {})).toEqual(['caddy', 'panel', 'mailpit']);
+  it('waits for Caddy, the panel, Mailpit and ops and runs the suite headless', () => {
+    expect(Object.keys(e2e?.depends_on ?? {})).toEqual(['caddy', 'panel', 'mailpit', 'ops']);
     expect(e2e?.command).toEqual(['sh', 'e2e/run.sh']);
     expect(script).toContain('playwright test -c e2e/playwright.config.ts');
   });
