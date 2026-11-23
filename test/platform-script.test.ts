@@ -38,6 +38,13 @@ describe('scripts/platform.sh', () => {
     expect(err).toContain('skipping identity');
   });
 
+  it('up creates the buckets with the one-shot seaweedfs-init after the wait, so --wait does not see a container that exits', () => {
+    const lines = dockerLines(platform('up').out);
+    expect(lines[0].split(' ')).not.toContain('seaweedfs-init');
+    expect(lines[1]).toBe('docker compose --profile core up seaweedfs-init');
+    expect(dockerLines(platform('up-full').out)[1]).toBe('docker compose --profile core --profile full up seaweedfs-init');
+  });
+
   it('up does not fail when no service repo exists', () => {
     rmSync(join(repos, 'bp-gateway'), { recursive: true });
     rmSync(join(repos, 'bp-ops'), { recursive: true });
