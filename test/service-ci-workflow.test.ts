@@ -67,3 +67,32 @@ describe('service-ci.yml, check job', () => {
     expect((upload as { if?: string }).if).toBe('always()');
   });
 });
+
+describe('service-ci.yml, contract job', () => {
+  const contract = workflow.jobs.contract as Job & { if?: string };
+  const contractCommands = contract.steps.map((s) => s.run ?? '');
+
+  it('runs on pull requests only, because it needs a base to compare with', () => {
+    expect(contract.if).toBe("github.event_name == 'pull_request'");
+  });
+
+  it('runs Verdaccio as a job service and never keeps the checkout credentials', () => {
+    expect(contract.services?.verdaccio?.image).toMatch(/^verdaccio\/verdaccio:\d/);
+    const checkouts = contract.steps.filter((s) => s.uses?.startsWith('actions/checkout@'));
+    for (const step of checkouts) expect(step.with?.['persist-credentials']).toBe(false);
+  });
+
+  it('checks out the base branch next to the head', () => {
+    const base = contract.steps.find((s) => s.with?.path === '.base');
+    expect(base?.with?.ref).toBe('${{ github.base_ref }}');
+  });
+
+  it('seeds Verdaccio with the contracts of the base and of the head', () => {
+    const seeds = contractCommands.filter((c) => c.includes('seed-verdaccio.sh'));
+    expect(seeds).toHaveLength(2);
+  });
+
+  it('diffs the contract of the base against the head', () => {
+    expect(contractCommands.some((c) => c.includes('contract-diff.sh') && c.includes('.base'))).toBe(true);
+  });
+});
