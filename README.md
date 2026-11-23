@@ -14,6 +14,8 @@ Decisions: read the ADRs in [docs/adr](docs/adr) before any task.
 
 Conversion plan: [docs/conversion-plan.md](docs/conversion-plan.md) lists every service with its repo, database, tables, events and extraction order.
 
+Observability: [docs/observability.md](docs/observability.md) (Grafana on http://127.0.0.1:3001, traces, logs, dashboards).
+
 Secrets in dev: [docs/secrets.md](docs/secrets.md) (`bash scripts/secrets.sh` or `make secrets`).
 
 ## Run the platform (T020)
