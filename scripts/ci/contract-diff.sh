@@ -9,6 +9,11 @@ head_dir="${2:?Usage: contract-diff.sh <base-dir> <head-dir>}"
 registry="http://127.0.0.1:4873"
 work="$(mktemp -d)"
 
+if grep -q '"name": "@barpraza/service-template"' "$head_dir/package.json"; then
+  echo "The template has no contract: nothing to compare."
+  exit 0
+fi
+
 [ -f "$head_dir/openapi.link" ] || { echo "openapi.link is missing in $head_dir"; exit 1; }
 contract="$(basename "$(cat "$head_dir/openapi.link")")"
 
