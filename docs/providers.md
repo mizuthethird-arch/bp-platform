@@ -33,7 +33,7 @@ One row per mock id from the blueprint (`DETAIL.mocks`). "Dev task" is the Part 
 | Mock id | Owning service | Port | Switch | Part 1 mock | Part 2 candidate | Dev task | P20 task |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | mail | bp-notify (bp-identity sends invitations until T210 takes over) | `bp-notify: src/ports/mailer.ts` | `PROVIDER_MAIL` | Mailpit | Amazon SES in an EU region (T342) | T211 (mock stack T022) | T342 |
-| s3 | bp-catalog, bp-content, bp-reports, bp-fiscal, bp-procurement | `ObjectStore`, `src/ports/object-store.ts` | `PROVIDER_S3` | SeaweedFS | Amazon S3 in an EU region (T343) | T103 (T201, T122) | T343 |
+| s3 | bp-catalog, bp-content, bp-reports, bp-fiscal, bp-procurement, bp-ops | `ObjectStore`, `src/ports/object-store.ts` | `PROVIDER_S3` | SeaweedFS | Amazon S3 in an EU region (T343) | T103 (T201, T122) | T343 |
 | oauth-google | bp-identity | `bp-identity: src/ports/oidc.ts` | `PROVIDER_OAUTH_GOOGLE` | mock-oauth2-server (issuer `google`) | Google OAuth 2.0 / OIDC (T345) | T046 | T345 |
 | sms-whatsapp | bp-notify (SMS), bp-channels (WhatsApp) | `SmsSender` and a WhatsApp sender, paths set in T257 and T243 | `PROVIDER_SMS_WHATSAPP` | WireMock `mocks/wiremock/sms-whatsapp` | Twilio or Meta WhatsApp Cloud API (T349) | T257, T243 | T349 |
 | aeat | bp-fiscal | `AeatClient`, path set in T220 | `PROVIDER_AEAT` | WireMock `mocks/wiremock/aeat` | AEAT Veri*factu preproduction, then production (T350, T351) | T220 | T350, T351 |
