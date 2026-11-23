@@ -22,7 +22,7 @@ The monolith is one Express app and one database with prefixed tables. Folders u
 | `middleware` (`cookies`, `csrf`, `rate-limit`, `request-context`, `require-staff`, `error-handler`) | HTTP middleware | CSRF, rate limits and request id to bp-gateway (T040); token checks and the rest to `@barpraza/service-kit` |
 | `routes` | `staff-auth`, `staff-password`, `venue`, `orders`, `reports` | The route files follow their service |
 
-Monolith migrations: `0001`-`0009` create the identity, venue and ordering tables. Only `0007`-`0009` have a down script. `0001`-`0006` need down scripts before identity is extracted (T032).
+Monolith migrations: `0001`-`0009` create the identity, venue and ordering tables. Every one has a down script in `src/db/migrations/down`, and `test/integration/migrations-roundtrip.test.ts` proves up, down and up on a real MySQL (T017, T032). The monolith applies them with the one-off `legacy-migrate` job before it starts, and any service with a database runs `make migrate s=<svc>`.
 
 Only 3 of the 21 services have code in the monolith (identity, venue, ordering) plus the in-process pieces for realtime and reports. The other services are new code started from `bp-service-template`.
 
