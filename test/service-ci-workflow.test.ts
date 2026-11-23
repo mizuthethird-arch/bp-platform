@@ -88,7 +88,7 @@ describe('service-ci.yml, contract job', () => {
   });
 
   it('seeds Verdaccio with the contracts of the base and of the head', () => {
-    const seeds = contractCommands.filter((c) => c.includes('seed-verdaccio.sh'));
+    const seeds = contractCommands.join('\n').match(/seed-verdaccio\.sh .*\.(base|head)/g);
     expect(seeds).toHaveLength(2);
   });
 
