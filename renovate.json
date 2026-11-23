@@ -1,0 +1,22 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "baseBranches": ["dev"],
+  "timezone": "Europe/Madrid",
+  "schedule": ["before 6am on monday"],
+  "vulnerabilityAlerts": {
+    "schedule": ["at any time"],
+    "labels": ["security"]
+  },
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "minor and patch"
+    },
+    {
+      "matchPackageNames": ["@barpraza/*"],
+      "groupName": "barpraza packages",
+      "registryUrls": ["http://verdaccio:4873"]
+    }
+  ]
+}

@@ -60,3 +60,10 @@ describe('repoPlan', () => {
     expect(names).toEqual(expect.arrayContaining(['bp-platform', 'bp-shared', 'bp-service-template']));
   });
 });
+
+describe('buildRuleset without checks', () => {
+  it('adds no required status check rule for a repo that has no CI yet', () => {
+    const ruleset = buildRuleset('main-and-dev', checksFor('none'));
+    expect(ruleset.rules.map((r) => r.type)).not.toContain('required_status_checks');
+  });
+});
