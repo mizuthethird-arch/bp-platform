@@ -6,7 +6,7 @@ set -eu
 
 base_dir="${1:?Usage: contract-diff.sh <base-dir> <head-dir>}"
 head_dir="${2:?Usage: contract-diff.sh <base-dir> <head-dir>}"
-registry="http://127.0.0.1:4873"
+registry="${REGISTRY:-http://127.0.0.1:4873}"
 work="$(mktemp -d)"
 
 if grep -q '"name": "@barpraza/service-template"' "$head_dir/package.json"; then
