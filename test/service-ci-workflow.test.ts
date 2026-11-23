@@ -52,6 +52,12 @@ describe('service-ci.yml, check job', () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
+  it('fails when a migration has no down script, before the tests run', () => {
+    const step = indexOf('bp-migrate check');
+    expect(step).toBeGreaterThan(indexOf('pnpm install --frozen-lockfile'));
+    expect(step).toBeLessThan(indexOf('pnpm test:ci'));
+  });
+
   it('fails on a moderate audit advisory', () => {
     expect(indexOf('pnpm audit --audit-level moderate')).toBeGreaterThan(-1);
   });
