@@ -1,0 +1,64 @@
+name: service-ci
+
+on:
+  workflow_call:
+    secrets:
+      BP_READ_TOKEN:
+        description: Token with read access to bp-platform and bp-shared
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      verdaccio:
+        image: verdaccio/verdaccio:6.1.6
+        ports:
+          - 4873:4873
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: mizuthethird-arch/bp-platform
+          ref: main
+          path: .bp-platform
+          token: ${{ secrets.BP_READ_TOKEN }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Point the verdaccio host of .npmrc at the job service
+        run: echo "127.0.0.1 verdaccio" | sudo tee -a /etc/hosts
+      - name: Publish the pinned @barpraza packages into Verdaccio
+        env:
+          GH_TOKEN: ${{ secrets.BP_READ_TOKEN }}
+        run: sh .bp-platform/scripts/ci/seed-verdaccio.sh "$PWD"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm format:check
+      - run: pnpm audit --audit-level moderate
+      - run: pnpm test:ci
+      - name: Fail on a skipped test, a todo test or a test file that did not run
+        run: |
+          cp .bp-platform/scripts/check-suites.ts .bp-platform/scripts/run-check-suites.ts .
+          node run-check-suites.ts coverage/test-report.json test
+      - name: Show the coverage table
+        if: always()
+        run: |
+          cp .bp-platform/scripts/coverage-summary.ts .bp-platform/scripts/run-coverage-summary.ts .
+          node run-coverage-summary.ts coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: coverage
+          retention-days: 14
