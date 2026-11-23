@@ -42,6 +42,8 @@ jobs:
           GH_TOKEN: ${{ secrets.BP_READ_TOKEN }}
         run: sh .bp-platform/scripts/ci/seed-verdaccio.sh "$PWD"
       - run: pnpm install --frozen-lockfile
+      - name: Fail when a migration has no down script
+        run: test ! -d migrations || pnpm exec bp-migrate check
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm format:check
