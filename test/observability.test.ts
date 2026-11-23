@@ -54,7 +54,7 @@ describe('Services dashboard', () => {
     expect(queries).toContain('http_server_request_duration_seconds_count');
     expect(queries).toContain('http_response_status_code=~"5.."');
     expect(queries).toContain('histogram_quantile(0.95');
-    expect(queries).toContain('by (job, http_route)');
+    expect(queries).toContain('by (le, job, http_route)');
   });
 
   it('can be filtered by service', () => {

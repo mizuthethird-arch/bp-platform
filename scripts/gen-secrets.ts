@@ -15,6 +15,8 @@ export const LEGACY = "legacy";
 
 const DATABASES = [...SERVICES_WITH_DB, LEGACY];
 
+const MONITOR_USER = 'otel_monitor';
+
 const randomBase64Url = (bytes: number) => randomBytes(bytes).toString('base64url');
 
 /** Writes the file only when it does not exist yet. Returns the file content. */
@@ -52,7 +54,12 @@ function databasesSql(read: (name: string) => string): string {
       ]),
     ];
   });
-  return `${statements.join('\n')}\n`;
+  const monitor = [
+    `CREATE USER IF NOT EXISTS '${MONITOR_USER}'@'%' IDENTIFIED BY '${read('db_password_monitor')}';`,
+    `GRANT PROCESS, REPLICATION CLIENT ON *.* TO '${MONITOR_USER}'@'%';`,
+    `GRANT SELECT ON performance_schema.* TO '${MONITOR_USER}'@'%';`,
+  ];
+  return `${[...statements, ...monitor].join('\n')}\n`;
 }
 
 function writeDatabasesSql(root: string): void {
@@ -65,7 +72,7 @@ function writeDatabasesSql(root: string): void {
 /**
  * Creates secrets/*.txt (Docker secrets) and env/<service>.env from env/<service>.env.example under `root`.
  * Existing secret and env files are never touched, so running it again keeps every value.
- * Also writes mysql/init/01-databases.sql (git-ignored) from the secrets: one database, one user and one migrator per service with a database.
+ * Also writes mysql/init/01-databases.sql (git-ignored) from the secrets: one database, one user and one migrator per service with a database, plus the read-only otel_monitor user for the collector.
  */
 export function generateSecrets(root: string): void {
   const secrets = join(root, 'secrets');
@@ -87,6 +94,7 @@ export function generateSecrets(root: string): void {
   }
 
   secret('mysql_root_password', () => randomBase64Url(24));
+  secret('db_password_monitor', () => randomBase64Url(24));
   writeDatabasesSql(root);
 
   for (const service of SERVICES) {
