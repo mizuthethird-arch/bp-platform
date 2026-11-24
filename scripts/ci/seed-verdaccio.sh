@@ -7,8 +7,8 @@ service_dir="${1:?Usage: seed-verdaccio.sh <service-dir>}"
 registry="http://127.0.0.1:4873"
 work="$(mktemp -d)"
 
-token=$(curl -fsS -X PUT -H 'content-type: application/json' "$registry/-/user/org.couchdb.user:ci" \
-  -d '{"name":"ci","password":"ci-password-not-a-secret","email":"ci@localhost"}' | node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(0,'utf8')).token)")
+token=$(curl -fsS -X PUT -H 'content-type: application/json' "$registry/-/user/org.couchdb.user:ci-$$" \
+  -d '{"name":"ci-'"$$"'","password":"ci-password-not-a-secret","email":"ci@localhost"}' | node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(0,'utf8')).token)")
 printf '//127.0.0.1:4873/:_authToken=%s\n' "$token" > "$HOME/.npmrc"
 export NPM_REGISTRY="$registry"
 export NPM_REGISTRY_HOST=127.0.0.1:4873
@@ -25,6 +25,10 @@ git -c http.extraheader="Authorization: Basic $(printf 'x-access-token:%s' "$GH_
 cd "$work/bp-shared"
 
 for pin in $pins; do
+  if [ -n "$(npm view "$pin" version --registry "$registry" 2>/dev/null)" ]; then
+    echo "Already in Verdaccio: $pin"
+    continue
+  fi
   echo "Publishing $pin"
   git checkout --quiet "$pin"
   pnpm install --frozen-lockfile

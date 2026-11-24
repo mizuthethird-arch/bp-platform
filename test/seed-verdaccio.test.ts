@@ -14,4 +14,9 @@ describe('seed-verdaccio.sh', () => {
     expect(script).toContain('export NPM_REGISTRY_HOST=127.0.0.1:4873');
     expect(script).toContain('export NPM_TOKEN="$token"');
   });
+
+  it('can run twice in one job: a new user each run and no second publish of a version', () => {
+    expect(script).toContain('org.couchdb.user:ci-$$');
+    expect(script).toContain('npm view "$pin" version --registry "$registry"');
+  });
 });
