@@ -31,7 +31,7 @@ Services send to `mailpit:1025` with no TLS and no login. Open the UI at `http:/
 
 ## SeaweedFS S3
 
-`seaweedfs/s3.json` has one identity per service that stores objects: catalog, content, reports, fiscal and procurement. The access key is `bp-<service>` and the secret is `bp-<service>-dev-only`. These are dev-only values, public in this repo on purpose. The `seaweedfs-init` job creates the buckets `bp-photos`, `bp-exports` and `bp-invoices` on every `make up`, and it is safe to run twice. Real buckets and keys are a Part 2 task (T343).
+`seaweedfs/s3.json` has one identity per service that stores objects: catalog, content, reports, fiscal, procurement and ops. The access key is `bp-<service>` and the secret is `bp-<service>-dev-only`. These are dev-only values, public in this repo on purpose. The `seaweedfs-init` job creates the buckets `bp-photos`, `bp-exports` and `bp-invoices` on every `make up`, and it is safe to run twice. Real buckets and keys are a Part 2 task (T343).
 
 ## mock-oauth2-server (Google)
 
