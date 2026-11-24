@@ -18,6 +18,8 @@ Observability: [docs/observability.md](docs/observability.md) (Grafana on http:/
 
 Migrations: [docs/migrations.md](docs/migrations.md) (up and down scripts, expand, migrate data, contract, the `<svc>-migrate` jobs).
 
+Nightly jobs: [docs/jobs.md](docs/jobs.md) (the `scheduler` container and the close-business-day job of bp-ops).
+
 Secrets in dev: [docs/secrets.md](docs/secrets.md) (`bash scripts/secrets.sh` or `make secrets`).
 
 ## Run the platform (T020)

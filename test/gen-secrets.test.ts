@@ -41,9 +41,9 @@ describe('generateSecrets', () => {
     expect(verify('sha256', message, publicKey, signature)).toBe(true);
   });
 
-  it('writes 32-byte MAGIC_LINK_CODE_PEPPER and GATEWAY_INTERNAL_KEY', () => {
+  it('writes 32-byte MAGIC_LINK_CODE_PEPPER, GATEWAY_INTERNAL_KEY and the scheduler client secret', () => {
     generateSecrets(root);
-    for (const name of ['magic_link_code_pepper', 'gateway_internal_key']) {
+    for (const name of ['magic_link_code_pepper', 'gateway_internal_key', 'service_client_secret_scheduler']) {
       expect(Buffer.from(read(`secrets/${name}.txt`), 'base64url')).toHaveLength(32);
     }
   });
