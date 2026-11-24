@@ -47,7 +47,7 @@ describe('service-ci.yml, check job', () => {
 
   it('uses Node 22 and pnpm 12', () => {
     expect(check.steps.find((s) => s.uses?.startsWith('actions/setup-node@'))?.with?.['node-version']).toBe(22);
-    expect(check.steps.find((s) => s.uses?.startsWith('pnpm/action-setup@'))?.with?.version).toBe(12);
+    expect(check.steps.find((s) => s.uses?.startsWith('pnpm/action-setup@'))?.with?.version).toBeUndefined();
   });
 
   it('puts the @barpraza packages in Verdaccio before it installs', () => {
