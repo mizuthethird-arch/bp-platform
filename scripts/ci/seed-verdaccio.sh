@@ -18,7 +18,7 @@ for (const [name, version] of Object.entries(all)) if (name.startsWith('@barpraz
 ")
 
 git -c http.extraheader="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" \
-  clone --quiet --filter=blob:none https://github.com/mizuthethird-arch/bp-shared.git "$work/bp-shared"
+  clone --quiet https://github.com/mizuthethird-arch/bp-shared.git "$work/bp-shared"
 cd "$work/bp-shared"
 
 for pin in $pins; do
