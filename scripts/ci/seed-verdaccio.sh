@@ -10,6 +10,9 @@ work="$(mktemp -d)"
 token=$(curl -fsS -X PUT -H 'content-type: application/json' "$registry/-/user/org.couchdb.user:ci" \
   -d '{"name":"ci","password":"ci-password-not-a-secret","email":"ci@localhost"}' | node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(0,'utf8')).token)")
 printf '//127.0.0.1:4873/:_authToken=%s\n' "$token" > "$HOME/.npmrc"
+export NPM_REGISTRY="$registry"
+export NPM_REGISTRY_HOST=127.0.0.1:4873
+export NPM_TOKEN="$token"
 
 pins=$(node -e "
 const p = require('$service_dir/package.json');

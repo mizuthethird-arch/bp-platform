@@ -8,4 +8,10 @@ describe('seed-verdaccio.sh', () => {
     expect(script).toContain('clone --quiet https://github.com/mizuthethird-arch/bp-shared.git');
     expect(script).not.toContain('--filter=blob');
   });
+
+  it('sets the variables bp-shared/.npmrc reads, so publish has a registry URL', () => {
+    expect(script).toContain('export NPM_REGISTRY="$registry"');
+    expect(script).toContain('export NPM_REGISTRY_HOST=127.0.0.1:4873');
+    expect(script).toContain('export NPM_TOKEN="$token"');
+  });
 });
