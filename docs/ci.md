@@ -5,7 +5,7 @@ Every `bp-<service>` repo calls one reusable workflow, `.github/workflows/servic
 ```yaml
 jobs:
   service-ci:
-    uses: mizuthethird-arch/bp-platform/.github/workflows/service-ci.yml@main
+    uses: mizuthethird-arch/bp-platform/.github/workflows/service-ci.yml@dev
     secrets: inherit
 ```
 
