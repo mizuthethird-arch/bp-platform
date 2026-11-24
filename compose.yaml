@@ -753,6 +753,25 @@ services:
       retries: 12
     restart: unless-stopped
 
+  scheduler:
+    profiles: [core]
+    build:
+      context: .
+      dockerfile: scheduler/Dockerfile
+    environment:
+      TZ: Europe/Madrid
+      IDENTITY_URL: http://identity:3000
+      OPS_URL: http://ops:3000
+      CLIENT_ID: scheduler
+      CLIENT_SECRET_FILE: /run/secrets/client_secret
+    secrets:
+      - source: service_client_secret_scheduler
+        target: client_secret
+    depends_on:
+      ops:
+        condition: service_healthy
+    restart: unless-stopped
+
   inventory-migrate:
     profiles: [full]
     build:
@@ -1180,6 +1199,8 @@ secrets:
     file: ./secrets/magic_link_code_pepper.txt
   gateway_internal_key:
     file: ./secrets/gateway_internal_key.txt
+  service_client_secret_scheduler:
+    file: ./secrets/service_client_secret_scheduler.txt
   vapid_public_key:
     file: ./secrets/vapid_public_key.txt
   vapid_private_key:
