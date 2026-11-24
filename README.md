@@ -11,6 +11,7 @@ Decisions: read the ADRs in [docs/adr](docs/adr) before any task.
 - [ADR-003 Edge, sessions and defense in depth](docs/adr/003-edge-and-sessions.md)
 - [ADR-004 Data rules](docs/adr/004-data-rules.md)
 - [ADR-005 Providers behind ports](docs/adr/005-providers-behind-ports.md)
+- [ADR-006 Valkey for shared short-lived state](docs/adr/006-valkey.md)
 
 Conversion plan: [docs/conversion-plan.md](docs/conversion-plan.md) lists every service with its repo, database, tables, events and extraction order.
 
