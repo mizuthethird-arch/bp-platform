@@ -9,7 +9,7 @@ case "$user" in
   ""|0|root|0:*|root:*) echo "The image runs as root (USER is '${user}')"; exit 1 ;;
 esac
 
-found="$(docker run --rm --entrypoint sh "$image" -c "find / -xdev \( -name '.env' -o -name '.env.*' \) -not -path '/proc/*' 2>/dev/null")"
+found="$(docker run --rm --entrypoint sh "$image" -c "find / -xdev \( -name '.env' -o -name '.env.*' \) -not -path '/proc/*' 2>/dev/null || true")"
 if [ -n "$found" ]; then
   echo "The image holds env files:"
   echo "$found"
