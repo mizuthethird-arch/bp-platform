@@ -75,3 +75,18 @@ describe('with-secrets.sh', () => {
     expect(script).toContain('exec "$@"');
   });
 });
+
+describe('T037 legacy shares its auth rate limits in Valkey', () => {
+  it('points legacy at the valkey container and waits for it', () => {
+    expect(envExample).toMatch(/^VALKEY_URL=redis:\/\/valkey:6379$/m);
+    expect(services.legacy?.depends_on?.valkey?.condition).toBe('service_healthy');
+  });
+
+  it('records Valkey and its uses in ADR-006', () => {
+    const adr = readFileSync('docs/adr/006-valkey.md', 'utf8');
+    for (const word of ['BSD', 'rate limits', 'permission cache', 'session denylist', 'job locks']) {
+      expect(adr).toContain(word);
+    }
+    expect(readFileSync('README.md', 'utf8')).toContain('docs/adr/006-valkey.md');
+  });
+});
