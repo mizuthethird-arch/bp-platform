@@ -104,7 +104,7 @@ Measured with the infra running (idle): about 1.5 GB (MySQL 0.5, ClickHouse 0.4,
 
 ## Seed and e2e (T026)
 
-`make seed` loads the monolith reference data and then runs `pnpm seed` in each service whose `bp-<service>` repo exists, in dependency order. Every seed is idempotent and refuses `NODE_ENV=production`. `seed/fixtures.json` holds the Bar Praza venue, the roles owner, floor and kitchen and the test users owner@, sala@ and cocina@barpraza.test, with fixed ids, for the services that load it. The monolith still seeds its own accounts (encargado@, sala@, cocina@example.com), and the smoke spec signs in with those.
+`make seed` loads the monolith reference data and then rebuilds and runs `pnpm seed` in each service whose `bp-<service>` repo exists, in dependency order, so a new seed script is picked up without a manual build. Every seed is idempotent and refuses `NODE_ENV=production`. `seed/fixtures.json` holds the Bar Praza venue, the roles owner, floor and kitchen and the test users owner@, sala@ and cocina@barpraza.test, with fixed ids, for the services that load it. The monolith still seeds its own accounts (encargado@, sala@, cocina@example.com), and the smoke spec signs in with those.
 
 `make e2e` runs the Playwright suite in `e2e/` headless inside a container (`mcr.microsoft.com/playwright`, pinned in `e2e/Dockerfile`) that trusts the Caddy CA. The stack must be up. On failure, traces are kept in `e2e/artifacts/traces` and the logs of every service in `e2e/artifacts/service-logs.log`. `e2e/helpers` reads Mailpit, WireMock, push-sink and printer-sim, publishes to RabbitMQ and reads the `ops` database. Without `make`: `bash scripts/platform.sh e2e`.
 
