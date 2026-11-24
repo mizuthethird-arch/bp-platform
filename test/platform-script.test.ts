@@ -96,12 +96,12 @@ describe('scripts/platform.sh', () => {
     expect(out).toContain('docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts');
   });
 
-  it('seeds each existing service with a database in dependency order after the legacy seed', () => {
+  it('seeds each existing service, rebuilt so a new seed script is picked up, in dependency order after the legacy seed', () => {
     const lines = dockerLines(platform('seed').out);
     expect(lines).toEqual([
       'docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts',
-      'docker compose --profile core --profile full run --rm ops pnpm seed',
-      'docker compose --profile core --profile full run --rm fiscal pnpm seed',
+      'docker compose --profile core --profile full run --rm --build ops pnpm seed',
+      'docker compose --profile core --profile full run --rm --build fiscal pnpm seed',
     ]);
   });
 
