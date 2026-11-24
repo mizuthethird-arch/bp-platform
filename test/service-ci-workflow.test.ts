@@ -22,6 +22,15 @@ const commands = check.steps.map((s) => s.run ?? '');
 const indexOf = (text: string) => commands.findIndex((c) => c.includes(text));
 
 describe('service-ci.yml, check job', () => {
+  it('checks out bp-platform from dev, where the shared scripts live', () => {
+    const refs = Object.values(workflow.jobs)
+      .flatMap((job) => job.steps)
+      .filter((step) => step.with?.repository === 'mizuthethird-arch/bp-platform')
+      .map((step) => step.with?.ref);
+    expect(refs.length).toBeGreaterThan(0);
+    expect(new Set(refs)).toEqual(new Set(['dev']));
+  });
+
   it('is a reusable workflow', () => {
     expect(workflow.on.workflow_call).toBeDefined();
   });

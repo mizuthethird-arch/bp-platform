@@ -5,7 +5,7 @@ const doc = readFileSync('docs/ci.md', 'utf8');
 
 describe('docs/ci.md', () => {
   it('shows the workflow a service repo calls', () => {
-    expect(doc).toContain('uses: mizuthethird-arch/bp-platform/.github/workflows/service-ci.yml@main');
+    expect(doc).toContain('uses: mizuthethird-arch/bp-platform/.github/workflows/service-ci.yml@dev');
     expect(doc).toContain('secrets: inherit');
   });
 
