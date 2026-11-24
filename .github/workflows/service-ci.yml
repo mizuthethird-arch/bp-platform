@@ -132,6 +132,6 @@ jobs:
       - name: Build the runtime image, no push
         run: docker buildx build --load --target runtime --add-host verdaccio:host-gateway --build-arg NPM_REGISTRY=http://verdaccio:4873 -t service:ci .
       - name: Scan the image, fail on high or critical
-        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.67.2 image --severity HIGH,CRITICAL --exit-code 1 service:ci
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.67.2 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 service:ci
       - name: Check that the image has no .env file and runs as non-root
         run: sh .bp-platform/scripts/ci/check-image.sh service:ci

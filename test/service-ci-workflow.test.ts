@@ -142,6 +142,7 @@ describe('service-ci.yml, image job', () => {
 
   it('scans the image with Trivy and fails on high or critical', () => {
     expect(imageCommands).toMatch(/aquasec\/trivy:\d[\w.]*\s+image/);
+    expect(imageCommands).toContain('--ignore-unfixed');
     expect(imageCommands).toContain('--severity HIGH,CRITICAL');
     expect(imageCommands).toContain('--exit-code 1');
   });
