@@ -6,7 +6,7 @@ export MSYS_NO_PATHCONV=1
 REGISTRY="http://127.0.0.1:4873"
 USER_NAME="publisher"
 
-docker run --rm -e CI=true -v "$PWD:/app" -w /app node:22 sh -c "corepack enable && pnpm install --frozen-lockfile --silent && pnpm gen-secrets"
+docker run --rm -e CI=true -v "$PWD:/app" -w /app node:22 node --experimental-strip-types scripts/run-gen-secrets.ts
 
 if [ -f .env ] && grep -q '^NPM_TOKEN=' .env; then
   echo ".env already has NPM_TOKEN, nothing to do"
