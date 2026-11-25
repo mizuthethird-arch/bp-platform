@@ -27,6 +27,7 @@ for pin in $pins; do
   fi
   echo "Publishing $pin"
   git checkout --quiet "$pin"
+  git clean -fdxq
   pnpm install --frozen-lockfile
   pnpm -r build
   name="${pin%@*}"
