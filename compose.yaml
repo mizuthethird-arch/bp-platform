@@ -154,6 +154,9 @@ services:
     build:
       context: ./mocks/payments-sim
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     environment:
       PAYMENTS_SIM_WEBHOOK_SECRET: dev-payments-sim-secret
       PUBLIC_URL: https://pay.bp.localhost
@@ -172,6 +175,9 @@ services:
     build:
       context: ./mocks/push-sink
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     environment:
       PUBLIC_URL: http://push-sink:4030
     ports:
@@ -190,6 +196,9 @@ services:
     build:
       context: ./mocks/printer-sim
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     environment:
       PRINTERS: bar:9100,kitchen:9101
     ports:

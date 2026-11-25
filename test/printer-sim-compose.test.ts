@@ -14,7 +14,7 @@ const { services } = parse(readFileSync('compose.yaml', 'utf8')) as { services: 
 describe('printer-sim in compose.yaml', () => {
   it('builds from mocks/printer-sim, starts with the infra and has a healthcheck', () => {
     const service = services['printer-sim'];
-    expect(service?.build).toEqual({ context: './mocks/printer-sim', target: 'dev' });
+    expect(service?.build).toMatchObject({ context: './mocks/printer-sim', target: 'dev' });
     expect(service?.profiles).toBeUndefined();
     expect(service?.healthcheck).toBeDefined();
   });
