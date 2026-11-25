@@ -33,5 +33,6 @@ for pin in $pins; do
   git checkout --quiet "$pin"
   pnpm install --frozen-lockfile
   pnpm -r build
-  pnpm -r --filter "./packages/*" publish --no-git-checks --registry "$registry"
+  name="${pin%@*}"
+  pnpm --filter "$name" publish --no-git-checks --registry "$registry"
 done
