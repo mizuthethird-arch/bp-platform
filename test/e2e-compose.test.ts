@@ -28,6 +28,7 @@ describe('e2e container', () => {
   it('reaches the mocks by their compose names and the site through Caddy', () => {
     expect(e2e?.environment).toMatchObject({
       E2E_CADDY_HOST: 'caddy',
+      PANEL_MODE: '${PANEL_MODE:-dev}',
       MAILPIT_URL: 'http://mailpit:8025',
       WIREMOCK_URL: 'http://wiremock:8080',
       PUSH_SINK_URL: 'http://push-sink:4030',

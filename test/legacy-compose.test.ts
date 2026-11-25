@@ -53,6 +53,10 @@ describe('panel in compose.yaml', () => {
     expect(services.panel?.environment?.API_URL).toBe('http://legacy:3000/');
     expect(services.panel?.profiles).toBeUndefined();
   });
+
+  it('builds the dev target by default and the static Caddy target with PANEL_MODE=static', () => {
+    expect(services.panel?.build?.target).toBe('${PANEL_MODE:-dev}');
+  });
 });
 
 describe('https://bp.localhost in the Caddyfile', () => {
@@ -60,6 +64,16 @@ describe('https://bp.localhost in the Caddyfile', () => {
     expect(site).toContain('reverse_proxy legacy:3000');
     expect(site).toContain('reverse_proxy panel:5173');
     expect(site).not.toContain('gateway:3000');
+  });
+
+  it.each([
+    ['Content-Security-Policy', `"default-src 'self'; script-src 'self'; connect-src 'self' wss://bp.localhost; img-src 'self' data:; frame-ancestors 'none'"`],
+    ['Strict-Transport-Security', '"max-age=31536000; includeSubDomains"'],
+    ['X-Content-Type-Options', 'nosniff'],
+    ['Referrer-Policy', 'no-referrer'],
+    ['Permissions-Policy', '"camera=(), microphone=(), geolocation=()"'],
+  ])('sends the %s header', (name, value) => {
+    expect(site).toContain(`${name} ${value}`);
   });
 
   it('proxies the console WebSocket without buffering', () => {
