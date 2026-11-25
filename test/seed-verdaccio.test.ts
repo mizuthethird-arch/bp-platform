@@ -23,4 +23,9 @@ describe('seed-verdaccio.sh', () => {
     expect(script).toContain('org.couchdb.user:ci-$$');
     expect(script).toContain('npm view "$pin" version --registry "$registry"');
   });
+
+  it('reuses NPM_TOKEN when set, because the platform Verdaccio allows only its one publisher', () => {
+    expect(script).toContain('token="${NPM_TOKEN:-}"');
+    expect(script).toMatch(/if \[ -z "\$token" \]; then/);
+  });
 });
