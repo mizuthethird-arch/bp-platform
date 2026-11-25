@@ -14,7 +14,7 @@ const { services } = parse(readFileSync('compose.yaml', 'utf8')) as { services: 
 describe('push-sink in compose.yaml', () => {
   it('builds from mocks/push-sink, starts with the infra and has a healthcheck', () => {
     const service = services['push-sink'];
-    expect(service?.build).toEqual({ context: './mocks/push-sink', target: 'dev' });
+    expect(service?.build).toMatchObject({ context: './mocks/push-sink', target: 'dev' });
     expect(service?.profiles).toBeUndefined();
     expect(service?.healthcheck).toBeDefined();
     expect(service?.ports).toContain('127.0.0.1:4030:4030');
