@@ -16,7 +16,7 @@ describe('seed-verdaccio.sh', () => {
   });
 
   it('publishes that tarball unchanged', () => {
-    expect(script).toContain('npm publish "$tarball" --registry "$registry"');
+    expect(script).toContain('npm publish "$tarball" --registry "$registry" --@barpraza:registry="$registry"');
   });
 
   it('can run twice in one job: a new user each run and no second publish of a version', () => {
