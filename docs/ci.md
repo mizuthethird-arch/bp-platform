@@ -23,7 +23,7 @@ The coverage table goes to the job summary and the `coverage` folder is kept 14 
 
 ## Where the @barpraza packages come from
 
-GitHub runners cannot reach the Verdaccio on your PC. Each job starts its own empty Verdaccio as a job service and `scripts/ci/seed-verdaccio.sh` fills it: for every `@barpraza/*` version the service pins, it checks out that `git tag` of `bp-shared` (for example `@barpraza/testing@0.1.3`), builds it and publishes it to the job's Verdaccio. The `verdaccio` host of `.npmrc` points at `127.0.0.1` in the job, so the repo `.npmrc` stays the same. A package version needs its git tag in `bp-shared` (`changeset publish` creates it; push the tags).
+GitHub runners cannot reach the Verdaccio on your PC. Each job starts its own empty Verdaccio as a job service and `scripts/ci/seed-verdaccio.sh` fills it: for every `@barpraza/*` version in the service lockfile, it downloads the tarball attached to the `bp-shared` release of that tag (for example `@barpraza/testing@0.5.0`) and publishes it unchanged to the job's Verdaccio. A rebuild is not byte-identical, so it would fail the lockfile integrity check. The `verdaccio` host of `.npmrc` points at `127.0.0.1` in the job, so the repo `.npmrc` stays the same. A package version needs its release in `bp-shared` with the published tarball attached (`pnpm release` in bp-shared does it).
 
 ## Nightly e2e
 
