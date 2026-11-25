@@ -1,5 +1,5 @@
 #!/bin/sh
-# Publishes the @barpraza packages a service pins into the empty Verdaccio of a CI job.
+# Publishes every @barpraza package version in a service's lockfile into the empty Verdaccio of a CI job.
 # Usage: seed-verdaccio.sh <service-dir>. Needs GH_TOKEN (read access to bp-shared) and Verdaccio on 127.0.0.1:4873.
 set -eu
 
@@ -14,11 +14,7 @@ export NPM_REGISTRY="$registry"
 export NPM_REGISTRY_HOST=127.0.0.1:4873
 export NPM_TOKEN="$token"
 
-pins=$(node -e "
-const p = require('$service_dir/package.json');
-const all = { ...p.dependencies, ...p.devDependencies };
-for (const [name, version] of Object.entries(all)) if (name.startsWith('@barpraza/')) console.log(name + '@' + version);
-")
+pins=$(sed -n "s/^  '\(@barpraza\/[a-z-]*@[0-9.]*\)':.*/\1/p" "$service_dir/pnpm-lock.yaml" | sort -u)
 
 git -c http.extraheader="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" \
   clone --quiet https://github.com/mizuthethird-arch/bp-shared.git "$work/bp-shared"
