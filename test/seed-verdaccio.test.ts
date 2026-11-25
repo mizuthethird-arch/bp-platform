@@ -19,4 +19,10 @@ describe('seed-verdaccio.sh', () => {
     expect(script).toContain('org.couchdb.user:ci-$$');
     expect(script).toContain('npm view "$pin" version --registry "$registry"');
   });
+
+  it('publishes only the pinned package from its own tag, never its siblings at that commit', () => {
+    expect(script).toContain('name="${pin%@*}"');
+    expect(script).toContain('pnpm --filter "$name" publish');
+    expect(script).not.toContain('--filter "./packages/*" publish');
+  });
 });
