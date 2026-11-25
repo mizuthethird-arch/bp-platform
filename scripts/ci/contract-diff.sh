@@ -17,11 +17,14 @@ fi
 [ -f "$head_dir/openapi.link" ] || { echo "openapi.link is missing in $head_dir"; exit 1; }
 contract="$(basename "$(cat "$head_dir/openapi.link")")"
 
+# Prints the @barpraza/contracts version of a checkout, or nothing when it has no package.json yet (a new repo).
 version_of() {
   node -e "
-const p = require('$1/package.json');
+const { existsSync, readFileSync } = require('node:fs');
+const file = require('node:path').join(process.argv[1], 'package.json');
+const p = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
 process.stdout.write({ ...p.dependencies, ...p.devDependencies }['@barpraza/contracts'] ?? '');
-"
+" "$1"
 }
 
 base_version="$(version_of "$base_dir")"
