@@ -96,7 +96,7 @@ case "$target" in
   seed)
     run docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts
     for name in $(existing $SEED_ORDER); do
-      run docker compose $ALL_PROFILES run --rm "$name" pnpm seed
+      run docker compose $ALL_PROFILES run --rm --build "$name" pnpm seed
     done
     ;;
   e2e)
