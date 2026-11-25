@@ -1,6 +1,16 @@
 https://bp.localhost {
 	tls internal
 
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	@static expression "{$PANEL_MODE}" == "static"
+	header @static Content-Security-Policy "default-src 'self'; script-src 'self'; connect-src 'self' wss://bp.localhost; img-src 'self' data:; frame-ancestors 'none'"
+
 	handle /api/v1/console/stream {
 		reverse_proxy legacy:3000 {
 			flush_interval -1
