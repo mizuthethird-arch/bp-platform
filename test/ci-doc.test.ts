@@ -18,7 +18,7 @@ describe('docs/ci.md', () => {
   it('explains how hosted runners get the @barpraza packages', () => {
     expect(doc).toContain('BP_READ_TOKEN');
     expect(doc).toContain('seed-verdaccio.sh');
-    expect(doc).toContain('git tag');
+    expect(doc).toContain('release of that tag');
   });
 
   it('says how to run the nightly e2e and label a pull request', () => {
