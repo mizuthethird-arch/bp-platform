@@ -25,4 +25,9 @@ describe('seed-verdaccio.sh', () => {
     expect(script).toContain('pnpm --filter "$name" publish');
     expect(script).not.toContain('--filter "./packages/*" publish');
   });
+
+  it('reads every @barpraza version from the lockfile, so dependencies of a pin are published too', () => {
+    expect(script).toContain('pnpm-lock.yaml');
+    expect(script).not.toContain('package.json');
+  });
 });
