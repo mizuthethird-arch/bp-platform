@@ -60,10 +60,14 @@ describe('panel in compose.yaml', () => {
 });
 
 describe('https://bp.localhost in the Caddyfile', () => {
-  it('sends /api/v1/* to legacy and everything else to the panel', () => {
-    expect(site).toContain('reverse_proxy legacy:3000');
+  it('sends /api/v1/* to the gateway and everything else to the panel', () => {
+    expect(site).toContain('reverse_proxy gateway:3000');
     expect(site).toContain('reverse_proxy panel:5173');
-    expect(site).not.toContain('gateway:3000');
+    expect(site).not.toContain('legacy:3000');
+  });
+
+  it('trusts two proxy hops in the monolith: Caddy and the gateway', () => {
+    expect(readFileSync('env/legacy.env.example', 'utf8')).toContain('TRUST_PROXY=2');
   });
 
   it.each([

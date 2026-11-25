@@ -40,8 +40,8 @@ describe('e2e container', () => {
     });
   });
 
-  it('waits for Caddy, the panel, Mailpit and ops and runs the suite headless', () => {
-    expect(Object.keys(e2e?.depends_on ?? {})).toEqual(['caddy', 'panel', 'mailpit', 'ops']);
+  it('waits for Caddy, the gateway, the panel, Mailpit and ops and runs the suite headless', () => {
+    expect(Object.keys(e2e?.depends_on ?? {})).toEqual(['caddy', 'gateway', 'panel', 'mailpit', 'ops']);
     expect(e2e?.command).toEqual(['sh', 'e2e/run.sh']);
     expect(script).toContain('playwright test -c e2e/playwright.config.ts');
   });

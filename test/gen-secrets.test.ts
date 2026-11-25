@@ -41,6 +41,13 @@ describe('generateSecrets', () => {
     expect(verify('sha256', message, publicKey, signature)).toBe(true);
   });
 
+  it('writes the public half of the signing keys for the gateway', () => {
+    generateSecrets(root);
+    const [privateJwk] = JSON.parse(read('secrets/jwt_signing_keys.txt')).keys;
+    const [publicJwk] = JSON.parse(read('secrets/jwt_public_keys.txt')).keys;
+    expect(publicJwk).toEqual({ kty: 'EC', crv: 'P-256', x: privateJwk.x, y: privateJwk.y, kid: privateJwk.kid, use: 'sig', alg: 'ES256' });
+  });
+
   it('writes 32-byte MAGIC_LINK_CODE_PEPPER, GATEWAY_INTERNAL_KEY and the scheduler client secret', () => {
     generateSecrets(root);
     for (const name of ['magic_link_code_pepper', 'gateway_internal_key', 'service_client_secret_scheduler']) {

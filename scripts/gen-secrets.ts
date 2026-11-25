@@ -33,6 +33,12 @@ function signingKeySet(kid: string): string {
   return JSON.stringify({ keys: [jwk] });
 }
 
+/** The public members of a JWK set, so the gateway can verify tokens without the private keys. */
+function publicKeySet(signingKeys: string): string {
+  const keys = (JSON.parse(signingKeys) as { keys: Record<string, string>[] }).keys.map(({ kty, crv, x, y, kid, use, alg }) => ({ kty, crv, x, y, kid, use, alg }));
+  return JSON.stringify({ keys });
+}
+
 function vapidKeys(): { publicKey: string; privateKey: string } {
   const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
   const { x, y, d } = privateKey.export({ format: 'jwk' });
@@ -80,7 +86,8 @@ export function generateSecrets(root: string): void {
   const secret = (name: string, make: () => string) => writeOnce(join(secrets, `${name}.txt`), make);
 
   const kid = secret('jwt_active_kid', () => randomBase64Url(12));
-  secret('jwt_signing_keys', () => signingKeySet(kid));
+  const signingKeys = secret('jwt_signing_keys', () => signingKeySet(kid));
+  secret('jwt_public_keys', () => publicKeySet(signingKeys));
   secret('magic_link_code_pepper', () => randomBase64Url(32));
   secret('gateway_internal_key', () => randomBase64Url(32));
   secret('service_client_secret_scheduler', () => randomBase64Url(32));

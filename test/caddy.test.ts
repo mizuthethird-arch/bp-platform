@@ -8,7 +8,7 @@ const gitignore = readFileSync('.gitignore', 'utf8');
 
 describe('caddy/Caddyfile', () => {
   it.each([
-    ['https://bp.localhost', 'legacy:3000'],
+    ['https://bp.localhost', 'gateway:3000'],
     ['https://pedir.bp.localhost', 'gateway:3000'],
   ])('serves %s with the internal CA and sends /api/v1/* to %s', (site, upstream) => {
     const block = caddyfile.split(/^(?=https:\/\/)/m).find((part) => part.startsWith(site + ' {'));
