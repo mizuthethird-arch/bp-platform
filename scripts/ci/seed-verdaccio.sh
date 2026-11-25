@@ -19,7 +19,7 @@ printf '//127.0.0.1:4873/:_authToken=%s\n' "$token" > "$HOME/.npmrc"
 pins=$(sed -n "s/^  '\(@barpraza\/[a-z-]*@[0-9.]*\)':.*/\1/p" "$service_dir/pnpm-lock.yaml" | sort -u)
 
 for pin in $pins; do
-  if [ -n "$(npm view "$pin" version --registry "$registry" 2>/dev/null)" ]; then
+  if [ -n "$(npm view "$pin" version --prefer-online --registry "$registry" 2>/dev/null)" ]; then
     echo "Already in Verdaccio: $pin"
     continue
   fi

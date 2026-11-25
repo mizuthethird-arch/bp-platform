@@ -21,7 +21,7 @@ describe('seed-verdaccio.sh', () => {
 
   it('can run twice in one job: a new user each run and no second publish of a version', () => {
     expect(script).toContain('org.couchdb.user:ci-$$');
-    expect(script).toContain('npm view "$pin" version --registry "$registry"');
+    expect(script).toContain('npm view "$pin" version --prefer-online --registry "$registry"');
   });
 
   it('reuses NPM_TOKEN when set, because the platform Verdaccio allows only its one publisher', () => {
