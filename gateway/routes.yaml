@@ -1,10 +1,11 @@
 # Gateway route table: prefix under /api/v1 -> upstream and auth kind. See docs/strangler.md.
 upstreams:
   legacy: { url: http://legacy:3000, prefix: /api/v1 }
+  identity: { url: http://identity:3000, prefix: /api/v1 }
 routes:
-  - { prefix: /staff/auth, upstream: legacy, auth: pub }
-  - { prefix: /staff/auth/me, upstream: legacy, auth: staff }
-  - { prefix: /staff/me, upstream: legacy, auth: staff }
+  - { prefix: /staff/auth, upstream: identity, auth: pub }
+  - { prefix: /staff/auth/me, upstream: identity, auth: staff }
+  - { prefix: /staff/me, upstream: identity, auth: staff }
   - { prefix: /venue, upstream: legacy, auth: staff }
   - { prefix: /orders, upstream: legacy, auth: staff }
   - { prefix: /reports, upstream: legacy, auth: staff }
