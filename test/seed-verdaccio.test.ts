@@ -30,4 +30,8 @@ describe('seed-verdaccio.sh', () => {
     expect(script).toContain('pnpm-lock.yaml');
     expect(script).not.toContain('package.json');
   });
+
+  it('cleans the checkout before each build, so no dist file of another version lands in the tarball', () => {
+    expect(script).toMatch(/git checkout --quiet "\$pin"\s+git clean -fdxq/);
+  });
 });
