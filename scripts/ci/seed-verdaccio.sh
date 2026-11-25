@@ -23,5 +23,5 @@ for pin in $pins; do
   rm -f "$work"/*.tgz
   gh release download "$pin" -R mizuthethird-arch/bp-shared -p '*.tgz' -D "$work"
   tarball="$(ls "$work"/*.tgz)"
-  npm publish "$tarball" --registry "$registry"
+  npm publish "$tarball" --registry "$registry" --@barpraza:registry="$registry"
 done
