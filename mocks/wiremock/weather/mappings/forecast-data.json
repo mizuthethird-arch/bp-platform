@@ -1,0 +1,42 @@
+{
+  "name": "AEMET daily forecast, step 2",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/weather/datos/prediccion-15030"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "origen": {
+          "productor": "Agencia Estatal de Meteorología - AEMET. Gobierno de España",
+          "web": "https://www.aemet.es"
+        },
+        "elaborado": "2026-11-22T06:00:00",
+        "nombre": "Ejemplo",
+        "provincia": "A Coruña",
+        "prediccion": {
+          "dia": [
+            {
+              "fecha": "2026-11-22T00:00:00",
+              "probPrecipitacion": [
+                {
+                  "value": 40,
+                  "periodo": "00-24"
+                }
+              ],
+              "temperatura": {
+                "maxima": 15,
+                "minima": 9
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

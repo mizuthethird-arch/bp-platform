@@ -1,0 +1,40 @@
+.PHONY: hook up up-full down reset seed e2e secrets logs ps migrate test-platform trust-ca
+
+up:
+	bash scripts/platform.sh up
+
+up-full:
+	bash scripts/platform.sh up-full
+
+down:
+	bash scripts/platform.sh down
+
+reset:
+	bash scripts/platform.sh reset
+
+seed:
+	bash scripts/platform.sh seed
+
+e2e:
+	bash scripts/platform.sh e2e
+
+secrets:
+	bash scripts/platform.sh secrets
+
+logs:
+	bash scripts/platform.sh logs $(s)
+
+ps:
+	bash scripts/platform.sh ps
+
+migrate:
+	bash scripts/platform.sh migrate $(s)
+
+test-platform:
+	bash scripts/platform.sh test-platform
+
+trust-ca:
+	bash scripts/platform.sh trust-ca
+
+hook:
+	bash scripts/platform.sh hook $(p) $(e)

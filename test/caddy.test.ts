@@ -1,0 +1,42 @@
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const caddyfile = readFileSync('caddy/Caddyfile', 'utf8');
+const makefile = readFileSync('Makefile', 'utf8');
+const gitignore = readFileSync('.gitignore', 'utf8');
+
+describe('caddy/Caddyfile', () => {
+  it.each([
+    ['https://bp.localhost', 'gateway:3000'],
+    ['https://pedir.bp.localhost', 'gateway:3000'],
+  ])('serves %s with the internal CA and sends /api/v1/* to %s', (site, upstream) => {
+    const block = caddyfile.split(/^(?=https:\/\/)/m).find((part) => part.startsWith(site + ' {'));
+    expect(block, site).toBeDefined();
+    expect(block).toContain('tls internal');
+    expect(block).toContain(`reverse_proxy ${upstream}`);
+    expect(block).toContain('/api/v1/*');
+  });
+
+  it('does not open the admin API to the Docker network', () => {
+    expect(caddyfile).not.toContain('0.0.0.0');
+  });
+});
+
+describe('make trust-ca', () => {
+  it('has the target and keeps the exported root certificate out of git', () => {
+    expect(makefile).toMatch(/^trust-ca:/m);
+    expect(makefile).toContain('bash scripts/platform.sh trust-ca');
+    expect(gitignore).toContain('caddy/root.crt');
+  });
+
+  it('exports Caddy root CA from the container and installs it for this OS', () => {
+    const result = spawnSync('bash', ['scripts/platform.sh', 'trust-ca'], {
+      encoding: 'utf8',
+      env: { ...process.env, PLATFORM_DRY_RUN: '1' },
+    });
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt caddy/root.crt');
+    expect(result.stdout).toMatch(/certutil|security add-trusted-cert|update-ca-certificates/);
+  });
+});

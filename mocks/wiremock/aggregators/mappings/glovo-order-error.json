@@ -1,0 +1,23 @@
+{
+  "name": "Glovo order not found",
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/aggregators/glovo/orders/error-case"
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "NOT_FOUND",
+        "message": "Order not found"
+      }
+    }
+  },
+  "metadata": {
+    "note": "Placeholder shape: replace from the partner documentation when the adapter task starts"
+  }
+}

@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Dev-only salted hashes in rabbitmq/definitions.json; the dev password is the service name"
+paths = ['''rabbitmq/definitions\.json''']

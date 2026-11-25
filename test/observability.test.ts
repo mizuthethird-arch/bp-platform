@@ -1,0 +1,158 @@
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+import { SERVICES, generateSecrets } from '../scripts/gen-secrets.ts';
+
+type Service = { ports?: string[]; volumes?: string[]; secrets?: string[] };
+const compose = parse(readFileSync('compose.yaml', 'utf8')) as { services: Record<string, Service> };
+const lgtm = compose.services.lgtm as Service;
+
+type Panel = { title: string; datasource?: { uid: string }; targets?: { expr: string }[] };
+type Dashboard = { uid: string; title: string; panels: Panel[] };
+const dashboard = (file: string) => JSON.parse(readFileSync(`grafana/dashboards/${file}.json`, 'utf8')) as Dashboard;
+const exprs = (board: Dashboard) => board.panels.flatMap((panel) => (panel.targets ?? []).map((target) => target.expr)).join('\n');
+const titles = (board: Dashboard) => board.panels.map((panel) => panel.title);
+
+describe('lgtm container', () => {
+  it('publishes Grafana on 127.0.0.1:3001 and keeps the OTLP ports', () => {
+    expect(lgtm.ports).toEqual(['127.0.0.1:3001:3000', '127.0.0.1:4317:4317', '127.0.0.1:4318:4318']);
+  });
+
+  it('mounts the dashboards, their provider and the collector config read-only', () => {
+    expect(lgtm.volumes).toContain('./grafana/dashboards:/bp-dashboards:ro');
+    expect(lgtm.volumes).toContain('./grafana/provisioning/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/bar-praza.yaml:ro');
+    expect(lgtm.volumes).toContain('./grafana/otelcol-config.yaml:/otel-lgtm/otelcol-config.yaml:ro');
+  });
+
+  it('reads the MySQL monitor password from a Docker secret', () => {
+    expect(lgtm.secrets).toContain('db_password_monitor');
+  });
+});
+
+describe('dashboard provider', () => {
+  it('loads every file in /bp-dashboards', () => {
+    const provider = parse(readFileSync('grafana/provisioning/dashboards.yaml', 'utf8')) as {
+      providers: { type: string; options: { path: string } }[];
+    };
+    expect(provider.providers).toHaveLength(1);
+    expect(provider.providers[0]).toMatchObject({ type: 'file', options: { path: '/bp-dashboards' } });
+  });
+});
+
+describe('Services dashboard', () => {
+  const board = dashboard('services');
+
+  it('is called Services and has its own uid', () => {
+    expect(board).toMatchObject({ uid: 'bp-services', title: 'Services' });
+  });
+
+  it('shows rate, errors and p95 per route for each service', () => {
+    expect(titles(board)).toEqual(['Request rate', 'Error rate', 'p95 latency per route']);
+    const queries = exprs(board);
+    expect(queries).toContain('http_server_request_duration_seconds_count');
+    expect(queries).toContain('http_response_status_code=~"5.."');
+    expect(queries).toContain('histogram_quantile(0.95');
+    expect(queries).toContain('by (le, job, http_route)');
+  });
+
+  it('can be filtered by service', () => {
+    expect(exprs(board)).toContain('job=~"$service"');
+    expect(JSON.stringify(board)).toContain('"name":"service"');
+  });
+});
+
+describe('RabbitMQ dashboard', () => {
+  const board = dashboard('rabbitmq');
+
+  it('shows queue depth, DLQ messages and consumer lag', () => {
+    expect(board).toMatchObject({ uid: 'bp-rabbitmq', title: 'RabbitMQ' });
+    expect(titles(board)).toEqual(['Queue depth', 'DLQ messages', 'Consumer lag']);
+    const queries = exprs(board);
+    expect(queries).toContain('rabbitmq_detailed_queue_messages_ready');
+    expect(queries).toContain('queue=~".*\\\\.dlq"');
+    expect(queries).toContain('rabbitmq_detailed_queue_consumers');
+  });
+});
+
+describe('MySQL dashboard', () => {
+  const board = dashboard('mysql');
+
+  it('shows connections, queries and slow queries', () => {
+    expect(board).toMatchObject({ uid: 'bp-mysql', title: 'MySQL' });
+    expect(titles(board)).toEqual(['Connections', 'Queries per second', 'Slow queries']);
+    expect(exprs(board)).toContain('mysql_');
+  });
+});
+
+describe('every dashboard', () => {
+  it.each(['services', 'rabbitmq', 'mysql'])('%s reads from the Prometheus data source with a query per panel', (file) => {
+    for (const panel of dashboard(file).panels) {
+      expect(panel.datasource?.uid, panel.title).toBe('prometheus');
+      expect(panel.targets?.length, panel.title).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('collector config', () => {
+  const config = parse(readFileSync('grafana/otelcol-config.yaml', 'utf8')) as {
+    receivers: Record<string, Record<string, unknown>>;
+    exporters: Record<string, unknown>;
+    service: { pipelines: Record<string, { receivers: string[]; exporters: string[] }> };
+  };
+
+  it('keeps OTLP in and the LGTM exporters out', () => {
+    expect(config.receivers.otlp).toBeDefined();
+    expect(Object.keys(config.exporters)).toEqual(expect.arrayContaining(['otlphttp/metrics', 'otlphttp/traces', 'otlphttp/logs']));
+    expect(config.service.pipelines.traces?.receivers).toEqual(['otlp']);
+    expect(config.service.pipelines.logs?.receivers).toEqual(['otlp']);
+  });
+
+  it('scrapes the per-queue RabbitMQ metrics', () => {
+    const scrape = (config.receivers['prometheus/rabbitmq'] as { config: { scrape_configs: Record<string, unknown>[] } }).config.scrape_configs[0];
+    expect(scrape).toMatchObject({
+      metrics_path: '/metrics/detailed',
+      params: { family: ['queue_coarse_metrics', 'queue_consumer_count'] },
+      static_configs: [{ targets: ['rabbitmq:15692'] }],
+    });
+  });
+
+  it('reads MySQL with the monitor user and a password from the secret file', () => {
+    expect(config.receivers.mysql).toMatchObject({
+      endpoint: 'mysql:3306',
+      username: 'otel_monitor',
+      password: '${file:/run/secrets/db_password_monitor}',
+    });
+  });
+
+  it('sends the extra receivers through the metrics pipeline', () => {
+    expect(config.service.pipelines.metrics?.receivers).toEqual(expect.arrayContaining(['otlp', 'prometheus/rabbitmq', 'mysql']));
+    expect(config.service.pipelines.metrics?.exporters).toEqual(['otlphttp/metrics']);
+  });
+});
+
+describe('MySQL monitor user', () => {
+  it('gets its own secret and a read-only user in the init SQL', () => {
+    const root = mkdtempSync(join(tmpdir(), 'bp-observability-'));
+    mkdirSync(join(root, 'env'));
+    for (const service of SERVICES) writeFileSync(join(root, 'env', `${service}.env.example`), '');
+    generateSecrets(root);
+    const password = readFileSync(join(root, 'secrets/db_password_monitor.txt'), 'utf8');
+    const sql = readFileSync(join(root, 'mysql/init/01-databases.sql'), 'utf8');
+    rmSync(root, { recursive: true, force: true });
+
+    expect(password.length).toBeGreaterThanOrEqual(24);
+    expect(sql).toContain(`CREATE USER IF NOT EXISTS 'otel_monitor'@'%' IDENTIFIED BY '${password}';`);
+    expect(sql).toContain("GRANT PROCESS, REPLICATION CLIENT ON *.* TO 'otel_monitor'@'%';");
+    expect(sql).toContain("GRANT SELECT ON performance_schema.* TO 'otel_monitor'@'%';");
+    expect(sql).not.toMatch(/GRANT ALL[^;]*TO 'otel_monitor'/);
+  });
+});
+
+describe('git ignore', () => {
+  it('keeps the monitor secret out of git with the other secrets', () => {
+    expect(existsSync('.gitignore')).toBe(true);
+    expect(readFileSync('.gitignore', 'utf8')).toMatch(/secrets/);
+  });
+});

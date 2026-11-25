@@ -1,0 +1,22 @@
+{
+  "name": "Glovo get order",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/aggregators/glovo/orders/dev-order"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "order_id": "dev-order",
+      "store_id": "dev-store",
+      "state": "ACCEPTED"
+    }
+  },
+  "metadata": {
+    "note": "Placeholder shape: replace from the partner documentation when the adapter task starts"
+  }
+}

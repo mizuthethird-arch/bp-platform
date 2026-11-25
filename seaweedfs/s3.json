@@ -1,0 +1,10 @@
+{
+  "identities": [
+    { "name": "catalog", "credentials": [{ "accessKey": "bp-catalog", "secretKey": "bp-catalog-dev-only" }], "actions": ["Read", "Write", "List"] },
+    { "name": "content", "credentials": [{ "accessKey": "bp-content", "secretKey": "bp-content-dev-only" }], "actions": ["Read", "Write", "List"] },
+    { "name": "reports", "credentials": [{ "accessKey": "bp-reports", "secretKey": "bp-reports-dev-only" }], "actions": ["Read", "Write", "List"] },
+    { "name": "fiscal", "credentials": [{ "accessKey": "bp-fiscal", "secretKey": "bp-fiscal-dev-only" }], "actions": ["Read", "Write", "List"] },
+    { "name": "ops", "credentials": [{ "accessKey": "bp-ops", "secretKey": "bp-ops-dev-only" }], "actions": ["Read", "Write", "List"] },
+    { "name": "procurement", "credentials": [{ "accessKey": "bp-procurement", "secretKey": "bp-procurement-dev-only" }], "actions": ["Read", "Write", "List"] }
+  ]
+}

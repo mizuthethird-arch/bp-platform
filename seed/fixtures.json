@@ -1,0 +1,19 @@
+{
+  "venue": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "name": "Bar Praza",
+    "timezone": "Europe/Madrid",
+    "currency": "EUR",
+    "languages": ["es", "gl"]
+  },
+  "roles": [
+    { "id": "00000000-0000-4000-8000-000000000011", "key": "owner" },
+    { "id": "00000000-0000-4000-8000-000000000012", "key": "floor" },
+    { "id": "00000000-0000-4000-8000-000000000013", "key": "kitchen" }
+  ],
+  "users": [
+    { "id": "00000000-0000-4000-8000-000000000021", "email": "owner@barpraza.test", "displayName": "Owner Test", "role": "owner" },
+    { "id": "00000000-0000-4000-8000-000000000022", "email": "sala@barpraza.test", "displayName": "Sala Test", "role": "floor" },
+    { "id": "00000000-0000-4000-8000-000000000023", "email": "cocina@barpraza.test", "displayName": "Cocina Test", "role": "kitchen" }
+  ]
+}

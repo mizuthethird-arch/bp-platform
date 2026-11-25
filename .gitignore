@@ -1,0 +1,11 @@
+.env
+verdaccio/htpasswd
+node_modules
+.pnpm-store
+coverage
+env/*.env
+secrets/
+mysql/init/01-databases.sql
+*.pem
+caddy/root.crt
+e2e/artifacts

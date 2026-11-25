@@ -1,0 +1,73 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+  prometheus/collector:
+    config:
+      scrape_configs:
+        - job_name: "opentelemetry-collector"
+          scrape_interval: 1s
+          static_configs:
+            - targets: ["localhost:8888"]
+  prometheus/rabbitmq:
+    config:
+      scrape_configs:
+        - job_name: "rabbitmq"
+          scrape_interval: 15s
+          metrics_path: /metrics/detailed
+          params:
+            family: ["queue_coarse_metrics", "queue_consumer_count"]
+          static_configs:
+            - targets: ["rabbitmq:15692"]
+  mysql:
+    endpoint: mysql:3306
+    username: otel_monitor
+    password: ${file:/run/secrets/db_password_monitor}
+    collection_interval: 15s
+    metrics:
+      mysql.query.count:
+        enabled: true
+      mysql.query.slow.count:
+        enabled: true
+
+processors:
+  batch:
+
+exporters:
+  otlphttp/metrics:
+    endpoint: http://localhost:9090/api/v1/otlp
+    tls:
+      insecure: true
+  otlphttp/traces:
+    endpoint: http://localhost:4418
+    tls:
+      insecure: true
+  otlphttp/logs:
+    endpoint: http://localhost:3100/otlp
+    tls:
+      insecure: true
+  otlp/profiles:
+    endpoint: http://localhost:4040
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/traces]
+    metrics:
+      receivers: [otlp, prometheus/collector, prometheus/rabbitmq, mysql]
+      processors: [batch]
+      exporters: [otlphttp/metrics]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/logs]
+    profiles:
+      receivers: [otlp]
+      exporters: [otlp/profiles]

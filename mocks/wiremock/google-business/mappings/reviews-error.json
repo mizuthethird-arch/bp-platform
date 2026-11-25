@@ -1,0 +1,21 @@
+{
+  "name": "Google Business location not found",
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/google-business/v4/accounts/dev/locations/error-case/reviews"
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "error": {
+        "code": 404,
+        "message": "Requested entity was not found.",
+        "status": "NOT_FOUND"
+      }
+    }
+  }
+}

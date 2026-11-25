@@ -1,0 +1,22 @@
+{
+  "name": "Uber Eats get order",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/aggregators/uber-eats/v2/eats/order/dev-order"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": "dev-order",
+      "display_id": "DEV-001",
+      "current_state": "CREATED",
+      "store": {
+        "id": "dev-store"
+      }
+    }
+  }
+}
