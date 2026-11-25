@@ -318,11 +318,23 @@ services:
     env_file: env/gateway.env
     volumes:
       - ../bp-gateway/src:/app/src
+      - ./gateway/routes.yaml:/app/routes.yaml:ro
     secrets:
       - gateway_internal_key
+      - jwt_public_keys
     depends_on:
       rabbitmq:
         condition: service_healthy
+      valkey:
+        condition: service_healthy
+      legacy:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
     restart: unless-stopped
 
   identity-migrate:
@@ -1173,6 +1185,8 @@ services:
     depends_on:
       caddy:
         condition: service_healthy
+      gateway:
+        condition: service_healthy
       panel:
         condition: service_healthy
       mailpit:
@@ -1203,6 +1217,8 @@ secrets:
     file: ./secrets/jwt_active_kid.txt
   jwt_signing_keys:
     file: ./secrets/jwt_signing_keys.txt
+  jwt_public_keys:
+    file: ./secrets/jwt_public_keys.txt
   magic_link_code_pepper:
     file: ./secrets/magic_link_code_pepper.txt
   gateway_internal_key:

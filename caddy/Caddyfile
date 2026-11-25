@@ -12,13 +12,13 @@ https://bp.localhost {
 	header @static Content-Security-Policy "default-src 'self'; script-src 'self'; connect-src 'self' wss://bp.localhost; img-src 'self' data:; frame-ancestors 'none'"
 
 	handle /api/v1/console/stream {
-		reverse_proxy legacy:3000 {
+		reverse_proxy gateway:3000 {
 			flush_interval -1
 		}
 	}
 
 	handle /api/v1/* {
-		reverse_proxy legacy:3000
+		reverse_proxy gateway:3000
 	}
 
 	handle {
