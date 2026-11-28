@@ -40,7 +40,12 @@ describe('compose.yaml profiles', () => {
   });
 
   it.each(SERVICES)('builds %s from its own repo with the dev target and a hot reload mount', (name) => {
-    expect(services[name].build).toEqual({ context: `../bp-${name}`, target: 'dev' });
+    expect(services[name].build).toEqual({
+      context: `../bp-${name}`,
+      target: 'dev',
+      args: { NPM_REGISTRY: '${NPM_REGISTRY:-http://host.docker.internal:4873}' },
+      network: '${BUILD_NETWORK:-default}',
+    });
     expect(services[name].env_file).toBe(`env/${name}.env`);
     expect(services[name].volumes).toContain(`../bp-${name}/src:/app/src`);
   });
