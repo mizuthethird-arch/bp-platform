@@ -76,3 +76,9 @@ Differences in the blueprint that the engineer should settle:
 - `PROVIDER_PAYMENTS` is `sim|stripe|redsys` in T222 and `mock|real` in ADR-005.
 - Google Business and Instagram are built in bp-venue and bp-content in Part 1 but connected in bp-growth in P20 (T353, T354).
 - The blueprint names no secrets switch, no fixtures provider and no OCR provider.
+
+## Google sign-in settings
+
+bp-identity reads `GOOGLE_ISSUER`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` together; with none set, `POST /auth/google` answers 404. `GOOGLE_REDIRECT_URI` is optional and must equal the redirect URI the client uses in its authorization request.
+
+In Part 1 the issuer is the mock (`http://oauth:8080/google`) and the client values are placeholders. In P20 (T345) the Google Cloud OAuth client is created per environment and `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are stored as cloud secrets, never in the repo.
