@@ -41,7 +41,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           export NPM_TOKEN="$(sed -n 's/^NPM_TOKEN=//p' .env)"
-          for dir in mocks/payments-sim mocks/push-sink mocks/printer-sim ../bp-gateway ../bp-identity ../bp-ops; do
+          for dir in . mocks/payments-sim mocks/push-sink mocks/printer-sim ../bp-gateway ../bp-identity ../bp-ops; do
             sh scripts/ci/seed-verdaccio.sh "$dir"
           done
       - run: make up
