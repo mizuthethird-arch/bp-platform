@@ -33,6 +33,14 @@ Every forwarded request carries `X-Request-Id` and, on `staff` and `customer` ro
 5. Green: move the change into `gateway/routes.yaml` (`upstream: venue`), clear the override and commit.
 6. Red: flip back by clearing `ROUTE_OVERRIDES` and recreating the gateway again. The monolith still serves the path until its code is deleted.
 
-## Keys during the strangler
+## Keys and issuer
 
-Until identity serves `/.well-known/jwks.json` the gateway verifies tokens with `secrets/jwt_public_keys.txt`, the public half of the monolith signing keys written by `make secrets`. Identity's extraction (T041) sets `JWKS_URL=http://identity:3000/.well-known/jwks.json` in `env/gateway.env` instead. An older `secrets/` folder without `jwt_public_keys.txt` gets it on the next `make secrets`.
+Identity signs every access and service token with issuer `https://identity.barpraza.test` and publishes its public keys at `/.well-known/jwks.json`. The gateway reads them through `JWKS_URL`; the monolith still verifies the same keys locally with the same issuer. `secrets/jwt_public_keys.txt` stays as a fallback: clear `JWKS_URL` and set `JWT_PUBLIC_KEYS_FILE=/run/secrets/jwt_public_keys` to verify without identity.
+
+## Identity paths (T041)
+
+`/staff/auth` and `/staff/me` go to bp-identity. Identity keeps the `/api/v1` prefix, because its cookie paths are browser paths. To flip back, set `ROUTE_OVERRIDES=/staff/auth=legacy,/staff/auth/me=legacy,/staff/me=legacy` and recreate the gateway; sessions made by identity are not in the monolith database, so people sign in again.
+
+The monolith's guards verify the token and the role permissions but no longer look up the session, because sessions live in identity. A revoked session stops working on monolith routes when its access token expires (15 minutes) and at once on identity routes.
+
+To copy the monolith's staff, sessions and devices into identity instead of using the seeded accounts, run `bash scripts/copy-identity-from-legacy.sh` on an empty identity database (before `make seed`).

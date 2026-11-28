@@ -1,0 +1,54 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+
+type Service = {
+  secrets?: (string | { source: string; target?: string })[];
+  depends_on?: Record<string, { condition: string }>;
+  healthcheck?: { test: string[] };
+};
+const { services } = parse(readFileSync('compose.yaml', 'utf8')) as { services: Record<string, Service> };
+const identity = services['identity'] as Service;
+const sources = (identity.secrets ?? []).map((secret) => (typeof secret === 'string' ? secret : secret.source));
+const env = (name: string) => readFileSync(`env/${name}.env.example`, 'utf8').split('\n');
+const ISSUER = 'JWT_ISSUER=https://identity.barpraza.test';
+
+describe('identity in compose.yaml', () => {
+  it('gets the scheduler client secret for service tokens', () => {
+    expect(sources).toContain('service_client_secret_scheduler');
+  });
+
+  it('waits for Mailpit and Valkey and is healthy only when /readyz answers', () => {
+    expect(identity.depends_on?.mailpit?.condition).toBe('service_healthy');
+    expect(identity.depends_on?.valkey?.condition).toBe('service_healthy');
+    expect(identity.healthcheck?.test.join(' ')).toContain('/readyz');
+  });
+
+  it('is started before the gateway', () => {
+    expect(services['gateway']?.depends_on?.identity?.condition).toBe('service_healthy');
+  });
+});
+
+describe('one issuer for every token', () => {
+  it.each(['identity', 'gateway', 'legacy'])('%s uses the identity issuer', (name) => {
+    expect(env(name)).toContain(ISSUER);
+  });
+
+  it('points the gateway at the identity JWKS', () => {
+    expect(env('gateway')).toContain('JWKS_URL=http://identity:3000/.well-known/jwks.json');
+  });
+});
+
+describe('env/identity.env.example', () => {
+  it.each([
+    'SERVICE_CLIENT_SCOPES=scheduler=jobs.run',
+    'VALKEY_URL=redis://valkey:6379',
+    'CSRF_ALLOWED_ORIGINS=https://bp.localhost',
+    'COOKIE_NAME_PREFIX=__Host-',
+    'MAIL_SMTP_HOST=mailpit',
+    'PANEL_URL=https://bp.localhost',
+    'TRUST_PROXY=2',
+  ])('sets %s', (line) => {
+    expect(env('identity')).toContain(line);
+  });
+});

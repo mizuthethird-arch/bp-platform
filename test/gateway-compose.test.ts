@@ -29,6 +29,7 @@ describe('gateway in compose.yaml', () => {
 
   it('waits for the monolith and Valkey and is healthy only when /readyz answers', () => {
     expect(gateway.depends_on?.legacy?.condition).toBe('service_healthy');
+    expect(gateway.depends_on?.identity?.condition).toBe('service_healthy');
     expect(gateway.depends_on?.valkey?.condition).toBe('service_healthy');
     expect(gateway.healthcheck?.test.join(' ')).toContain('/readyz');
   });
@@ -40,8 +41,7 @@ describe('gateway in compose.yaml', () => {
 
 describe('env/gateway.env.example', () => {
   it.each([
-    'JWT_PUBLIC_KEYS_FILE=/run/secrets/jwt_public_keys',
-    'JWT_ISSUER=bar-praza-api',
+    'JWKS_URL=http://identity:3000/.well-known/jwks.json',
     'COOKIE_NAME_PREFIX=__Host-',
     'CSRF_ALLOWED_ORIGINS=https://bp.localhost',
     'VALKEY_URL=redis://valkey:6379',
@@ -52,26 +52,26 @@ describe('env/gateway.env.example', () => {
 });
 
 describe('gateway/routes.yaml', () => {
-  it('sends every path to the monolith at the start of the strangler', () => {
+  it('keeps /api/v1 for the monolith and for identity, whose cookie paths are browser paths', () => {
     expect(table.upstreams['legacy']).toEqual({ url: 'http://legacy:3000', prefix: '/api/v1' });
-    expect(table.routes.every((route) => route.upstream === 'legacy')).toBe(true);
+    expect(table.upstreams['identity']).toEqual({ url: 'http://identity:3000', prefix: '/api/v1' });
   });
 
   it.each([
-    ['/staff/auth', 'pub'],
-    ['/staff/auth/me', 'staff'],
-    ['/staff/me', 'staff'],
-    ['/venue', 'staff'],
-    ['/orders', 'staff'],
-    ['/reports', 'staff'],
-    ['/console/stream', 'staff'],
-  ])('routes %s with auth %s', (prefix, auth) => {
-    expect(table.routes).toContainEqual({ prefix, upstream: 'legacy', auth });
+    ['/staff/auth', 'identity', 'pub'],
+    ['/staff/auth/me', 'identity', 'staff'],
+    ['/staff/me', 'identity', 'staff'],
+    ['/venue', 'legacy', 'staff'],
+    ['/orders', 'legacy', 'staff'],
+    ['/reports', 'legacy', 'staff'],
+    ['/console/stream', 'legacy', 'staff'],
+  ])('routes %s to %s with auth %s', (prefix, upstream, auth) => {
+    expect(table.routes).toContainEqual({ prefix, upstream, auth });
   });
 
-  it('names service upstreams with the /v1 prefix', () => {
+  it('names the other service upstreams with the /v1 prefix', () => {
     for (const [name, upstream] of Object.entries(table.upstreams)) {
-      if (name !== 'legacy') expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
+      if (name !== 'legacy' && name !== 'identity') expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
     }
   });
 });
