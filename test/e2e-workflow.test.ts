@@ -10,7 +10,7 @@ interface Step {
 }
 const workflow = parse(readFileSync('.github/workflows/e2e.yml', 'utf8')) as {
   on: { schedule: { cron: string }[]; pull_request: { types: string[] }; workflow_dispatch: unknown };
-  jobs: { e2e: { if: string; steps: Step[] } };
+  jobs: { e2e: { if: string; env: Record<string, string>; steps: Step[] } };
 };
 const { e2e } = workflow.jobs;
 const commands = e2e.steps.map((s) => s.run ?? '');
@@ -41,6 +41,43 @@ describe('e2e.yml', () => {
     const run = commands.findIndex((c) => c.trim() === 'make e2e');
     expect(up).toBeGreaterThan(-1);
     expect(run).toBeGreaterThan(up);
+  });
+
+  it('clones every repo the core platform builds from, at dev, next to this checkout', () => {
+    const clone = commands.find((c) => c.includes('git clone')) ?? '';
+    for (const repo of ['bp-gateway', 'bp-identity', 'bp-ops', 'dasboard-backend-bar-praza-project', 'dashboard-frontend-bar-praza-project']) {
+      expect(clone).toContain(repo);
+    }
+    expect(clone).toContain('--branch dev');
+    expect(clone).toContain('"../$repo"');
+  });
+
+  it('generates the secrets and fills Verdaccio before the platform starts', () => {
+    const up = commands.findIndex((c) => c.trim() === 'make up');
+    const secrets = commands.findIndex((c) => c.includes('make secrets'));
+    const seedVerdaccio = commands.findIndex((c) => c.includes('scripts/ci/seed-verdaccio.sh'));
+    expect(secrets).toBeGreaterThan(-1);
+    expect(seedVerdaccio).toBeGreaterThan(secrets);
+    expect(up).toBeGreaterThan(seedVerdaccio);
+  });
+
+  it('fills Verdaccio for the mocks and for every service', () => {
+    const seedVerdaccio = commands.find((c) => c.includes('scripts/ci/seed-verdaccio.sh')) ?? '';
+    for (const name of ['payments-sim', 'push-sink', 'printer-sim', 'gateway', 'identity', 'ops']) {
+      expect(seedVerdaccio).toContain(name);
+    }
+  });
+
+  it('builds the images against the Verdaccio of the runner', () => {
+    expect(e2e.env).toEqual({ NPM_REGISTRY: 'http://127.0.0.1:4873', BUILD_NETWORK: 'host', COMPOSE_BAKE: 'false' });
+  });
+
+  it('seeds the platform after it starts and before the suite runs', () => {
+    const up = commands.findIndex((c) => c.trim() === 'make up');
+    const seed = commands.findIndex((c) => c.trim() === 'make seed');
+    const run = commands.findIndex((c) => c.trim() === 'make e2e');
+    expect(seed).toBeGreaterThan(up);
+    expect(run).toBeGreaterThan(seed);
   });
 
   it('keeps the e2e artifacts, even when the suite failed', () => {
