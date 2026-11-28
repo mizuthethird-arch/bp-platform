@@ -315,6 +315,9 @@ services:
     build:
       context: ../bp-gateway
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/gateway.env
     volumes:
       - ../bp-gateway/src:/app/src
@@ -344,6 +347,9 @@ services:
     build:
       context: ../bp-identity
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/identity.env
     environment:
       DB_USER: identity_migrator
@@ -362,6 +368,9 @@ services:
     build:
       context: ../bp-identity
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/identity.env
     volumes:
       - ../bp-identity/src:/app/src
@@ -399,6 +408,9 @@ services:
     build:
       context: ../bp-venue
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/venue.env
     environment:
       DB_USER: venue_migrator
@@ -417,6 +429,9 @@ services:
     build:
       context: ../bp-venue
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/venue.env
     volumes:
       - ../bp-venue/src:/app/src
@@ -440,6 +455,9 @@ services:
     build:
       context: ../bp-realtime
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/realtime.env
     volumes:
       - ../bp-realtime/src:/app/src
@@ -455,6 +473,9 @@ services:
     build:
       context: ../bp-catalog
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/catalog.env
     environment:
       DB_USER: catalog_migrator
@@ -473,6 +494,9 @@ services:
     build:
       context: ../bp-catalog
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/catalog.env
     volumes:
       - ../bp-catalog/src:/app/src
@@ -496,6 +520,9 @@ services:
     build:
       context: ../bp-ordering
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/ordering.env
     environment:
       DB_USER: ordering_migrator
@@ -514,6 +541,9 @@ services:
     build:
       context: ../bp-ordering
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/ordering.env
     volumes:
       - ../bp-ordering/src:/app/src
@@ -537,6 +567,9 @@ services:
     build:
       context: ../bp-payments
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/payments.env
     environment:
       DB_USER: payments_migrator
@@ -555,6 +588,9 @@ services:
     build:
       context: ../bp-payments
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/payments.env
     volumes:
       - ../bp-payments/src:/app/src
@@ -578,6 +614,9 @@ services:
     build:
       context: ../bp-reports
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/reports.env
     environment:
       DB_USER: reports_migrator
@@ -596,6 +635,9 @@ services:
     build:
       context: ../bp-reports
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/reports.env
     volumes:
       - ../bp-reports/src:/app/src
@@ -619,6 +661,9 @@ services:
     build:
       context: ../bp-notify
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/notify.env
     environment:
       DB_USER: notify_migrator
@@ -637,6 +682,9 @@ services:
     build:
       context: ../bp-notify
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/notify.env
     volumes:
       - ../bp-notify/src:/app/src
@@ -662,6 +710,9 @@ services:
     build:
       context: ../bp-customers
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/customers.env
     environment:
       DB_USER: customers_migrator
@@ -680,6 +731,9 @@ services:
     build:
       context: ../bp-customers
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/customers.env
     volumes:
       - ../bp-customers/src:/app/src
@@ -703,6 +757,9 @@ services:
     build:
       context: ../bp-content
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/content.env
     environment:
       DB_USER: content_migrator
@@ -721,6 +778,9 @@ services:
     build:
       context: ../bp-content
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/content.env
     volumes:
       - ../bp-content/src:/app/src
@@ -744,6 +804,9 @@ services:
     build:
       context: ../bp-ops
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/ops.env
     environment:
       DB_USER: ops_migrator
@@ -762,6 +825,9 @@ services:
     build:
       context: ../bp-ops
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/ops.env
     volumes:
       - ../bp-ops/src:/app/src
@@ -809,6 +875,9 @@ services:
     build:
       context: ../bp-inventory
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/inventory.env
     environment:
       DB_USER: inventory_migrator
@@ -827,6 +896,9 @@ services:
     build:
       context: ../bp-inventory
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/inventory.env
     volumes:
       - ../bp-inventory/src:/app/src
@@ -850,6 +922,9 @@ services:
     build:
       context: ../bp-fiscal
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/fiscal.env
     environment:
       DB_USER: fiscal_migrator
@@ -868,6 +943,9 @@ services:
     build:
       context: ../bp-fiscal
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/fiscal.env
     volumes:
       - ../bp-fiscal/src:/app/src
@@ -891,6 +969,9 @@ services:
     build:
       context: ../bp-growth
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/growth.env
     environment:
       DB_USER: growth_migrator
@@ -909,6 +990,9 @@ services:
     build:
       context: ../bp-growth
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/growth.env
     volumes:
       - ../bp-growth/src:/app/src
@@ -932,6 +1016,9 @@ services:
     build:
       context: ../bp-booking
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/booking.env
     environment:
       DB_USER: booking_migrator
@@ -950,6 +1037,9 @@ services:
     build:
       context: ../bp-booking
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/booking.env
     volumes:
       - ../bp-booking/src:/app/src
@@ -973,6 +1063,9 @@ services:
     build:
       context: ../bp-staffing
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/staffing.env
     environment:
       DB_USER: staffing_migrator
@@ -991,6 +1084,9 @@ services:
     build:
       context: ../bp-staffing
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/staffing.env
     volumes:
       - ../bp-staffing/src:/app/src
@@ -1014,6 +1110,9 @@ services:
     build:
       context: ../bp-hardware
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/hardware.env
     environment:
       DB_USER: hardware_migrator
@@ -1032,6 +1131,9 @@ services:
     build:
       context: ../bp-hardware
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/hardware.env
     volumes:
       - ../bp-hardware/src:/app/src
@@ -1055,6 +1157,9 @@ services:
     build:
       context: ../bp-channels
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/channels.env
     environment:
       DB_USER: channels_migrator
@@ -1073,6 +1178,9 @@ services:
     build:
       context: ../bp-channels
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/channels.env
     volumes:
       - ../bp-channels/src:/app/src
@@ -1096,6 +1204,9 @@ services:
     build:
       context: ../bp-intel
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/intel.env
     environment:
       DB_USER: intel_migrator
@@ -1114,6 +1225,9 @@ services:
     build:
       context: ../bp-intel
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/intel.env
     volumes:
       - ../bp-intel/src:/app/src
@@ -1137,6 +1251,9 @@ services:
     build:
       context: ../bp-procurement
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/procurement.env
     environment:
       DB_USER: procurement_migrator
@@ -1155,6 +1272,9 @@ services:
     build:
       context: ../bp-procurement
       target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
     env_file: env/procurement.env
     volumes:
       - ../bp-procurement/src:/app/src
