@@ -72,6 +72,11 @@ describe('e2e.yml', () => {
     expect(e2e['runs-on']).toBe('ubuntu-24.04');
   });
 
+  it('fills Verdaccio for the e2e runner, which installs from the lockfile of this repo', () => {
+    const seedVerdaccio = commands.find((c) => c.includes('scripts/ci/seed-verdaccio.sh')) ?? '';
+    expect(seedVerdaccio).toMatch(/for dir in \. /);
+  });
+
   it('builds the images against the Verdaccio of the runner', () => {
     expect(e2e.env).toEqual({ NPM_REGISTRY: 'http://127.0.0.1:4873', BUILD_NETWORK: 'host', COMPOSE_BAKE: 'false' });
   });
