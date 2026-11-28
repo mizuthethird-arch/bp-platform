@@ -10,7 +10,7 @@ interface Step {
 }
 const workflow = parse(readFileSync('.github/workflows/e2e.yml', 'utf8')) as {
   on: { schedule: { cron: string }[]; pull_request: { types: string[] }; workflow_dispatch: unknown };
-  jobs: { e2e: { if: string; env: Record<string, string>; steps: Step[] } };
+  jobs: { e2e: { if: string; 'runs-on': string; env: Record<string, string>; steps: Step[] } };
 };
 const { e2e } = workflow.jobs;
 const commands = e2e.steps.map((s) => s.run ?? '');
@@ -66,6 +66,10 @@ describe('e2e.yml', () => {
     for (const name of ['payments-sim', 'push-sink', 'printer-sim', 'gateway', 'identity', 'ops']) {
       expect(seedVerdaccio).toContain(name);
     }
+  });
+
+  it('runs on the runner image whose Compose still honours COMPOSE_BAKE=false', () => {
+    expect(e2e['runs-on']).toBe('ubuntu-24.04');
   });
 
   it('builds the images against the Verdaccio of the runner', () => {
