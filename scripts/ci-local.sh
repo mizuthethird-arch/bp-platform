@@ -4,8 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
 
-IMAGE="${BP_ACT_IMAGE:-catthehacker/ubuntu:act-24.04}"
-PLATFORM_DIR="$PWD"
+RUNNER="bp-ci-local"
 
 run() {
   if [ -n "${PLATFORM_DRY_RUN:-}" ]; then echo "$*"; else "$@"; fi
@@ -20,42 +19,43 @@ need() {
   command -v "$1" > /dev/null 2>&1 || fail "$1 is not installed: $2"
 }
 
+# Docker Desktop reads D:/ paths, not the /d or /tmp paths of Git Bash.
+host_path() {
+  if command -v cygpath > /dev/null 2>&1; then cygpath -m "$1"; else echo "$1"; fi
+}
+
 repo="${1:-}"
 [ -n "$repo" ] || fail "usage: make ci-local REPO=<path to a repo>"
 [ -d "$repo/.github/workflows" ] || fail "$repo has no .github/workflows"
 repo="$(cd "$repo" && pwd)"
+[ -d "$repo/.git" ] || fail "$repo is not a git clone: ci-local checks a normal clone, not a worktree or a plain folder"
 
 if [ -z "${PLATFORM_DRY_RUN:-}" ]; then
   need docker "install Docker and start it"
-  need act "install it from https://nektosact.com/installation (winget install nektos.act)"
-  if [ -z "${BP_READ_TOKEN:-}" ]; then
-    need gh "set BP_READ_TOKEN or install gh and sign in"
-    BP_READ_TOKEN="$(gh auth token)"
-  fi
-  export BP_READ_TOKEN
+  docker info > /dev/null 2>&1 || fail "Docker is not running: start Docker Desktop"
+  [ -z "$(docker ps -aq --filter "name=^${RUNNER}$")" ] ||
+    fail "another ci-local run is active: wait for it, or remove the container $RUNNER"
 fi
 
-event="$(mktemp -d)/event.json"
-echo '{"pull_request":{"base":{"ref":"dev"},"labels":[{"name":"e2e"}]}}' > "$event"
+if [ -z "${BP_READ_TOKEN:-}" ]; then
+  need gh "set BP_READ_TOKEN or install gh and sign in"
+  BP_READ_TOKEN="$(gh auth token)" || fail "gh is not signed in: run gh auth login or set BP_READ_TOKEN"
+fi
+export BP_READ_TOKEN
 
-found=""
-for file in "$repo"/.github/workflows/*.yml; do
-  grep -qE '^  pull_request:' "$file" || continue
-  found=1
-  echo "== $(basename "$file")"
-  (
-    cd "$repo"
-    run act pull_request \
-      -W ".github/workflows/$(basename "$file")" \
-      -e "$event" \
-      -P "ubuntu-latest=$IMAGE" \
-      --local-repository "mizuthethird-arch/bp-platform@dev=$PLATFORM_DIR" \
-      --secret BP_READ_TOKEN \
-      --bind \
-      --network host \
-      --concurrent-jobs 1 \
-      --container-options --memory=8g
-  )
-done
+[ -z "$(git -C "$(host_path "$repo")" status --porcelain)" ] ||
+  echo "warning: uncommitted changes are not tested, ci-local checks the last commit, like GitHub" >&2
 
-[ -n "$found" ] || fail "no workflow starts on a pull request in $repo/.github/workflows"
+artifacts="$PWD/.ci-local/$(basename "$repo")"
+run mkdir -p "$artifacts"
+run docker build --quiet -t "$RUNNER" ci-local
+run docker run --rm --init --privileged --name "$RUNNER" \
+  --memory 8g --memory-swap 8g \
+  -v "$(host_path "$repo"):/src/repo:ro" \
+  -v "$(host_path "$PWD"):/src/bp-platform:ro" \
+  -v "$(host_path "$artifacts"):/artifacts" \
+  -v "$RUNNER-docker:/var/lib/docker" \
+  -v "$RUNNER-cache:/root/.cache" \
+  -e BP_READ_TOKEN \
+  -e BP_ACT_IMAGE \
+  "$RUNNER"
