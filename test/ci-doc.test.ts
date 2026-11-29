@@ -25,4 +25,11 @@ describe('docs/ci.md', () => {
     expect(doc).toContain('e2e');
     expect(doc).toContain('label');
   });
+
+  it('explains how to run the workflows locally', () => {
+    expect(doc).toContain('make ci-local REPO=');
+    expect(doc).toContain('act');
+    expect(doc).toContain('ubuntu-24.04');
+    expect(doc).toContain('8 GB');
+  });
 });
