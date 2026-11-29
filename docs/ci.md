@@ -29,6 +29,19 @@ GitHub runners cannot reach the Verdaccio on your PC. Each job starts its own em
 
 `.github/workflows/e2e.yml` runs `make up` and `make e2e` every night at 02:30 UTC, by hand, and on pull requests that have the label `e2e`. The e2e artifacts are kept 14 days.
 
+## Run the GitHub workflows locally
+
+`make ci-local` runs the real workflow files of a repo in Docker with [act](https://nektosact.com), before you push. It runs every workflow that starts on `pull_request` (`ci.yml`, `gitleaks.yml`, and `e2e.yml` in this repo), on the `ubuntu-24.04` based image `catthehacker/ubuntu:act-24.04`. The reusable `service-ci.yml` comes from your local `bp-platform` checkout, so a change to it is tested too. Nothing is a smaller copy of CI, so a green local run and a green GitHub run check the same steps.
+
+Needs: Docker running, `act` installed (`winget install nektos.act`), and `gh` signed in (or `BP_READ_TOKEN` set). On Windows run it from WSL2 with Docker Desktop, so the checkout path is the same for Docker and for the job.
+
+```bash
+make ci-local REPO=../bp-ops              # every pull_request workflow of bp-ops
+make ci-local REPO=.                      # the workflows of bp-platform, including e2e
+```
+
+Each job runs one at a time and every job container is capped at 8 GB. The `contract` job compares against `dev` on GitHub. Set `BP_ACT_IMAGE` to use another runner image.
+
 ## Run the same steps by hand
 
 ```bash
