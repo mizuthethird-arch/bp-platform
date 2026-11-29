@@ -6,6 +6,11 @@ routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
   - { prefix: /staff/me, upstream: identity, auth: staff }
+  - { prefix: /staff, upstream: identity, auth: staff }
+  - { prefix: /roles, upstream: identity, auth: staff }
+  - { prefix: /devices, upstream: identity, auth: staff }
+  - { prefix: /devices/pair, upstream: identity, auth: pub }
+  - { prefix: /devices/heartbeat, upstream: identity, auth: pub }
   - { prefix: /venue, upstream: legacy, auth: staff }
   - { prefix: /orders, upstream: legacy, auth: staff }
   - { prefix: /reports, upstream: legacy, auth: staff }

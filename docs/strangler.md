@@ -39,7 +39,7 @@ Identity signs every access and service token with issuer `https://identity.barp
 
 ## Identity paths (T041)
 
-`/staff/auth` and `/staff/me` go to bp-identity. Identity keeps the `/api/v1` prefix, because its cookie paths are browser paths. To flip back, set `ROUTE_OVERRIDES=/staff/auth=legacy,/staff/auth/me=legacy,/staff/me=legacy` and recreate the gateway; sessions made by identity are not in the monolith database, so people sign in again.
+`/staff/auth`, `/staff/me`, `/staff`, `/roles` and `/devices` go to bp-identity (`/devices/pair` and `/devices/heartbeat` are `pub`: a tablet has no staff cookie there). Identity keeps the `/api/v1` prefix, because its cookie paths are browser paths. To flip back, set `ROUTE_OVERRIDES=/staff/auth=legacy,/staff/auth/me=legacy,/staff/me=legacy` and recreate the gateway; sessions made by identity are not in the monolith database, so people sign in again.
 
 The monolith's guards verify the token and the role permissions but no longer look up the session, because sessions live in identity. A revoked session stops working on monolith routes when its access token expires (15 minutes) and at once on identity routes.
 
