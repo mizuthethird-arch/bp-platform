@@ -74,6 +74,18 @@ describe('gateway/routes.yaml', () => {
     expect(table.routes).toContainEqual({ prefix, upstream, auth });
   });
 
+  it('lets anyone read the bar data and FAQ, and nothing else of venue', () => {
+    const open = table.routes.filter((route) => route.upstream === 'venue' && route.auth === 'pub');
+    expect(open).toEqual([
+      { prefix: '/venue', upstream: 'venue', auth: 'pub', exact: true, methods: ['GET'] },
+      { prefix: '/venue/faqs', upstream: 'venue', auth: 'pub', exact: true, methods: ['GET'] },
+    ]);
+  });
+
+  it.each(['/tables', '/demo-codes'])('routes %s to venue for staff', (prefix) => {
+    expect(table.routes).toContainEqual({ prefix, upstream: 'venue', auth: 'staff' });
+  });
+
   it('serves venue under /api/v1, the paths of its contract tests', () => {
     expect(table.upstreams['venue']).toEqual({ url: 'http://venue:3000', prefix: '/api/v1' });
   });

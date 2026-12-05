@@ -13,6 +13,11 @@ routes:
   - { prefix: /devices/pair, upstream: identity, auth: pub }
   - { prefix: /devices/heartbeat, upstream: identity, auth: pub }
   - { prefix: /venue, upstream: venue, auth: staff }
+  - { prefix: /venue, upstream: venue, auth: pub, exact: true, methods: [GET] }
+  - { prefix: /venue/faqs, upstream: venue, auth: staff }
+  - { prefix: /venue/faqs, upstream: venue, auth: pub, exact: true, methods: [GET] }
+  - { prefix: /tables, upstream: venue, auth: staff }
+  - { prefix: /demo-codes, upstream: venue, auth: staff }
   - { prefix: /orders, upstream: legacy, auth: staff }
   - { prefix: /reports, upstream: legacy, auth: staff }
   - { prefix: /console/stream, upstream: legacy, auth: staff }
