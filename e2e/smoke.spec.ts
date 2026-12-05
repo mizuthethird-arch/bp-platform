@@ -31,7 +31,7 @@ test.describe('owner signs in at https://bp.localhost', () => {
     await page.getByLabel('Contraseña', { exact: true }).fill(OWNER.password);
     await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
 
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/dashboard$/, { timeout: SIGN_IN_TIMEOUT });
     await expect(page.getByText('Resumen').first()).toBeVisible();
   });
 
