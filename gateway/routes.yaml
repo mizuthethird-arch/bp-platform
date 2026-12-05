@@ -3,6 +3,7 @@ upstreams:
   legacy: { url: http://legacy:3000, prefix: /api/v1 }
   identity: { url: http://identity:3000, prefix: /api/v1 }
   venue: { url: http://venue:3000, prefix: /api/v1 }
+  realtime: { url: http://realtime:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
@@ -20,4 +21,4 @@ routes:
   - { prefix: /demo-codes, upstream: venue, auth: staff }
   - { prefix: /orders, upstream: legacy, auth: staff }
   - { prefix: /reports, upstream: legacy, auth: staff }
-  - { prefix: /console/stream, upstream: legacy, auth: staff }
+  - { prefix: /console/stream, upstream: realtime, auth: staff }
