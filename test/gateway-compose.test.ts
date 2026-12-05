@@ -74,6 +74,13 @@ describe('gateway/routes.yaml', () => {
     expect(table.routes).toContainEqual({ prefix, upstream, auth });
   });
 
+  it('sends only orders and reports to the monolith, each with the task that moves it', () => {
+    expect(table.routes.filter((route) => route.upstream === 'legacy').map((route) => route.prefix)).toEqual(['/orders', '/reports']);
+    const text = readFileSync('gateway/routes.yaml', 'utf8');
+    expect(text).toMatch(/T110[^\n]*\n\s*- \{ prefix: \/orders,/);
+    expect(text).toMatch(/T120[^\n]*\n\s*- \{ prefix: \/reports,/);
+  });
+
   it('lets anyone read the bar data and FAQ, and nothing else of venue', () => {
     const open = table.routes.filter((route) => route.upstream === 'venue' && route.auth === 'pub');
     expect(open).toEqual([

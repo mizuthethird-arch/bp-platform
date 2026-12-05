@@ -19,6 +19,8 @@ routes:
   - { prefix: /venue/faqs, upstream: venue, auth: pub, exact: true, methods: [GET] }
   - { prefix: /tables, upstream: venue, auth: staff }
   - { prefix: /demo-codes, upstream: venue, auth: staff }
+  # Still served by the monolith. Orders read: T110 moves it to bp-ordering.
   - { prefix: /orders, upstream: legacy, auth: staff }
+  # Still served by the monolith. /reports/today: T120 moves it to bp-reports.
   - { prefix: /reports, upstream: legacy, auth: staff }
   - { prefix: /console/stream, upstream: realtime, auth: staff }
