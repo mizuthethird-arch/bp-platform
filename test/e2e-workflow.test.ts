@@ -6,6 +6,7 @@ interface Step {
   uses?: string;
   run?: string;
   if?: string;
+  env?: Record<string, string>;
   with?: Record<string, unknown>;
 }
 const workflow = parse(readFileSync('.github/workflows/e2e.yml', 'utf8')) as {
@@ -45,11 +46,17 @@ describe('e2e.yml', () => {
 
   it('clones every repo the core platform builds from, at dev, next to this checkout', () => {
     const clone = commands.find((c) => c.includes('git clone')) ?? '';
-    for (const repo of ['bp-gateway', 'bp-identity', 'bp-ops', 'dasboard-backend-bar-praza-project', 'dashboard-frontend-bar-praza-project']) {
+    for (const repo of ['bp-gateway', 'bp-identity', 'bp-venue', 'bp-ops', 'dasboard-backend-bar-praza-project', 'dashboard-frontend-bar-praza-project']) {
       expect(clone).toContain(repo);
     }
     expect(clone).toContain('--branch dev');
     expect(clone).toContain('"../$repo"');
+  });
+
+  it('clones the private bp-venue with the read token', () => {
+    const step = e2e.steps.find((s) => s.run?.includes('git clone'));
+    expect(step?.env).toEqual({ BP_READ_TOKEN: '${{ secrets.BP_READ_TOKEN }}' });
+    expect(step?.run).toContain('x-access-token:$BP_READ_TOKEN');
   });
 
   it('generates the secrets and fills Verdaccio before the platform starts', () => {
@@ -63,7 +70,7 @@ describe('e2e.yml', () => {
 
   it('fills Verdaccio for the mocks and for every service', () => {
     const seedVerdaccio = commands.find((c) => c.includes('scripts/ci/seed-verdaccio.sh')) ?? '';
-    for (const name of ['payments-sim', 'push-sink', 'printer-sim', 'gateway', 'identity', 'ops']) {
+    for (const name of ['payments-sim', 'push-sink', 'printer-sim', 'gateway', 'identity', 'venue', 'ops']) {
       expect(seedVerdaccio).toContain(name);
     }
   });

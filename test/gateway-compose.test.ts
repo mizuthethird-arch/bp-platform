@@ -66,7 +66,7 @@ describe('gateway/routes.yaml', () => {
     ['/devices', 'identity', 'staff'],
     ['/devices/pair', 'identity', 'pub'],
     ['/devices/heartbeat', 'identity', 'pub'],
-    ['/venue', 'legacy', 'staff'],
+    ['/venue', 'venue', 'staff'],
     ['/orders', 'legacy', 'staff'],
     ['/reports', 'legacy', 'staff'],
     ['/console/stream', 'legacy', 'staff'],
@@ -74,9 +74,13 @@ describe('gateway/routes.yaml', () => {
     expect(table.routes).toContainEqual({ prefix, upstream, auth });
   });
 
+  it('serves venue under /api/v1, the paths of its contract tests', () => {
+    expect(table.upstreams['venue']).toEqual({ url: 'http://venue:3000', prefix: '/api/v1' });
+  });
+
   it('names the other service upstreams with the /v1 prefix', () => {
     for (const [name, upstream] of Object.entries(table.upstreams)) {
-      if (name !== 'legacy' && name !== 'identity') expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
+      if (!['legacy', 'identity', 'venue'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
     }
   });
 });

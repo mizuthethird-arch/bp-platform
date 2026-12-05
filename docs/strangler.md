@@ -44,3 +44,7 @@ Identity signs every access and service token with issuer `https://identity.barp
 The monolith's guards verify the token and the role permissions but no longer look up the session, because sessions live in identity. A revoked session stops working on monolith routes when its access token expires (15 minutes) and at once on identity routes.
 
 To copy the monolith's staff, sessions and devices into identity instead of using the seeded accounts, run `bash scripts/copy-identity-from-legacy.sh` on an empty identity database (before `make seed`).
+
+## Venue paths (T050)
+
+`/venue` goes to bp-venue, which keeps the `/api/v1` prefix. To flip back, set `ROUTE_OVERRIDES=/venue=legacy` and recreate the gateway; pauses made in bp-venue are not in the monolith database. Until bp-realtime (T055) consumes `venue.status`, other open panels see a pause only after a reload.
