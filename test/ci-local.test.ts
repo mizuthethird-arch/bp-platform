@@ -13,7 +13,7 @@ function workflow(name: string, on: string): void {
 function ciLocal(args: string[], env: Record<string, string> = {}) {
   return spawnSync('bash', ['scripts/ci-local.sh', ...args], {
     encoding: 'utf8',
-    env: { ...process.env, PLATFORM_DRY_RUN: '1', BP_READ_TOKEN: 'secret-token-value', ...env },
+    env: { ...process.env, PLATFORM_DRY_RUN: '1', GITHUB_TOKEN: 'secret-token-value', ...env },
   });
 }
 
@@ -74,16 +74,16 @@ describe('ci-local.sh', () => {
   it('passes the token by name and never prints its value', () => {
     workflow('ci.yml', '  pull_request:');
     const result = ciLocal([repo]);
-    expect(result.stdout).toContain('--secret BP_READ_TOKEN');
+    expect(result.stdout).toContain('--secret GITHUB_TOKEN');
     expect(result.stdout).not.toContain('secret-token-value');
     expect(result.stderr).not.toContain('secret-token-value');
   });
 
   it('fails when there is no token and gh is not signed in', () => {
     workflow('ci.yml', '  pull_request:');
-    const result = ciLocal([repo], { BP_READ_TOKEN: '', PATH: '/nonexistent:/usr/bin:/bin', PLATFORM_DRY_RUN: '' });
+    const result = ciLocal([repo], { GITHUB_TOKEN: '', PATH: '/nonexistent:/usr/bin:/bin', PLATFORM_DRY_RUN: '' });
     expect(result.status).toBe(1);
-    expect(result.stderr).toMatch(/BP_READ_TOKEN|act|docker/);
+    expect(result.stderr).toMatch(/GITHUB_TOKEN|act|docker/);
   });
 
   it('is wired to make ci-local', () => {

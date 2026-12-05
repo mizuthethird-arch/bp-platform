@@ -2,10 +2,6 @@ name: service-ci
 
 on:
   workflow_call:
-    secrets:
-      BP_READ_TOKEN:
-        description: Token with read access to bp-platform and bp-shared
-        required: true
 
 permissions:
   contents: read
@@ -27,7 +23,6 @@ jobs:
           repository: mizuthethird-arch/bp-platform
           ref: dev
           path: .bp-platform
-          token: ${{ secrets.BP_READ_TOKEN }}
           persist-credentials: false
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -37,7 +32,7 @@ jobs:
         run: echo "127.0.0.1 verdaccio" | sudo tee -a /etc/hosts
       - name: Publish the pinned @barpraza packages into Verdaccio
         env:
-          GH_TOKEN: ${{ secrets.BP_READ_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: sh .bp-platform/scripts/ci/seed-verdaccio.sh "$PWD"
       - run: pnpm install --frozen-lockfile
       - name: Fail when a migration has no down script
@@ -86,7 +81,6 @@ jobs:
           repository: mizuthethird-arch/bp-platform
           ref: dev
           path: .bp-platform
-          token: ${{ secrets.BP_READ_TOKEN }}
           persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
@@ -96,7 +90,7 @@ jobs:
           node-version: 22
       - name: Publish the contracts of the base and of the head into Verdaccio
         env:
-          GH_TOKEN: ${{ secrets.BP_READ_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           sh .bp-platform/scripts/ci/seed-verdaccio.sh "$PWD/.base"
           sh .bp-platform/scripts/ci/seed-verdaccio.sh "$PWD/.head"
@@ -119,7 +113,6 @@ jobs:
           repository: mizuthethird-arch/bp-platform
           ref: dev
           path: .bp-platform
-          token: ${{ secrets.BP_READ_TOKEN }}
           persist-credentials: false
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -127,7 +120,7 @@ jobs:
           node-version: 22
       - name: Publish the pinned @barpraza packages into Verdaccio
         env:
-          GH_TOKEN: ${{ secrets.BP_READ_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: sh .bp-platform/scripts/ci/seed-verdaccio.sh "$PWD"
       - name: Build the runtime image, no push
         run: docker buildx build --load --target runtime --add-host verdaccio:host-gateway --build-arg NPM_REGISTRY=http://verdaccio:4873 -t service:ci .

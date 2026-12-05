@@ -31,6 +31,13 @@ describe('service-ci.yml, check job', () => {
     expect(new Set(refs)).toEqual(new Set(['dev']));
   });
 
+  it('needs no secret: the shared repos are public and read with the token of the run', () => {
+    const text = readFileSync('.github/workflows/service-ci.yml', 'utf8');
+    expect(text).not.toContain('secrets.');
+    expect(text.match(/GH_TOKEN: \$\{\{ github\.token \}\}/g)).toHaveLength(3);
+    expect((parse(text) as { permissions: unknown }).permissions).toEqual({ contents: 'read' });
+  });
+
   it('is a reusable workflow', () => {
     expect(workflow.on.workflow_call).toBeDefined();
   });
