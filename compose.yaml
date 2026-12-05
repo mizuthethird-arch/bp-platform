@@ -450,6 +450,8 @@ services:
         condition: service_completed_successfully
       mysql:
         condition: service_healthy
+      valkey:
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy
     healthcheck:
@@ -859,6 +861,8 @@ services:
       ops-migrate:
         condition: service_completed_successfully
       mysql:
+        condition: service_healthy
+      valkey:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
