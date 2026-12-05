@@ -69,7 +69,7 @@ describe('gateway/routes.yaml', () => {
     ['/venue', 'venue', 'staff'],
     ['/orders', 'legacy', 'staff'],
     ['/reports', 'legacy', 'staff'],
-    ['/console/stream', 'legacy', 'staff'],
+    ['/console/stream', 'realtime', 'staff'],
   ])('routes %s to %s with auth %s', (prefix, upstream, auth) => {
     expect(table.routes).toContainEqual({ prefix, upstream, auth });
   });
@@ -92,7 +92,7 @@ describe('gateway/routes.yaml', () => {
 
   it('names the other service upstreams with the /v1 prefix', () => {
     for (const [name, upstream] of Object.entries(table.upstreams)) {
-      if (!['legacy', 'identity', 'venue'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
+      if (!['legacy', 'identity', 'venue', 'realtime'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
     }
   });
 });
