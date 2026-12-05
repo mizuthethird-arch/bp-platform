@@ -47,4 +47,4 @@ To copy the monolith's staff, sessions and devices into identity instead of usin
 
 ## Venue paths (T050)
 
-`/venue` goes to bp-venue, which keeps the `/api/v1` prefix. To flip back, set `ROUTE_OVERRIDES=/venue=legacy` and recreate the gateway; pauses made in bp-venue are not in the monolith database. Until bp-realtime (T055) consumes `venue.status`, other open panels see a pause only after a reload.
+`/venue` goes to bp-venue, which keeps the `/api/v1` prefix. The monolith no longer has these routes, so this path cannot be flipped back. Until bp-realtime (T055) consumes `venue.status`, other open panels see a pause only after a reload.
