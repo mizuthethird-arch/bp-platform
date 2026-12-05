@@ -28,11 +28,9 @@ jobs:
         with:
           node-version: 22
       - name: Clone the repos the core platform builds from
-        env:
-          BP_READ_TOKEN: ${{ secrets.BP_READ_TOKEN }}
         run: |
           for repo in bp-gateway bp-identity bp-venue bp-ops dasboard-backend-bar-praza-project dashboard-frontend-bar-praza-project; do
-            git clone --depth 1 --branch dev "https://x-access-token:$BP_READ_TOKEN@github.com/mizuthethird-arch/$repo.git" "../$repo"
+            git clone --depth 1 --branch dev "https://github.com/mizuthethird-arch/$repo.git" "../$repo"
           done
       - name: Generate the secrets
         run: |

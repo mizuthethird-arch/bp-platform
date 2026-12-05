@@ -9,7 +9,7 @@ description: Move a piece of the monolith into its own bp-<service> repo and rou
 2. Serve the paths under `/api/v1`: `checkPermissionMatrix` calls them there, so the upstream in `gateway/routes.yaml` uses `prefix: /api/v1`.
 3. Guards read `venue_id`, `role` and `permissions` from the staff token identity signs. The cookie is `__Host-bp_s_at`, not the service-kit default `bp_staff`.
 4. Platform: health check and `depends_on` in `compose.yaml`, `env/<service>.env.example`, the clone and Verdaccio loop of `e2e.yml`, an e2e spec. An existing `env/<service>.env` is not rewritten: delete it and run `make secrets`.
-5. A private service repo needs a `BP_READ_TOKEN` in bp-platform that can read it, or the e2e clone fails.
+5. Keep the new repo public like the other service repos: the e2e workflow clones them without a token.
 
 ## Slow tests on Windows
 

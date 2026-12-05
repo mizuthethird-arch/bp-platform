@@ -6,7 +6,6 @@ interface Step {
   uses?: string;
   run?: string;
   if?: string;
-  env?: Record<string, string>;
   with?: Record<string, unknown>;
 }
 const workflow = parse(readFileSync('.github/workflows/e2e.yml', 'utf8')) as {
@@ -51,12 +50,6 @@ describe('e2e.yml', () => {
     }
     expect(clone).toContain('--branch dev');
     expect(clone).toContain('"../$repo"');
-  });
-
-  it('clones the private bp-venue with the read token', () => {
-    const step = e2e.steps.find((s) => s.run?.includes('git clone'));
-    expect(step?.env).toEqual({ BP_READ_TOKEN: '${{ secrets.BP_READ_TOKEN }}' });
-    expect(step?.run).toContain('x-access-token:$BP_READ_TOKEN');
   });
 
   it('generates the secrets and fills Verdaccio before the platform starts', () => {
