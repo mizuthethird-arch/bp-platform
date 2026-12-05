@@ -11,6 +11,8 @@ description: Move a piece of the monolith into its own bp-<service> repo and rou
 4. Platform: health check and `depends_on` in `compose.yaml`, `env/<service>.env.example`, the clone and Verdaccio loop of `e2e.yml`, an e2e spec. An existing `env/<service>.env` is not rewritten: delete it and run `make secrets`.
 5. Keep the new repo public like the other service repos: the e2e workflow clones them without a token.
 
+6. A new core service the gateway depends on must also be cloned and seeded by the `e2e-platform` job of the panel (`.github/workflows/ci.yml` in the frontend repo), or that job cannot start the platform.
+
 ## Slow tests on Windows
 
 Tests that read the code through a bind mount take many times longer. Mount the repo read-only, copy it inside the container (without `node_modules`), install there and run the tests.
