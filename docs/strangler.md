@@ -41,7 +41,7 @@ Identity signs every access and service token with issuer `https://identity.barp
 
 `/staff/auth`, `/staff/me`, `/staff`, `/roles` and `/devices` go to bp-identity (`/devices/pair` and `/devices/heartbeat` are `pub`: a tablet has no staff cookie there). Identity keeps the `/api/v1` prefix, because its cookie paths are browser paths. To flip back, set `ROUTE_OVERRIDES=/staff/auth=legacy,/staff/auth/me=legacy,/staff/me=legacy` and recreate the gateway; sessions made by identity are not in the monolith database, so people sign in again.
 
-The monolith's guards verify the token and the role permissions but no longer look up the session, because sessions live in identity. A revoked session stops working on monolith routes when its access token expires (15 minutes) and at once on identity routes.
+Sessions live in identity. When one ends, identity writes its id to Valkey (`revoked:sid:<id>`, ADR-006), and the gateway, the services and the monolith refuse its tokens at once with 401 `session_expired`. If Valkey cannot be read the request fails instead of passing.
 
 To copy the monolith's staff, sessions and devices into identity instead of using the seeded accounts, run `bash scripts/copy-identity-from-legacy.sh` on an empty identity database (before `make seed`).
 

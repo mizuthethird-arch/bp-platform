@@ -113,7 +113,7 @@ test('a kitchen user has no pause control and is refused by the API', async ({ b
   }
 });
 
-test('revoking the console tablet closes its feed and ends its session', async ({ browser }) => {
+test('revoking the console tablet closes its feed and refuses its old cookie at once', async ({ browser }) => {
   const tablet = await signedIn(browser, OWNER, true);
   const owner = await signedIn(browser);
   const access = (await tablet.context().cookies()).find((cookie) => cookie.name === '__Host-bp_s_at');
@@ -131,7 +131,16 @@ test('revoking the console tablet closes its feed and ends its session', async (
       }),
   );
 
+  /** Served by bp-venue and by the monolith. Neither looks the session up in identity. */
+  const served = ['/venue/status', '/orders'];
+  for (const path of served) expect((await api(tablet, 'GET', path)).status).toBe(200);
+
   expect((await api(owner, 'DELETE', `/devices/${claims.dev}`)).status).toBe(204);
+  for (const path of served) {
+    const refused = await api(tablet, 'GET', path);
+    expect(refused.status).toBe(401);
+    expect(refused.body.error?.code).toBe('session_expired');
+  }
   expect(await tablet.evaluate(() => (window as unknown as { feedClosed: Promise<number> }).feedClosed)).toBe(4401);
   const next = await api(tablet, 'GET', '/staff/auth/me');
   expect(next.status).toBe(401);
