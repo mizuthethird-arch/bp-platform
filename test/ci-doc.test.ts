@@ -16,7 +16,8 @@ describe('docs/ci.md', () => {
   });
 
   it('explains how hosted runners get the @barpraza packages', () => {
-    expect(doc).toContain('BP_READ_TOKEN');
+    expect(doc).toContain('No secret is needed');
+    expect(doc).not.toContain('BP_READ_TOKEN');
     expect(doc).toContain('seed-verdaccio.sh');
     expect(doc).toContain('release of that tag');
   });

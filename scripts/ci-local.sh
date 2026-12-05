@@ -28,11 +28,11 @@ repo="$(cd "$repo" && pwd)"
 if [ -z "${PLATFORM_DRY_RUN:-}" ]; then
   need docker "install Docker and start it"
   need act "install it from https://nektosact.com/installation (winget install nektos.act)"
-  if [ -z "${BP_READ_TOKEN:-}" ]; then
-    need gh "set BP_READ_TOKEN or install gh and sign in"
-    BP_READ_TOKEN="$(gh auth token)"
+  if [ -z "${GITHUB_TOKEN:-}" ]; then
+    need gh "set GITHUB_TOKEN or install gh and sign in"
+    GITHUB_TOKEN="$(gh auth token)"
   fi
-  export BP_READ_TOKEN
+  export GITHUB_TOKEN
 fi
 
 event="$(mktemp -d)/event.json"
@@ -50,7 +50,7 @@ for file in "$repo"/.github/workflows/*.yml; do
       -e "$event" \
       -P "ubuntu-latest=$IMAGE" \
       --local-repository "mizuthethird-arch/bp-platform@dev=$PLATFORM_DIR" \
-      --secret BP_READ_TOKEN \
+      --secret GITHUB_TOKEN \
       --bind \
       --network host \
       --concurrent-jobs 1 \

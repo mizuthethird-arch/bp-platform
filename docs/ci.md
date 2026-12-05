@@ -9,7 +9,7 @@ jobs:
     secrets: inherit
 ```
 
-The repo needs the secret `BP_READ_TOKEN`: a fine-grained token with read access to `bp-platform` and `bp-shared`.
+No secret is needed: the shared repos are public, so the jobs read `bp-platform` and the `bp-shared` releases with the token GitHub gives every run. Keep new service repos public.
 
 ## What the gate checks
 
@@ -33,7 +33,7 @@ GitHub runners cannot reach the Verdaccio on your PC. Each job starts its own em
 
 `make ci-local` runs the real workflow files of a repo in Docker with [act](https://nektosact.com), before you push. It runs every workflow that starts on `pull_request` (`ci.yml`, `gitleaks.yml`, and `e2e.yml` in this repo), on the `ubuntu-24.04` based image `catthehacker/ubuntu:act-24.04`. The reusable `service-ci.yml` comes from your local `bp-platform` checkout, so a change to it is tested too. Nothing is a smaller copy of CI, so a green local run and a green GitHub run check the same steps.
 
-Needs: Docker running, `act` installed (`winget install nektos.act`), and `gh` signed in (or `BP_READ_TOKEN` set). On Windows run it from WSL2 with Docker Desktop, so the checkout path is the same for Docker and for the job.
+Needs: Docker running, `act` installed (`winget install nektos.act`), and `gh` signed in (or `GITHUB_TOKEN` set). On Windows run it from WSL2 with Docker Desktop, so the checkout path is the same for Docker and for the job.
 
 ```bash
 make ci-local REPO=../bp-ops              # every pull_request workflow of bp-ops
