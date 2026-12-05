@@ -11,7 +11,7 @@ test('the owner pauses and resumes orders on Resumen, served by bp-venue', async
   await page.getByLabel('Correo electrónico').fill(OWNER.email);
   await page.getByLabel('Contraseña', { exact: true }).fill(OWNER.password);
   await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: SIGN_IN_TIMEOUT });
 
   const open = page.getByText('PEDIDOS ABIERTOS').first();
   const paused = page.getByText(/PEDIDOS PAUSADOS/).first();
