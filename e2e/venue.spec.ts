@@ -1,14 +1,16 @@
 import { expect, test } from '@playwright/test';
 
 const OWNER = { email: 'encargado@example.com', password: 'Str0ng!Pass#1' };
+/** The panel shows its sign-in animation (about 4 s) before it opens the dashboard. */
+const SIGN_IN_TIMEOUT = 15_000;
 
 test('the owner pauses and resumes orders on Resumen, served by bp-venue', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   await page.getByRole('button', { name: 'Continuar con correo' }).click();
-  await page.getByLabel('Correo electrónico').fill(OWNER.email);
-  await page.getByLabel('Contraseña', { exact: true }).fill(OWNER.password);
-  await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
+  await page.getByLabel('Correo electrÃ³nico').fill(OWNER.email);
+  await page.getByLabel('ContraseÃ±a', { exact: true }).fill(OWNER.password);
+  await page.getByRole('button', { name: 'Iniciar sesiÃ³n', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 
   const open = page.getByText('PEDIDOS ABIERTOS').first();
