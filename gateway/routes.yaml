@@ -34,3 +34,5 @@ routes:
   - { prefix: /translations, upstream: catalog, auth: staff }
   - { prefix: /menu, upstream: catalog, auth: pub }
   - { prefix: /allergens, upstream: catalog, auth: pub }
+  # Dish photos of the public menu. Only GET is open; uploads go through /products/{id}/media, staff only.
+  - { prefix: /media, upstream: catalog, auth: pub, methods: [GET] }

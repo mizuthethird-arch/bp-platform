@@ -118,6 +118,11 @@ describe('gateway/routes.yaml', () => {
     expect(table.routes).toContainEqual({ prefix, upstream: 'catalog', auth });
   });
 
+  it('lets anyone read a dish photo with GET, and refuses every other method on /media to the public', () => {
+    const media = table.routes.filter((route) => route.prefix === '/media');
+    expect(media).toEqual([{ prefix: '/media', upstream: 'catalog', auth: 'pub', methods: ['GET'] }]);
+  });
+
   it('serves venue under /api/v1, the paths of its contract tests', () => {
     expect(table.upstreams['venue']).toEqual({ url: 'http://venue:3000', prefix: '/api/v1' });
   });
