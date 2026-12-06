@@ -14,7 +14,7 @@ const secrets = (gateway.secrets ?? []).map((secret) => (typeof secret === 'stri
 const env = readFileSync('env/gateway.env.example', 'utf8');
 const table = parse(readFileSync('gateway/routes.yaml', 'utf8')) as {
   upstreams: Record<string, { url: string; prefix: string }>;
-  routes: { prefix: string; upstream: string; auth: string }[];
+  routes: { prefix: string; upstream: string; auth: string; methods?: string[]; exact?: boolean }[];
 };
 
 describe('gateway in compose.yaml', () => {
@@ -87,6 +87,19 @@ describe('gateway/routes.yaml', () => {
       { prefix: '/venue', upstream: 'venue', auth: 'pub', exact: true, methods: ['GET'] },
       { prefix: '/venue/faqs', upstream: 'venue', auth: 'pub', exact: true, methods: ['GET'] },
     ]);
+  });
+
+  it('lets anyone read one dish with GET, and keeps every other /products route staff-only', () => {
+    const products = table.routes.filter((route) => route.prefix === '/products');
+    expect(products).toEqual([
+      { prefix: '/products', upstream: 'catalog', auth: 'pub', methods: ['GET'] },
+      { prefix: '/products', upstream: 'catalog', auth: 'staff' },
+    ]);
+  });
+
+  it.each(['POST', 'PATCH', 'PUT', 'DELETE'])('sends %s on /products to staff only, so writes need a staff session', (method) => {
+    const route = table.routes.find((item) => item.prefix === '/products' && (!item.methods || item.methods.includes(method)));
+    expect(route?.auth).toBe('staff');
   });
 
   it.each(['/tables', '/demo-codes'])('routes %s to venue for staff', (prefix) => {

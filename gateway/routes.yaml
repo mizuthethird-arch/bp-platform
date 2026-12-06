@@ -26,6 +26,8 @@ routes:
   - { prefix: /reports, upstream: legacy, auth: staff }
   - { prefix: /console/stream, upstream: realtime, auth: staff }
   - { prefix: /admin/products, upstream: catalog, auth: staff }
+  # Public dish detail. Only GET is open here; every write under /products stays staff-only.
+  - { prefix: /products, upstream: catalog, auth: pub, methods: [GET] }
   - { prefix: /products, upstream: catalog, auth: staff }
   - { prefix: /categories, upstream: catalog, auth: staff }
   - { prefix: /daily-features, upstream: catalog, auth: staff }
