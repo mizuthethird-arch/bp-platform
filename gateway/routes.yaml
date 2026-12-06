@@ -4,6 +4,7 @@ upstreams:
   identity: { url: http://identity:3000, prefix: /api/v1 }
   venue: { url: http://venue:3000, prefix: /api/v1 }
   realtime: { url: http://realtime:3000, prefix: /api/v1 }
+  catalog: { url: http://catalog:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
@@ -24,3 +25,10 @@ routes:
   # Still served by the monolith. /reports/today: T120 moves it to bp-reports.
   - { prefix: /reports, upstream: legacy, auth: staff }
   - { prefix: /console/stream, upstream: realtime, auth: staff }
+  - { prefix: /admin/products, upstream: catalog, auth: staff }
+  - { prefix: /products, upstream: catalog, auth: staff }
+  - { prefix: /categories, upstream: catalog, auth: staff }
+  - { prefix: /daily-features, upstream: catalog, auth: staff }
+  - { prefix: /translations, upstream: catalog, auth: staff }
+  - { prefix: /menu, upstream: catalog, auth: pub }
+  - { prefix: /allergens, upstream: catalog, auth: pub }

@@ -93,13 +93,25 @@ describe('gateway/routes.yaml', () => {
     expect(table.routes).toContainEqual({ prefix, upstream: 'venue', auth: 'staff' });
   });
 
+  it.each([
+    ['/admin/products', 'staff'],
+    ['/products', 'staff'],
+    ['/categories', 'staff'],
+    ['/daily-features', 'staff'],
+    ['/translations', 'staff'],
+    ['/menu', 'pub'],
+    ['/allergens', 'pub'],
+  ])('routes %s to catalog with auth %s', (prefix, auth) => {
+    expect(table.routes).toContainEqual({ prefix, upstream: 'catalog', auth });
+  });
+
   it('serves venue under /api/v1, the paths of its contract tests', () => {
     expect(table.upstreams['venue']).toEqual({ url: 'http://venue:3000', prefix: '/api/v1' });
   });
 
   it('names the other service upstreams with the /v1 prefix', () => {
     for (const [name, upstream] of Object.entries(table.upstreams)) {
-      if (!['legacy', 'identity', 'venue', 'realtime'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
+      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
     }
   });
 });
