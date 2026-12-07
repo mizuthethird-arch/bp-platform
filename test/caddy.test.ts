@@ -40,3 +40,18 @@ describe('make trust-ca', () => {
     expect(result.stdout).toMatch(/certutil|security add-trusted-cert|update-ca-certificates/);
   });
 });
+
+describe('dish photos through Caddy', () => {
+  const caddyfile = readFileSync('caddy/Caddyfile', 'utf8');
+
+  it('serves /media/<key> from the key in the bp-media bucket, without the /media prefix', () => {
+    expect(caddyfile).toMatch(/handle_path \/media\/\* \{\s+rewrite \* \/bp-media\{uri\}/);
+  });
+
+  it.each(['Origin', 'Methods', 'Headers'])(
+    'sends one Access-Control-Allow-%s on uploads, so the browser accepts the answer',
+    (name) => {
+      expect(caddyfile).toContain(`header_down -Access-Control-Allow-${name}`);
+    },
+  );
+});
