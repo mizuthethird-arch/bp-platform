@@ -87,14 +87,22 @@ describe('generateSecrets', () => {
     mkdirSync(join(root, 'secrets'));
     writeFileSync(join(root, 'secrets/db_password_catalog.txt'), 'mine');
     writeFileSync(join(root, 'secrets/jwt_active_kid.txt'), 'kid-mine');
-    writeFileSync(join(root, 'env/catalog.env'), 'EDITED=1\n');
+    writeFileSync(join(root, 'env/catalog.env'), 'SERVICE_NAME=edited\n');
     generateSecrets(root);
     const before = read('secrets/gateway_internal_key.txt');
     generateSecrets(root);
     expect(read('secrets/db_password_catalog.txt')).toBe('mine');
     expect(read('secrets/jwt_active_kid.txt')).toBe('kid-mine');
-    expect(read('env/catalog.env')).toBe('EDITED=1\n');
+    expect(read('env/catalog.env')).toBe('SERVICE_NAME=edited\n');
     expect(read('secrets/gateway_internal_key.txt')).toBe(before);
+  });
+
+  it('adds the keys an existing env file lacks and keeps its own values', () => {
+    writeFileSync(join(root, 'env/catalog.env.example'), 'SERVICE_NAME=bp-catalog\n# Bucket\nS3_BUCKET=bp-media\n');
+    writeFileSync(join(root, 'env/catalog.env'), 'SERVICE_NAME=mine');
+    generateSecrets(root);
+    generateSecrets(root);
+    expect(read('env/catalog.env')).toBe('SERVICE_NAME=mine\nS3_BUCKET=bp-media\n');
   });
 
   it('fails when an env example is missing', () => {

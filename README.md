@@ -42,7 +42,7 @@ bash scripts/platform.sh logs ops
 
 | Target | What it does |
 | --- | --- |
-| `make up` | Starts the infra and the core services whose `../bp-<svc>` folder exists, and waits until they are healthy. A missing repo is skipped with a message, never an error |
+| `make up` | Adds new settings to `env/*.env`, rebuilds the images and starts the infra and the core services whose `../bp-<svc>` folder exists, and waits until they are healthy. A missing repo is skipped with a message, never an error |
 | `make up-full` | Same, plus the full services |
 | `make down` | Stops everything and keeps the data |
 | `make reset` | Stops everything and deletes every volume (MySQL, RabbitMQ, ClickHouse, SeaweedFS, Verdaccio packages). Run `make secrets` and republish the `@barpraza` packages afterwards |

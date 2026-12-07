@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync, appendFileSync } from 'node:fs';
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 
@@ -75,9 +75,22 @@ function writeDatabasesSql(root: string): void {
   writeFileSync(join(dir, '01-databases.sql'), databasesSql(read), { mode: 0o600 });
 }
 
+/** Appends the settings the example has and the env file lacks, so a new one reaches a machine that already has the file. */
+function addMissingSettings(example: string, target: string): void {
+  const current = readFileSync(target, 'utf8');
+  const keyOf = (line: string) => line.split('=')[0];
+  const known = new Set(current.split(/\r?\n/).map(keyOf));
+  const missing = readFileSync(example, 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => /^[A-Z0-9_]+=/.test(line) && !known.has(keyOf(line)));
+  if (missing.length === 0) return;
+  const separator = current.endsWith('\n') ? '' : '\n';
+  appendFileSync(target, `${separator}${missing.join('\n')}\n`);
+}
+
 /**
  * Creates secrets/*.txt (Docker secrets) and env/<service>.env from env/<service>.env.example under `root`.
- * Existing secret and env files are never touched, so running it again keeps every value.
+ * Existing secrets and settings are never changed; an env file only gains the settings it lacks.
  * Also writes mysql/init/01-databases.sql (git-ignored) from the secrets: one database, one user and one migrator per service with a database, plus the read-only otel_monitor user for the collector.
  */
 export function generateSecrets(root: string): void {
@@ -109,7 +122,8 @@ export function generateSecrets(root: string): void {
     const example = join(root, 'env', `${service}.env.example`);
     if (!existsSync(example)) throw new Error(`Missing env/${service}.env.example`);
     const target = join(root, 'env', `${service}.env`);
-    if (!existsSync(target)) copyFileSync(example, target);
+    if (existsSync(target)) addMissingSettings(example, target);
+    else copyFileSync(example, target);
   }
 
   const legacyExample = join(root, 'env', `${LEGACY}.env.example`);

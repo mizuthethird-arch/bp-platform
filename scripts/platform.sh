@@ -3,6 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
+export COMPOSE_PARALLEL_LIMIT="${COMPOSE_PARALLEL_LIMIT:-2}"
 
 REPOS="${BP_REPOS_DIR:-..}"
 INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs mailpit oauth wiremock payments-sim push-sink printer-sim lgtm verdaccio legacy-migrate legacy panel"
@@ -37,16 +38,10 @@ save_logs() {
   docker compose $ALL_PROFILES logs --no-color --tail 500 > e2e/artifacts/service-logs.log || true
 }
 
-ensure_secrets() {
-  if [ ! -f secrets/mysql_root_password.txt ] || [ ! -f mysql/init/01-databases.sql ]; then
-    run bash scripts/secrets.sh
-  fi
-}
-
 up() {
-  ensure_secrets
+  run bash scripts/secrets.sh
   # shellcheck disable=SC2086
-  run docker compose $1 up -d --wait $INFRA $(existing $2) ${3:-}
+  run docker compose $1 up -d --build --wait $INFRA $(existing $2) ${3:-}
   # shellcheck disable=SC2086
   run docker compose $1 up seaweedfs-init
 }
