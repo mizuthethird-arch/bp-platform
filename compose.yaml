@@ -100,7 +100,7 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        for bucket in bp-photos bp-exports bp-invoices; do
+        for bucket in bp-media bp-photos bp-exports bp-invoices; do
           echo "s3.bucket.create -name $$bucket" | weed shell -master=seaweedfs:9333
         done
     depends_on:
@@ -892,6 +892,7 @@ services:
       TZ: Europe/Madrid
       IDENTITY_URL: http://identity:3000
       OPS_URL: http://ops:3000
+      CATALOG_URL: http://catalog:3000
       CLIENT_ID: scheduler
       CLIENT_SECRET_FILE: /run/secrets/client_secret
     secrets:
@@ -899,6 +900,8 @@ services:
         target: client_secret
     depends_on:
       ops:
+        condition: service_healthy
+      catalog:
         condition: service_healthy
     restart: unless-stopped
 
