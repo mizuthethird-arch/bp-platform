@@ -28,7 +28,7 @@ describe('scripts/platform.sh', () => {
     const { status, out, err } = platform('up');
     expect(status).toBe(0);
     const [line] = dockerLines(out);
-    expect(line).toContain('--profile core up -d --wait');
+    expect(line).toContain('--profile core up -d --build --wait');
     for (const name of ['caddy', 'mysql', 'rabbitmq', 'valkey', 'clickhouse', 'seaweedfs', 'lgtm', 'verdaccio', 'gateway', 'ops']) {
       expect(line.split(' ')).toContain(name);
     }
@@ -45,6 +45,12 @@ describe('scripts/platform.sh', () => {
     expect(dockerLines(platform('up-full').out)[1]).toBe('docker compose --profile core --profile full up seaweedfs-init');
   });
 
+  it('up refreshes the env files first and rebuilds the images, so a pull cannot leave the stack stale', () => {
+    const { out } = platform('up');
+    expect(out.startsWith('bash scripts/secrets.sh')).toBe(true);
+    expect(dockerLines(out)[0]).toContain('up -d --build --wait');
+  });
+
   it('up does not fail when no service repo exists', () => {
     rmSync(join(repos, 'bp-gateway'), { recursive: true });
     rmSync(join(repos, 'bp-ops'), { recursive: true });
@@ -56,7 +62,7 @@ describe('scripts/platform.sh', () => {
   it('up-full adds the full services that exist', () => {
     const { out } = platform('up-full');
     const line = dockerLines(out)[0];
-    expect(line).toContain('--profile core --profile full up -d --wait');
+    expect(line).toContain('--profile core --profile full up -d --build --wait');
     expect(line.split(' ')).toContain('fiscal');
     expect(line.split(' ')).toContain('gateway');
     expect(line.split(' ')).toContain('stripe-mock');

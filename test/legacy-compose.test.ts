@@ -71,7 +71,7 @@ describe('https://bp.localhost in the Caddyfile', () => {
   });
 
   it.each([
-    ['Content-Security-Policy', `"default-src 'self'; script-src 'self'; connect-src 'self' wss://bp.localhost; img-src 'self' data:; frame-ancestors 'none'"`],
+    ['Content-Security-Policy', `"default-src 'self'; script-src 'self'; connect-src 'self' wss://bp.localhost https://media.bp.localhost; img-src 'self' data:; frame-ancestors 'none'"`],
     ['Strict-Transport-Security', '"max-age=31536000; includeSubDomains"'],
     ['X-Content-Type-Options', 'nosniff'],
     ['Referrer-Policy', 'no-referrer'],
