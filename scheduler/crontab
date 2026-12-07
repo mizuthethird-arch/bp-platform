@@ -1,1 +1,2 @@
 0 6 * * * node /app/scripts/run-close-business-day.ts
+0 3 * * * node /app/scripts/run-cleanup-unconfirmed-photos.ts

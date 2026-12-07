@@ -108,6 +108,7 @@ describe('gateway/routes.yaml', () => {
 
   it.each([
     ['/admin/products', 'staff'],
+    ['/admin/daily-features', 'staff'],
     ['/products', 'staff'],
     ['/categories', 'staff'],
     ['/daily-features', 'staff'],
@@ -118,9 +119,8 @@ describe('gateway/routes.yaml', () => {
     expect(table.routes).toContainEqual({ prefix, upstream: 'catalog', auth });
   });
 
-  it('lets anyone read a dish photo with GET, and refuses every other method on /media to the public', () => {
-    const media = table.routes.filter((route) => route.prefix === '/media');
-    expect(media).toEqual([{ prefix: '/media', upstream: 'catalog', auth: 'pub', methods: ['GET'] }]);
+  it('does not route /media: photos are served by Caddy from the bucket', () => {
+    expect(table.routes.some((route) => route.prefix === '/media')).toBe(false);
   });
 
   it('serves venue under /api/v1, the paths of its contract tests', () => {

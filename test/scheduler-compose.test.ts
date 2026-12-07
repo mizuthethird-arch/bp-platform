@@ -39,6 +39,13 @@ describe('scheduler in compose.yaml', () => {
     expect(crontab).toMatch(/^0 6 \* \* \* node \/app\/scripts\/run-close-business-day\.ts$/m);
   });
 
+  it('deletes unconfirmed photos at 03:00 every day, calling catalog directly', () => {
+    const crontab = readFileSync('scheduler/crontab', 'utf8');
+    expect(crontab).toMatch(/^0 3 \* \* \* node \/app\/scripts\/run-cleanup-unconfirmed-photos\.ts$/m);
+    expect(scheduler?.environment?.['CATALOG_URL']).toBe('http://catalog:3000');
+    expect(scheduler?.depends_on?.['catalog']?.condition).toBe('service_healthy');
+  });
+
   it('pins supercronic by version and checksum and installs the time zone data', () => {
     const dockerfile = readFileSync('scheduler/Dockerfile', 'utf8');
     expect(dockerfile).toContain('supercronic/releases/download/v0.2.50/supercronic-linux-amd64');

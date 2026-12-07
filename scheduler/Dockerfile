@@ -10,7 +10,7 @@ RUN apk add --no-cache tzdata \
 
 WORKDIR /app
 COPY scheduler/crontab /app/crontab
-COPY scripts/close-business-day.ts scripts/run-close-business-day.ts /app/scripts/
+COPY scripts/call-job.ts scripts/close-business-day.ts scripts/run-close-business-day.ts scripts/cleanup-unconfirmed-photos.ts scripts/run-cleanup-unconfirmed-photos.ts /app/scripts/
 
 USER node
 CMD ["supercronic", "/app/crontab"]

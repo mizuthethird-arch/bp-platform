@@ -9,7 +9,7 @@ https://bp.localhost {
 	}
 
 	@static expression "{$PANEL_MODE}" == "static"
-	header @static Content-Security-Policy "default-src 'self'; script-src 'self'; connect-src 'self' wss://bp.localhost; img-src 'self' data:; frame-ancestors 'none'"
+	header @static Content-Security-Policy "default-src 'self'; script-src 'self'; connect-src 'self' wss://bp.localhost https://media.bp.localhost; img-src 'self' data:; frame-ancestors 'none'"
 
 	handle /api/v1/console/stream {
 		reverse_proxy gateway:3000 {
@@ -21,9 +21,29 @@ https://bp.localhost {
 		reverse_proxy gateway:3000
 	}
 
+	handle /media/* {
+		rewrite * /bp-media{uri}
+		reverse_proxy seaweedfs:8333
+	}
+
 	handle {
 		reverse_proxy panel:5173
 	}
+}
+
+https://media.bp.localhost {
+	tls internal
+
+	header {
+		Access-Control-Allow-Origin https://bp.localhost
+		Access-Control-Allow-Methods "PUT, OPTIONS"
+		Access-Control-Allow-Headers "content-type, content-length"
+	}
+
+	@preflight method OPTIONS
+	respond @preflight 204
+
+	reverse_proxy seaweedfs:8333
 }
 
 https://pedir.bp.localhost {
