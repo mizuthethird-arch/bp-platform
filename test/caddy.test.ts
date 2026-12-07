@@ -55,3 +55,15 @@ describe('dish photos through Caddy', () => {
     },
   );
 });
+
+describe('the original photo, which may carry location data', () => {
+  const caddyfile = readFileSync('caddy/Caddyfile', 'utf8');
+
+  it('is not served from bp.localhost/media', () => {
+    expect(caddyfile).toMatch(/handle \/media\/\*\/original \{\s+respond 404/);
+  });
+
+  it('cannot be read from the upload host, which only takes uploads', () => {
+    expect(caddyfile).toMatch(/@read method GET HEAD\s+respond @read 404/);
+  });
+});

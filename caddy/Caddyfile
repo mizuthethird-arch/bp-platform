@@ -21,6 +21,10 @@ https://bp.localhost {
 		reverse_proxy gateway:3000
 	}
 
+	handle /media/*/original {
+		respond 404
+	}
+
 	handle_path /media/* {
 		rewrite * /bp-media{uri}
 		reverse_proxy seaweedfs:8333
@@ -42,6 +46,9 @@ https://media.bp.localhost {
 
 	@preflight method OPTIONS
 	respond @preflight 204
+
+	@read method GET HEAD
+	respond @read 404
 
 	reverse_proxy seaweedfs:8333 {
 		header_down -Access-Control-Allow-Origin
