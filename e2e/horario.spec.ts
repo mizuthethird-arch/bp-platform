@@ -73,6 +73,30 @@ test('the owner saves the hours, the order rules and a closure, and removes it',
   await expect(closures.getByRole('alert')).toContainText('Revisa los datos');
 });
 
+test('a day with a break keeps both shifts', async ({ browser }) => {
+  const page = await signedIn(browser, 'encargado@example.com');
+  const { weekly } = (await api(page, 'GET', '/venue/hours')).body;
+  const hours = card(page, 'Horario semanal');
+  try {
+    const add = hours.getByRole('button', { name: 'Añadir segundo turno el Martes' });
+    await expect(hours.getByLabel('Martes abre', { exact: true })).toBeVisible();
+    if (await add.isVisible()) await add.click();
+    await hours.getByLabel('Martes abre', { exact: true }).fill('10:00');
+    await hours.getByLabel('Martes cierra', { exact: true }).fill('14:00');
+    await hours.getByLabel('Martes segundo turno abre').fill('19:00');
+    await hours.getByLabel('Martes segundo turno cierra').fill('02:00');
+    await hours.getByRole('button', { name: 'Guardar horario' }).click();
+    await expect(page.getByText('Horario guardado.')).toBeVisible();
+    await page.reload();
+    await expect(hours.getByLabel('Martes segundo turno abre')).toHaveValue('19:00');
+    await page.goto('/dashboard');
+    await expect(page.getByText('10:00–14:00 · 19:00–02:00')).toBeVisible();
+  } finally {
+    const days = weekly.map(({ past_midnight, ...day }: Record<string, unknown>) => day);
+    expect((await api(page, 'PUT', '/venue/hours', { days })).status).toBe(200);
+  }
+});
+
 test('a pause reaches the history, and the floor, questions and test codes are saved', async ({ browser }) => {
   const page = await signedIn(browser, 'encargado@example.com');
   const stamp = Date.now().toString(36);
