@@ -47,6 +47,12 @@ jobs:
       - run: make up
       - run: make seed
       - run: make e2e
+      - uses: pnpm/action-setup@v4
+      - name: Stop RabbitMQ under the catalog
+        run: |
+          echo "127.0.0.1 verdaccio" | sudo tee -a /etc/hosts
+          pnpm install --frozen-lockfile
+          pnpm exec vitest run --config vitest.platform.config.ts catalog-outage
       - uses: actions/upload-artifact@v4
         if: always()
         with:

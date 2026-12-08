@@ -51,7 +51,7 @@ bash scripts/platform.sh logs ops
 | `make migrate s=<svc>` | Runs `pnpm migrate up` in that service as its `<svc>_migrator` database user |
 | `make secrets` | Generates the dev secrets (T025) |
 | `make trust-ca` | Copies Caddy's root CA out of the container and installs it in the OS trust store |
-| `make test-platform` | Runs `tests/platform.test.ts` against the running stack: every infra container healthy and each service user denied on every other service's database |
+| `make test-platform` | Runs `tests/platform.test.ts` against the running stack: every infra container healthy and each service user denied on every other service's database. `tests/catalog-outage.test.ts` stops RabbitMQ for 30 s and checks that availability changes arrive once. `contracts/pacts` holds what each consumer reads from the catalog, verified by the bp-catalog tests |
 | `make seed`, `make e2e` | Added by T026 |
 
 ### Containers and profiles

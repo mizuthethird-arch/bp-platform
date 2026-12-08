@@ -1,0 +1,15 @@
+{
+  "consumer": "bp-ordering",
+  "interactions": [
+    {
+      "description": "prices a cart from the menu",
+      "request": { "method": "get", "path": "/api/v1/menu" },
+      "response": { "status": 200, "body": { "categories": [{ "items": [{ "id": "", "name": "", "variants": [{ "name": "", "price_cents": 0 }], "is_available": true }] }] } }
+    },
+    {
+      "description": "checks one dish before an order",
+      "request": { "method": "get", "path": "/api/v1/products/{dish}" },
+      "response": { "status": 200, "body": { "id": "", "name": "", "variants": [{ "name": "", "price_cents": 0 }], "is_available": true } }
+    }
+  ]
+}
