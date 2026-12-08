@@ -89,6 +89,13 @@ describe('e2e.yml', () => {
     expect(run).toBeGreaterThan(seed);
   });
 
+  it('stops RabbitMQ under the catalog after the suite', () => {
+    const run = commands.findIndex((c) => c.trim() === 'make e2e');
+    const outage = commands.findIndex((c) => c.includes('vitest.platform.config.ts catalog-outage'));
+    expect(outage).toBeGreaterThan(run);
+    expect(commands[outage]).toContain('pnpm install --frozen-lockfile');
+  });
+
   it('keeps the e2e artifacts, even when the suite failed', () => {
     const upload = e2e.steps.find((s) => s.uses?.startsWith('actions/upload-artifact@'));
     expect(upload?.if).toBe('always()');

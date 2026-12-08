@@ -1,0 +1,28 @@
+{
+  "consumer": "bp-public-pwa",
+  "interactions": [
+    {
+      "description": "shows the public carta in Galician",
+      "request": { "method": "get", "path": "/api/v1/menu?locale=gl" },
+      "response": {
+        "status": 200,
+        "body": { "categories": [{ "slug": "", "name": "", "items": [{ "id": "", "name": "", "description": null, "badge": null, "photo_url": null, "photo_thumb_url": null, "variants": [{ "name": "", "price_cents": 0 }], "is_available": true, "sold_out_reason": null, "allergens": [], "pairs_with": [] }] }] }
+      }
+    },
+    {
+      "description": "shows Hoy en la barra",
+      "request": { "method": "get", "path": "/api/v1/menu/today" },
+      "response": { "status": 200, "body": { "date": "", "plato_del_dia": { "note": null, "dish": { "id": "", "name": "", "is_available": true } }, "temporada": [], "de_la_casa": [] } }
+    },
+    {
+      "description": "names the 14 allergens",
+      "request": { "method": "get", "path": "/api/v1/allergens" },
+      "response": { "status": 200, "body": { "allergens": [{ "code": "", "name_es": "", "name_gl": "" }] } }
+    },
+    {
+      "description": "gets not_found for an unknown dish",
+      "request": { "method": "get", "path": "/api/v1/products/unknown" },
+      "response": { "status": 404, "body": { "error": { "code": "", "message": "" } } }
+    }
+  ]
+}
