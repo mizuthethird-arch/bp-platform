@@ -5,6 +5,7 @@ Open https://bp.localhost, sign in as `encargado@example.com` (seed account) and
 | Card | What to try | Expected |
 | --- | --- | --- |
 | Horario semanal | Change a day and press Guardar horario, then reload | The change stays. A closing time before the opening time belongs to the next day |
+| | "Añadir segundo turno" for a break, for example 10:00-14:00 and 19:00-02:00 | Both shifts stay and Resumen shows them. The second must start after the first closes. "Quitar segundo turno" removes it |
 | | Open a closed day and leave its times empty | Asks for both times, saves nothing |
 | Cierres especiales | Add a closed day, then special hours for another date | Both are listed |
 | | Add the same date twice, or a past date | Refused with "Revisa los datos" |
