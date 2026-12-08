@@ -52,3 +52,7 @@ To copy the monolith's staff, sessions and devices into identity instead of usin
 ## Console stream (T055)
 
 `/console/stream` goes to bp-realtime. The monolith no longer serves it.
+
+## Orders
+
+`/orders` goes to bp-ordering. To copy the monolith orders once, run `bash scripts/copy-orders-from-legacy.sh` after the ordering migrations. To flip back, set `ROUTE_OVERRIDES=/orders=legacy` and recreate the gateway.
