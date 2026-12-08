@@ -31,6 +31,7 @@ describe('gateway in compose.yaml', () => {
     expect(gateway.depends_on?.legacy?.condition).toBe('service_healthy');
     expect(gateway.depends_on?.identity?.condition).toBe('service_healthy');
     expect(gateway.depends_on?.valkey?.condition).toBe('service_healthy');
+    expect(gateway.depends_on?.ordering?.condition).toBe('service_healthy');
     expect(gateway.healthcheck?.test.join(' ')).toContain('/readyz');
   });
 
@@ -67,17 +68,16 @@ describe('gateway/routes.yaml', () => {
     ['/devices/pair', 'identity', 'pub'],
     ['/devices/heartbeat', 'identity', 'pub'],
     ['/venue', 'venue', 'staff'],
-    ['/orders', 'legacy', 'staff'],
+    ['/orders', 'ordering', 'staff'],
     ['/reports', 'legacy', 'staff'],
     ['/console/stream', 'realtime', 'staff'],
   ])('routes %s to %s with auth %s', (prefix, upstream, auth) => {
     expect(table.routes).toContainEqual({ prefix, upstream, auth });
   });
 
-  it('sends only orders and reports to the monolith, each with the task that moves it', () => {
-    expect(table.routes.filter((route) => route.upstream === 'legacy').map((route) => route.prefix)).toEqual(['/orders', '/reports']);
+  it('sends only reports to the monolith, with the task that moves it', () => {
+    expect(table.routes.filter((route) => route.upstream === 'legacy').map((route) => route.prefix)).toEqual(['/reports']);
     const text = readFileSync('gateway/routes.yaml', 'utf8');
-    expect(text).toMatch(/T110[^\n]*\n\s*- \{ prefix: \/orders,/);
     expect(text).toMatch(/T120[^\n]*\n\s*- \{ prefix: \/reports,/);
   });
 
@@ -129,7 +129,7 @@ describe('gateway/routes.yaml', () => {
 
   it('names the other service upstreams with the /v1 prefix', () => {
     for (const [name, upstream] of Object.entries(table.upstreams)) {
-      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
+      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
     }
   });
 });

@@ -5,6 +5,7 @@ upstreams:
   venue: { url: http://venue:3000, prefix: /api/v1 }
   realtime: { url: http://realtime:3000, prefix: /api/v1 }
   catalog: { url: http://catalog:3000, prefix: /api/v1 }
+  ordering: { url: http://ordering:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
@@ -20,8 +21,7 @@ routes:
   - { prefix: /venue/faqs, upstream: venue, auth: pub, exact: true, methods: [GET] }
   - { prefix: /tables, upstream: venue, auth: staff }
   - { prefix: /demo-codes, upstream: venue, auth: staff }
-  # Still served by the monolith. Orders read: T110 moves it to bp-ordering.
-  - { prefix: /orders, upstream: legacy, auth: staff }
+  - { prefix: /orders, upstream: ordering, auth: staff }
   # Still served by the monolith. /reports/today: T120 moves it to bp-reports.
   - { prefix: /reports, upstream: legacy, auth: staff }
   - { prefix: /console/stream, upstream: realtime, auth: staff }
