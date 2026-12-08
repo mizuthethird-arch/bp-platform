@@ -22,6 +22,7 @@ routes:
   - { prefix: /tables, upstream: venue, auth: staff }
   - { prefix: /demo-codes, upstream: venue, auth: staff }
   - { prefix: /orders, upstream: ordering, auth: staff }
+  - { prefix: /pickup-slots, upstream: ordering, auth: pub, methods: [GET] }
   # Still served by the monolith. /reports/today: T120 moves it to bp-reports.
   - { prefix: /reports, upstream: legacy, auth: staff }
   - { prefix: /console/stream, upstream: realtime, auth: staff }
