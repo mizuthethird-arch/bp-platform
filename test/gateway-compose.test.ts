@@ -140,3 +140,9 @@ describe('docs/strangler.md', () => {
     for (const text of ['gateway/routes.yaml', 'ROUTE_OVERRIDES', 'make e2e', 'flip back']) expect(doc).toContain(text);
   });
 });
+
+describe('pickup slots at the gateway', () => {
+  it('are public for reading only', () => {
+    expect(table.routes).toContainEqual({ prefix: '/pickup-slots', upstream: 'ordering', auth: 'pub', methods: ['GET'] });
+  });
+});

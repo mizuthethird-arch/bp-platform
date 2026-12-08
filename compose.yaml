@@ -392,6 +392,7 @@ services:
       - jwt_active_kid
       - magic_link_code_pepper
       - service_client_secret_scheduler
+      - service_client_secret_ordering
     depends_on:
       identity-migrate:
         condition: service_completed_successfully
@@ -585,6 +586,7 @@ services:
       - source: db_migrator_password_ordering
         target: db_migrator_password
       - gateway_internal_key
+      - service_client_secret_ordering
     depends_on:
       ordering-migrate:
         condition: service_completed_successfully
@@ -1403,6 +1405,8 @@ secrets:
     file: ./secrets/gateway_internal_key.txt
   service_client_secret_scheduler:
     file: ./secrets/service_client_secret_scheduler.txt
+  service_client_secret_ordering:
+    file: ./secrets/service_client_secret_ordering.txt
   vapid_public_key:
     file: ./secrets/vapid_public_key.txt
   vapid_private_key:

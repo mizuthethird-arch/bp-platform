@@ -104,6 +104,7 @@ export function generateSecrets(root: string): void {
   secret('magic_link_code_pepper', () => randomBase64Url(32));
   secret('gateway_internal_key', () => randomBase64Url(32));
   secret('service_client_secret_scheduler', () => randomBase64Url(32));
+  secret('service_client_secret_ordering', () => randomBase64Url(32));
 
   const vapid = vapidKeys();
   secret('vapid_public_key', () => vapid.publicKey);
