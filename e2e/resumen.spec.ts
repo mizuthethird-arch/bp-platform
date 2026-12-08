@@ -3,6 +3,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 const PASSWORD = 'Str0ng!Pass#1';
 const OWNER = 'encargado@example.com';
 const KITCHEN = 'cocina@example.com';
+const OWNER_PIN = '4321';
 /** The panel shows its sign-in animation (about 4 s) before it opens the dashboard. */
 const SIGN_IN_TIMEOUT = 15_000;
 
@@ -12,20 +13,32 @@ interface Answer {
 }
 
 /** Calls the API from the page, with its cookies and CSRF token. */
-function api(page: Page, method: string, path: string, body?: object): Promise<Answer> {
+function api(page: Page, method: string, path: string, body?: object, extra: Record<string, string> = {}): Promise<Answer> {
   return page.evaluate(
-    async ([verb, url, json]) => {
+    async ([verb, url, json, more]) => {
       const csrf = () => document.cookie.match(/__Host-bp_csrf=([^;]+)/)?.[1] ?? '';
       if (csrf() === '') await fetch('/api/v1/staff/auth/csrf');
       const response = await fetch(`/api/v1${url}`, {
         method: verb,
-        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf() },
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf(), ...more },
         body: json || null,
       });
       return { status: response.status, body: await response.json().catch(() => ({})) };
     },
-    [method, path, body ? JSON.stringify(body) : ''] as const,
+    [method, path, body ? JSON.stringify(body) : '', extra] as const,
   );
+}
+
+/** The header that proves the owner just typed the PIN, which sensitive changes ask for. */
+async function pinConfirmation(page: Page): Promise<Record<string, string>> {
+  const proof = await page.evaluate(async (pin) => {
+    const csrf = document.cookie.match(/__Host-bp_csrf=([^;]+)/)?.[1] ?? '';
+    const headers = { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf };
+    const response = await fetch('/api/v1/staff/auth/confirm-pin', { method: 'POST', headers, body: JSON.stringify({ pin }) });
+    return response.headers.get('X-Pin-Confirmation');
+  }, OWNER_PIN);
+  expect(proof).not.toBeNull();
+  return { 'X-Pin-Confirmation': String(proof) };
 }
 
 /** A new browser signed in through the API. */
@@ -94,7 +107,8 @@ test('a kitchen user has no pause control and is refused by the API', async ({ b
   const kitchen = listed.body.roles?.find((role) => role.key === 'kitchen');
   expect(kitchen).toBeDefined();
   const granted = kitchen?.permissions ?? [];
-  const replace = (permissions: string[]) => api(owner, 'PUT', `/roles/${String(kitchen?.id)}/permissions`, { permissions });
+  const replace = async (permissions: string[]) =>
+    api(owner, 'PUT', `/roles/${String(kitchen?.id)}/permissions`, { permissions }, await pinConfirmation(owner));
 
   /** By default the kitchen may not pause. A venue may have granted it, so the default is set for this test. */
   const hadPause = granted.includes('orders.pause');
@@ -135,7 +149,11 @@ test('revoking the console tablet closes its feed and refuses its old cookie at 
   const served = ['/venue/status', '/orders'];
   for (const path of served) expect((await api(tablet, 'GET', path)).status).toBe(200);
 
-  expect((await api(owner, 'DELETE', `/devices/${claims.dev}`)).status).toBe(204);
+  const unconfirmed = await api(owner, 'DELETE', `/devices/${claims.dev}`);
+  expect(unconfirmed.status).toBe(403);
+  expect(unconfirmed.body.error?.code).toBe('pin_required');
+  const confirmed = await api(owner, 'DELETE', `/devices/${claims.dev}`, undefined, await pinConfirmation(owner));
+  expect(confirmed.status).toBe(204);
   for (const path of served) {
     const refused = await api(tablet, 'GET', path);
     expect(refused.status).toBe(401);
