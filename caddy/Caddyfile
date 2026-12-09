@@ -11,6 +11,12 @@ https://bp.localhost {
 	@static expression "{$PANEL_MODE}" == "static"
 	header @static Content-Security-Policy "default-src 'self'; script-src 'self'; connect-src 'self' wss://bp.localhost https://media.bp.localhost; img-src 'self' data:; frame-ancestors 'none'"
 
+	handle /api/v1/orders/*/events {
+		reverse_proxy gateway:3000 {
+			flush_interval -1
+		}
+	}
+
 	handle /api/v1/console/stream {
 		reverse_proxy gateway:3000 {
 			flush_interval -1
@@ -60,12 +66,18 @@ https://media.bp.localhost {
 https://pedir.bp.localhost {
 	tls internal
 
+	handle /api/v1/orders/*/events {
+		reverse_proxy gateway:3000 {
+			flush_interval -1
+		}
+	}
+
 	handle /api/v1/* {
 		reverse_proxy gateway:3000
 	}
 
 	handle {
-		respond "Bar Praza ordering PWA is added with bp-public-pwa." 200
+		reverse_proxy public-pwa:5173
 	}
 }
 
