@@ -53,6 +53,8 @@ jobs:
           echo "127.0.0.1 verdaccio" | sudo tee -a /etc/hosts
           pnpm install --frozen-lockfile
           pnpm exec vitest run --config vitest.platform.config.ts catalog-outage
+      - name: Run the order saga against the platform
+        run: pnpm exec vitest run --config vitest.platform.config.ts order-saga
       - uses: actions/upload-artifact@v4
         if: always()
         with:
