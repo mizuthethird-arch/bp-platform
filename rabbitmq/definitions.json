@@ -142,149 +142,149 @@
     {
       "user": "gateway",
       "vhost": "bp",
-      "configure": "^gateway.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|gateway.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|gateway.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^gateway.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|gateway.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|gateway.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "identity",
       "vhost": "bp",
-      "configure": "^identity.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|identity.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|identity.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^identity.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|identity.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|identity.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "venue",
       "vhost": "bp",
-      "configure": "^venue.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|venue.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|venue.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^venue.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|venue.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|venue.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "realtime",
       "vhost": "bp",
-      "configure": "^realtime.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|realtime.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|realtime.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^realtime.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|realtime.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|realtime.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "catalog",
       "vhost": "bp",
-      "configure": "^catalog.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|catalog.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|catalog.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^catalog.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|catalog.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|catalog.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "ordering",
       "vhost": "bp",
-      "configure": "^ordering.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|ordering.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|ordering.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^ordering.(events|saga)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|ordering.(events|saga)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|ordering.(events|saga)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "reports",
       "vhost": "bp",
-      "configure": "^reports.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|reports.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|reports.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^reports.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|reports.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|reports.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "payments",
       "vhost": "bp",
-      "configure": "^payments.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|payments.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|payments.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^payments.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|payments.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|payments.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "inventory",
       "vhost": "bp",
-      "configure": "^inventory.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|inventory.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|inventory.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^inventory.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|inventory.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|inventory.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "customers",
       "vhost": "bp",
-      "configure": "^customers.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|customers.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|customers.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^customers.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|customers.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|customers.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "content",
       "vhost": "bp",
-      "configure": "^content.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|content.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|content.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^content.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|content.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|content.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "notify",
       "vhost": "bp",
-      "configure": "^notify.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|notify.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|notify.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^notify.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|notify.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|notify.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "ops",
       "vhost": "bp",
-      "configure": "^ops.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|ops.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|ops.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^ops.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|ops.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|ops.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "fiscal",
       "vhost": "bp",
-      "configure": "^fiscal.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|fiscal.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|fiscal.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^fiscal.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|fiscal.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|fiscal.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "growth",
       "vhost": "bp",
-      "configure": "^growth.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|growth.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|growth.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^growth.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|growth.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|growth.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "booking",
       "vhost": "bp",
-      "configure": "^booking.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|booking.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|booking.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^booking.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|booking.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|booking.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "staffing",
       "vhost": "bp",
-      "configure": "^staffing.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|staffing.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|staffing.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^staffing.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|staffing.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|staffing.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "hardware",
       "vhost": "bp",
-      "configure": "^hardware.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|hardware.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|hardware.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^hardware.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|hardware.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|hardware.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "channels",
       "vhost": "bp",
-      "configure": "^channels.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|channels.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|channels.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^channels.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|channels.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|channels.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "intel",
       "vhost": "bp",
-      "configure": "^intel.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|intel.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|intel.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^intel.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|intel.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|intel.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "procurement",
       "vhost": "bp",
-      "configure": "^procurement.events(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|procurement.events(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|procurement.events(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^procurement.(events)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|procurement.(events)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|procurement.(events)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "guest",

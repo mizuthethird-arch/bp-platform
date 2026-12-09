@@ -18,9 +18,13 @@ const user = (name: string, tags: string) => ({
   tags,
 });
 
-/** A service owns <service>.events, <service>.events.retry.<delay> and <service>.events.dlq. */
+/** Queues a service consumes besides <service>.events: ordering reads the saga replies on ordering.saga. */
+const EXTRA_QUEUES: Record<string, string[]> = { ordering: ['saga'] };
+
+/** A service owns <service>.<queue>, <service>.<queue>.retry.<delay> and <service>.<queue>.dlq for each of its queues. */
 function servicePermissions(service: string) {
-  const queues = `${service}\.events(\.retry\.[0-9a-z]+|\.dlq)?`;
+  const names = ['events', ...(EXTRA_QUEUES[service] ?? [])].join('|');
+  const queues = `${service}\.(${names})(\.retry\.[0-9a-z]+|\.dlq)?`;
   const allowed = `^(${EXCHANGES}|${queues})$`;
   return { user: service, vhost: VHOST, configure: `^${queues}$`, write: allowed, read: allowed };
 }

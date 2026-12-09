@@ -578,6 +578,8 @@ services:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
     env_file: env/ordering.env
+    environment:
+      INVENTORY_RESERVE: ${INVENTORY_RESERVE:-off}
     volumes:
       - ../bp-ordering/src:/app/src
     secrets:

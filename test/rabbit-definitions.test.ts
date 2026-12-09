@@ -51,6 +51,19 @@ describe('rabbitmq/definitions.json', () => {
     expect(allows(configure, 'bp.events')).toBe(false);
   });
 
+  it('lets ordering own the saga reply queue ordering.saga with its retry and dlq queues', () => {
+    const { configure, write, read } = permissionsOf('ordering');
+    for (const name of ['ordering.saga', 'ordering.saga.dlq', 'ordering.saga.retry.10s']) {
+      expect(allows(configure, name)).toBe(true);
+      expect(allows(write, name)).toBe(true);
+      expect(allows(read, name)).toBe(true);
+    }
+    expect(allows(configure, 'ordering.sagax')).toBe(false);
+    for (const service of SERVICES.filter((s) => s !== 'ordering')) {
+      expect(allows(configure, `${service}.saga`)).toBe(false);
+    }
+  });
+
   it.each(SERVICES)('lets %s publish to bp.events, bp.retry and bp.dlq and read from them to bind', (service) => {
     const { write, read } = permissionsOf(service);
     for (const exchange of ['bp.events', 'bp.retry', 'bp.dlq']) {
