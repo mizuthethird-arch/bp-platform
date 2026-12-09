@@ -22,6 +22,10 @@ routes:
   - { prefix: /tables, upstream: venue, auth: staff }
   - { prefix: /demo-codes, upstream: venue, auth: staff }
   - { prefix: /orders, upstream: ordering, auth: staff }
+  # Guests read their order with X-Tracking-Token; ordering checks staff itself for the list and without a token.
+  - { prefix: /orders, upstream: ordering, auth: pub, methods: [GET] }
+  - { prefix: /orders, upstream: ordering, auth: pub, exact: true, methods: [POST] }
+  - { prefix: /orders/quote, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /pickup-slots, upstream: ordering, auth: pub, methods: [GET] }
   # Still served by the monolith. /reports/today: T120 moves it to bp-reports.
   - { prefix: /reports, upstream: legacy, auth: staff }
