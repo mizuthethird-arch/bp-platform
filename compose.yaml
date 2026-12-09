@@ -310,6 +310,22 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  public-pwa:
+    profiles: [core]
+    build:
+      context: ../bp-public-pwa
+      target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
+    working_dir: /app
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ../bp-public-pwa:/app
+      - public-pwa-node-modules:/app/node_modules
+    restart: unless-stopped
+
   gateway:
     profiles: [core]
     build:
@@ -1381,6 +1397,7 @@ volumes:
   e2e-node-modules:
   legacy-node-modules:
   panel-node-modules:
+  public-pwa-node-modules:
   verdaccio-storage:
   caddy-data:
   mysql-data:

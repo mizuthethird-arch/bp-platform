@@ -23,7 +23,9 @@ routes:
   - { prefix: /demo-codes, upstream: venue, auth: staff }
   - { prefix: /orders, upstream: ordering, auth: staff }
   # Guests read their order with X-Tracking-Token; ordering checks staff itself for the list and without a token.
-  - { prefix: /orders, upstream: ordering, auth: pub, methods: [GET] }
+# stream: the tracking events (GET /orders/{id}/events) stay open past the upstream timeout.
+  - { prefix: /orders, upstream: ordering, auth: pub, methods: [GET], stream: true }
+  - { prefix: /me/orders, upstream: ordering, auth: customer }
   - { prefix: /orders, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /orders/quote, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /pickup-slots, upstream: ordering, auth: pub, methods: [GET] }

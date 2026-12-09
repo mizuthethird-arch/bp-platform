@@ -4,7 +4,7 @@ import { parse } from 'yaml';
 
 type Service = {
   profiles?: string[];
-  build?: { context: string; target: string };
+  build?: { context: string; target: string; args?: Record<string, string>; network?: string };
   volumes?: string[];
   depends_on?: Record<string, { condition: string }>;
 };
@@ -39,7 +39,8 @@ describe('public-pwa in compose.yaml', () => {
   const pwa = services['public-pwa'];
 
   it('runs the dev image of bp-public-pwa with the code mounted, in the core profile', () => {
-    expect(pwa?.build).toEqual({ context: '../bp-public-pwa', target: 'dev' });
+    expect(pwa?.build?.context).toBe('../bp-public-pwa');
+    expect(pwa?.build?.target).toBe('dev');
     expect(pwa?.volumes).toContain('../bp-public-pwa:/app');
     expect(pwa?.profiles).toEqual(['core']);
   });
