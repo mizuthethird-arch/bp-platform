@@ -6,7 +6,7 @@ export MSYS_NO_PATHCONV=1
 export COMPOSE_PARALLEL_LIMIT="${COMPOSE_PARALLEL_LIMIT:-2}"
 
 REPOS="${BP_REPOS_DIR:-..}"
-INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs mailpit oauth wiremock payments-sim push-sink printer-sim lgtm verdaccio legacy-migrate legacy panel"
+INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs mailpit oauth wiremock payments-sim push-sink printer-sim lgtm verdaccio legacy-migrate legacy panel public-pwa"
 FULL_MOCKS="stripe-mock"
 CORE="gateway identity venue realtime catalog ordering payments reports notify customers content ops"
 FULL="inventory fiscal growth booking staffing hardware channels intel procurement"

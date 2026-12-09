@@ -29,7 +29,7 @@ jobs:
           node-version: 22
       - name: Clone the repos the core platform builds from
         run: |
-          for repo in bp-gateway bp-identity bp-venue bp-realtime bp-catalog bp-ordering bp-ops dasboard-backend-bar-praza-project dashboard-frontend-bar-praza-project; do
+          for repo in bp-gateway bp-identity bp-venue bp-realtime bp-catalog bp-ordering bp-ops bp-public-pwa dasboard-backend-bar-praza-project dashboard-frontend-bar-praza-project; do
             git clone --depth 1 --branch dev "https://github.com/mizuthethird-arch/$repo.git" "../$repo"
           done
       - name: Generate the secrets
