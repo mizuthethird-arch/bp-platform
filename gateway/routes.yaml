@@ -7,6 +7,7 @@ upstreams:
   catalog: { url: http://catalog:3000, prefix: /api/v1 }
   ordering: { url: http://ordering:3000, prefix: /api/v1 }
   content: { url: http://content:3000, prefix: /api/v1 }
+  customers: { url: http://customers:3000, prefix: /api/v1 }
   reports: { url: http://reports:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
@@ -51,3 +52,5 @@ routes:
   - { prefix: /pages, upstream: content, auth: pub, methods: [GET] }
   - { prefix: /pages, upstream: content, auth: staff }
   - { prefix: /content, upstream: content, auth: staff }
+  # The customer list: staff with customers.view only; phone and email stay masked.
+  - { prefix: /customers, upstream: customers, auth: staff }
