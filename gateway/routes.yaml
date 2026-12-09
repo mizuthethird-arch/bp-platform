@@ -33,6 +33,7 @@ routes:
   # Still served by the monolith. /reports/today: T120 moves it to bp-reports.
   - { prefix: /reports, upstream: legacy, auth: staff }
   - { prefix: /console/stream, upstream: realtime, auth: staff }
+  - { prefix: /console/orders, upstream: ordering, auth: staff, methods: [GET] }
   - { prefix: /admin/products, upstream: catalog, auth: staff }
   - { prefix: /admin/daily-features, upstream: catalog, auth: staff }
   # Public dish detail. Only GET is open here; every write under /products stays staff-only.

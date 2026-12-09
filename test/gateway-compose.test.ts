@@ -76,6 +76,10 @@ describe('gateway/routes.yaml', () => {
     expect(table.routes).toContainEqual({ prefix, upstream, auth });
   });
 
+  it('lets staff read the console board from ordering with GET only', () => {
+    expect(table.routes).toContainEqual({ prefix: '/console/orders', upstream: 'ordering', auth: 'staff', methods: ['GET'] });
+  });
+
   it('sends only reports to the monolith, with the task that moves it', () => {
     expect(table.routes.filter((route) => route.upstream === 'legacy').map((route) => route.prefix)).toEqual(['/reports']);
     const text = readFileSync('gateway/routes.yaml', 'utf8');
