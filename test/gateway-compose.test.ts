@@ -69,6 +69,7 @@ describe('gateway/routes.yaml', () => {
     ['/devices/heartbeat', 'identity', 'pub'],
     ['/venue', 'venue', 'staff'],
     ['/orders', 'ordering', 'staff'],
+    ['/staff/orders', 'ordering', 'staff'],
     ['/reports', 'legacy', 'staff'],
     ['/console/stream', 'realtime', 'staff'],
   ])('routes %s to %s with auth %s', (prefix, upstream, auth) => {
