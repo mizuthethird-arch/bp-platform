@@ -6,6 +6,7 @@ upstreams:
   realtime: { url: http://realtime:3000, prefix: /api/v1 }
   catalog: { url: http://catalog:3000, prefix: /api/v1 }
   ordering: { url: http://ordering:3000, prefix: /api/v1 }
+  content: { url: http://content:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
@@ -44,3 +45,9 @@ routes:
   - { prefix: /translations, upstream: catalog, auth: staff }
   - { prefix: /menu, upstream: catalog, auth: pub }
   - { prefix: /allergens, upstream: catalog, auth: pub }
+  # Agenda and pages. Anyone reads them with GET; writes and the panel lists under /content are staff-only.
+  - { prefix: /events, upstream: content, auth: pub, methods: [GET] }
+  - { prefix: /events, upstream: content, auth: staff }
+  - { prefix: /pages, upstream: content, auth: pub, methods: [GET] }
+  - { prefix: /pages, upstream: content, auth: staff }
+  - { prefix: /content, upstream: content, auth: staff }
