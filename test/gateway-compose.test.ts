@@ -70,7 +70,7 @@ describe('gateway/routes.yaml', () => {
     ['/venue', 'venue', 'staff'],
     ['/orders', 'ordering', 'staff'],
     ['/staff/orders', 'ordering', 'staff'],
-    ['/reports', 'legacy', 'staff'],
+    ['/reports', 'reports', 'staff'],
     ['/console/stream', 'realtime', 'staff'],
   ])('routes %s to %s with auth %s', (prefix, upstream, auth) => {
     expect(table.routes).toContainEqual({ prefix, upstream, auth });
@@ -80,10 +80,10 @@ describe('gateway/routes.yaml', () => {
     expect(table.routes).toContainEqual({ prefix: '/console/orders', upstream: 'ordering', auth: 'staff', methods: ['GET'] });
   });
 
-  it('sends only reports to the monolith, with the task that moves it', () => {
-    expect(table.routes.filter((route) => route.upstream === 'legacy').map((route) => route.prefix)).toEqual(['/reports']);
-    const text = readFileSync('gateway/routes.yaml', 'utf8');
-    expect(text).toMatch(/T120[^\n]*\n\s*- \{ prefix: \/reports,/);
+  it('sends nothing to the monolith, and keeps it as an upstream to flip back to', () => {
+    expect(table.routes.filter((route) => route.upstream === 'legacy')).toEqual([]);
+    expect(table.upstreams['legacy']).toEqual({ url: 'http://legacy:3000', prefix: '/api/v1' });
+    expect(table.upstreams['reports']).toEqual({ url: 'http://reports:3000', prefix: '/api/v1' });
   });
 
   it('lets anyone read the bar data and FAQ, and nothing else of venue', () => {
@@ -149,7 +149,7 @@ describe('gateway/routes.yaml', () => {
 
   it('names the other service upstreams with the /v1 prefix', () => {
     for (const [name, upstream] of Object.entries(table.upstreams)) {
-      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
+      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content', 'reports'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
     }
   });
 });

@@ -7,6 +7,7 @@ upstreams:
   catalog: { url: http://catalog:3000, prefix: /api/v1 }
   ordering: { url: http://ordering:3000, prefix: /api/v1 }
   content: { url: http://content:3000, prefix: /api/v1 }
+  reports: { url: http://reports:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
@@ -31,8 +32,7 @@ routes:
   - { prefix: /orders, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /orders/quote, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /pickup-slots, upstream: ordering, auth: pub, methods: [GET] }
-  # Still served by the monolith. /reports/today: T120 moves it to bp-reports.
-  - { prefix: /reports, upstream: legacy, auth: staff }
+  - { prefix: /reports, upstream: reports, auth: staff }
   - { prefix: /console/stream, upstream: realtime, auth: staff }
   - { prefix: /console/orders, upstream: ordering, auth: staff, methods: [GET] }
   - { prefix: /admin/products, upstream: catalog, auth: staff }
