@@ -120,6 +120,21 @@ describe('gateway/routes.yaml', () => {
     expect(table.routes).toContainEqual({ prefix, upstream: 'catalog', auth });
   });
 
+  it('serves content under /api/v1, the paths of its contract tests', () => {
+    expect(table.upstreams['content']).toEqual({ url: 'http://content:3000', prefix: '/api/v1' });
+  });
+
+  it('opens only GET of the agenda and the pages to anyone, and keeps writes and /content staff-only', () => {
+    const open = table.routes.filter((route) => route.upstream === 'content' && route.auth === 'pub');
+    expect(open).toEqual([
+      { prefix: '/events', upstream: 'content', auth: 'pub', methods: ['GET'] },
+      { prefix: '/pages', upstream: 'content', auth: 'pub', methods: ['GET'] },
+    ]);
+    for (const prefix of ['/events', '/pages', '/content']) {
+      expect(table.routes).toContainEqual({ prefix, upstream: 'content', auth: 'staff' });
+    }
+  });
+
   it('does not route /media: photos are served by Caddy from the bucket', () => {
     expect(table.routes.some((route) => route.prefix === '/media')).toBe(false);
   });
@@ -130,7 +145,7 @@ describe('gateway/routes.yaml', () => {
 
   it('names the other service upstreams with the /v1 prefix', () => {
     for (const [name, upstream] of Object.entries(table.upstreams)) {
-      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
+      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
     }
   });
 });
