@@ -71,6 +71,9 @@ services:
 
   clickhouse:
     image: clickhouse/clickhouse-server:25.8
+    environment:
+      CLICKHOUSE_USER: reports
+      CLICKHOUSE_PASSWORD: reports
     ports:
       - "127.0.0.1:8123:8123"
     volumes:
@@ -681,12 +684,14 @@ services:
     environment:
       DB_USER: reports_migrator
       DB_PASSWORD_FILE: /run/secrets/db_migrator_password
-    command: ["pnpm", "migrate", "up"]
+    command: ["sh", "-c", "pnpm migrate up && pnpm migrate:clickhouse:dev"]
     secrets:
       - source: db_migrator_password_reports
         target: db_migrator_password
     depends_on:
       mysql:
+        condition: service_healthy
+      clickhouse:
         condition: service_healthy
     restart: "no"
 
@@ -714,6 +719,15 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/readyz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
     restart: unless-stopped
 
   notify-migrate:

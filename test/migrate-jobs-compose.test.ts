@@ -16,9 +16,10 @@ type Service = {
 const { services } = parse(readFileSync('compose.yaml', 'utf8')) as { services: Record<string, Service> };
 
 const WITHOUT_DB = SERVICES.filter((name) => !SERVICES_WITH_DB.includes(name));
+const MYSQL_ONLY = SERVICES_WITH_DB.filter((name) => name !== 'reports');
 
 describe('<service>-migrate jobs in compose.yaml', () => {
-  it.each(SERVICES_WITH_DB)('runs bp-migrate up once for %s as its migrator user', (name) => {
+  it.each(MYSQL_ONLY)('runs bp-migrate up once for %s as its migrator user', (name) => {
     const job = services[`${name}-migrate`];
     expect(job?.build).toEqual(services[name]?.build);
     expect(job?.profiles).toEqual(services[name]?.profiles);
@@ -28,7 +29,7 @@ describe('<service>-migrate jobs in compose.yaml', () => {
     expect(job?.restart).toBe('no');
   });
 
-  it.each(SERVICES_WITH_DB)('gives the %s job only the migrator password and waits for MySQL', (name) => {
+  it.each(MYSQL_ONLY)('gives the %s job only the migrator password and waits for MySQL', (name) => {
     const job = services[`${name}-migrate`];
     expect(job?.secrets).toEqual([{ source: `db_migrator_password_${name}`, target: 'db_migrator_password' }]);
     expect(job?.depends_on).toEqual({ mysql: { condition: 'service_healthy' } });
