@@ -149,7 +149,7 @@ describe('gateway/routes.yaml', () => {
 
   it('names the other service upstreams with the /v1 prefix', () => {
     for (const [name, upstream] of Object.entries(table.upstreams)) {
-      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content', 'reports'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
+      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content', 'customers', 'reports'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
     }
   });
 });
