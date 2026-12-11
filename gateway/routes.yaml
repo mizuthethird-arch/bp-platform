@@ -47,11 +47,13 @@ routes:
   - { prefix: /translations, upstream: catalog, auth: staff }
   - { prefix: /menu, upstream: catalog, auth: pub }
   - { prefix: /allergens, upstream: catalog, auth: pub }
-  # Agenda and pages. Anyone reads them with GET; writes and the panel lists under /content are staff-only.
+  # Agenda, pages and announcements. Anyone reads them with GET; writes and the panel lists under /content are staff-only.
   - { prefix: /events, upstream: content, auth: pub, methods: [GET] }
   - { prefix: /events, upstream: content, auth: staff }
   - { prefix: /pages, upstream: content, auth: pub, methods: [GET] }
   - { prefix: /pages, upstream: content, auth: staff }
+  - { prefix: /announcements, upstream: content, auth: pub, methods: [GET] }
+  - { prefix: /announcements, upstream: content, auth: staff }
   - { prefix: /content, upstream: content, auth: staff }
   # The customer list: staff with customers.view only; phone and email stay masked.
   - { prefix: /customers, upstream: customers, auth: staff }
