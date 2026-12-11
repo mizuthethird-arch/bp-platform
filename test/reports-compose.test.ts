@@ -28,11 +28,18 @@ describe('reports in compose.yaml', () => {
 
   it('runs the MySQL and the ClickHouse migrations before the service starts', () => {
     expect(migrate.environment).toEqual({ DB_USER: 'reports_migrator', DB_PASSWORD_FILE: '/run/secrets/db_migrator_password' });
-    expect(migrate.secrets).toEqual([{ source: 'db_migrator_password_reports', target: 'db_migrator_password' }]);
+    expect(migrate.secrets).toEqual([
+      { source: 'db_migrator_password_reports', target: 'db_migrator_password' },
+      'service_client_secret_reports',
+    ]);
     expect(migrate.depends_on?.['mysql']?.condition).toBe('service_healthy');
     expect(migrate.command?.join(' ')).toContain('pnpm migrate up');
     expect(migrate.command?.join(' ')).toContain('pnpm migrate:clickhouse:dev');
     expect(migrate.depends_on?.['clickhouse']?.condition).toBe('service_healthy');
+  });
+
+  it('gets its client secret, so it can ask identity for the exports.write token', () => {
+    expect(reports.secrets).toContain('service_client_secret_reports');
   });
 
   it('gives ClickHouse a dev-only reports user, since the default user only answers inside its container', () => {
@@ -48,6 +55,9 @@ describe('reports in compose.yaml', () => {
       'JWKS_URL=http://identity:3000/.well-known/jwks.json',
       'JWT_ISSUER=https://identity.barpraza.test',
       'VALKEY_URL=redis://valkey:6379',
+      'IDENTITY_URL=http://identity:3000',
+      'OPS_URL=http://ops:3000',
+      'SERVICE_CLIENT_SECRET_FILE=/run/secrets/service_client_secret_reports',
     ]) {
       expect(env).toContain(line);
     }

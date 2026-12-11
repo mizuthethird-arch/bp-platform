@@ -71,6 +71,7 @@ describe('gateway/routes.yaml', () => {
     ['/orders', 'ordering', 'staff'],
     ['/staff/orders', 'ordering', 'staff'],
     ['/reports', 'reports', 'staff'],
+    ['/exports', 'reports', 'staff'],
     ['/console/stream', 'realtime', 'staff'],
   ])('routes %s to %s with auth %s', (prefix, upstream, auth) => {
     expect(table.routes).toContainEqual({ prefix, upstream, auth });

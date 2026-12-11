@@ -412,6 +412,7 @@ services:
       - magic_link_code_pepper
       - service_client_secret_scheduler
       - service_client_secret_ordering
+      - service_client_secret_reports
     depends_on:
       identity-migrate:
         condition: service_completed_successfully
@@ -688,6 +689,7 @@ services:
     secrets:
       - source: db_migrator_password_reports
         target: db_migrator_password
+      - service_client_secret_reports
     depends_on:
       mysql:
         condition: service_healthy
@@ -712,6 +714,7 @@ services:
       - source: db_migrator_password_reports
         target: db_migrator_password
       - gateway_internal_key
+      - service_client_secret_reports
     depends_on:
       reports-migrate:
         condition: service_completed_successfully
@@ -1456,6 +1459,8 @@ secrets:
     file: ./secrets/service_client_secret_scheduler.txt
   service_client_secret_ordering:
     file: ./secrets/service_client_secret_ordering.txt
+  service_client_secret_reports:
+    file: ./secrets/service_client_secret_reports.txt
   vapid_public_key:
     file: ./secrets/vapid_public_key.txt
   vapid_private_key:
