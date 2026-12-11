@@ -17,6 +17,7 @@ describe('identity in compose.yaml', () => {
   it('gets the scheduler client secret for service tokens', () => {
     expect(sources).toContain('service_client_secret_scheduler');
     expect(sources).toContain('service_client_secret_ordering');
+    expect(sources).toContain('service_client_secret_reports');
   });
 
   it('waits for Mailpit and Valkey and is healthy only when /readyz answers', () => {
@@ -42,7 +43,7 @@ describe('one issuer for every token', () => {
 
 describe('env/identity.env.example', () => {
   it.each([
-    'SERVICE_CLIENT_SCOPES=scheduler=jobs.run,ordering=venue.rules',
+    'SERVICE_CLIENT_SCOPES=scheduler=jobs.run,ordering=venue.rules,reports=exports.write',
     'VALKEY_URL=redis://valkey:6379',
     'CSRF_ALLOWED_ORIGINS=https://bp.localhost',
     'COOKIE_NAME_PREFIX=__Host-',
