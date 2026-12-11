@@ -689,6 +689,7 @@ services:
     secrets:
       - source: db_migrator_password_reports
         target: db_migrator_password
+      - service_client_secret_reports
     depends_on:
       mysql:
         condition: service_healthy
