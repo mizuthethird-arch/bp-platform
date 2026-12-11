@@ -28,7 +28,10 @@ describe('reports in compose.yaml', () => {
 
   it('runs the MySQL and the ClickHouse migrations before the service starts', () => {
     expect(migrate.environment).toEqual({ DB_USER: 'reports_migrator', DB_PASSWORD_FILE: '/run/secrets/db_migrator_password' });
-    expect(migrate.secrets).toEqual([{ source: 'db_migrator_password_reports', target: 'db_migrator_password' }]);
+    expect(migrate.secrets).toEqual([
+      { source: 'db_migrator_password_reports', target: 'db_migrator_password' },
+      'service_client_secret_reports',
+    ]);
     expect(migrate.depends_on?.['mysql']?.condition).toBe('service_healthy');
     expect(migrate.command?.join(' ')).toContain('pnpm migrate up');
     expect(migrate.command?.join(' ')).toContain('pnpm migrate:clickhouse:dev');
