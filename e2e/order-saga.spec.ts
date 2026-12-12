@@ -209,7 +209,7 @@ test("a pause refuses the next quote within 1 s and resuming accepts it again", 
 }) => {
   const owner = await staff(browser);
   const customer = await guest(browser);
-  const order = { ...(await cart(customer)), pickup: "asap" };
+  const order = await cart(customer);
 
   expect(
     (
