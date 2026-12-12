@@ -5,7 +5,7 @@ import { SERVICES, SERVICES_WITH_DB } from '../scripts/gen-secrets.ts';
 
 const KNOWN_SECRETS = [
   'db_password', 'jwt_signing_keys', 'jwt_active_kid', 'magic_link_code_pepper',
-  'gateway_internal_key', 'vapid_public_key', 'vapid_private_key', 'jwt_public_keys', 'service_client_secret_ordering', 'service_client_secret_reports',
+  'gateway_internal_key', 'vapid_public_key', 'vapid_private_key', 'jwt_public_keys', 'service_client_secret_ordering', 'service_client_secret_reports', 'service_client_secret_payments',
 ];
 
 const lines = (service: string) =>
@@ -61,7 +61,7 @@ describe('env/<service>.env.example', () => {
     expect(has('notify', 'VAPID_PRIVATE_KEY_FILE')).toBe(true);
     for (const service of SERVICES.filter((s) => s !== 'identity')) expect(has(service, 'JWT_SIGNING_KEYS_FILE')).toBe(false);
     for (const service of SERVICES.filter((s) => s !== 'notify')) expect(has(service, 'VAPID_PRIVATE_KEY_FILE')).toBe(false);
-    for (const service of SERVICES) expect(has(service, 'SERVICE_CLIENT_SECRET_FILE')).toBe(['ordering', 'reports'].includes(service));
+    for (const service of SERVICES) expect(has(service, 'SERVICE_CLIENT_SECRET_FILE')).toBe(['ordering', 'reports', 'payments'].includes(service));
   });
 
   it('gives every service the gateway internal key', () => {
