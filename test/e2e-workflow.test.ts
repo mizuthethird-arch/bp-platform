@@ -48,7 +48,8 @@ describe('e2e.yml', () => {
     for (const repo of ['bp-gateway', 'bp-identity', 'bp-venue', 'bp-realtime', 'bp-catalog', 'bp-ordering', 'bp-ops', 'dasboard-backend-bar-praza-project', 'dashboard-frontend-bar-praza-project']) {
       expect(clone).toContain(repo);
     }
-    expect(clone).toContain('--branch dev');
+    expect(clone).toContain('branch=dev');
+    expect(clone).toContain('--branch "$branch"');
     expect(clone).toContain('"../$repo"');
   });
 
