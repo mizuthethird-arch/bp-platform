@@ -5,7 +5,7 @@ import { SERVICES, SERVICES_WITH_DB } from '../scripts/gen-secrets.ts';
 
 const KNOWN_SECRETS = [
   'db_password', 'jwt_signing_keys', 'jwt_active_kid', 'magic_link_code_pepper',
-  'gateway_internal_key', 'vapid_public_key', 'vapid_private_key', 'jwt_public_keys', 'service_client_secret_ordering', 'service_client_secret_reports',
+  'gateway_internal_key', 'vapid_public_key', 'vapid_private_key', 'jwt_public_keys', 'service_client_secret_ordering', 'service_client_secret_reports', 'service_client_secret_payments',
 ];
 
 const lines = (service: string) =>
