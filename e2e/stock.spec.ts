@@ -71,11 +71,18 @@ test('the owner adds a supplier and a stock item, edits it and sees it under its
   await expect(row).toContainText('3 kg');
   await expect(row).toContainText('Bajo mínimo');
 
+  await expect(row).toContainText('Bajo mínimo');
+  await row.getByRole('button', { name: `Editar ${item}` }).click();
+  const drawer = page.getByRole('dialog', { name: item });
+  await expect(drawer.getByText('Ningún plato lo usa todavía.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
   await row.getByRole('button', { name: `Editar ${item}` }).click();
   const editForm = page.getByRole('form', { name: 'Editar artículo' });
   await editForm.getByLabel('Mínimo (kg)').fill('0');
   await editForm.getByRole('button', { name: 'Guardar' }).click();
   await expect(row).toContainText('OK');
+  await expect(page.getByRole('dialog')).toBeHidden();
 
   await page.getByRole('button', { name: 'Nuevo artículo' }).click();
   await page.getByRole('form', { name: 'Nuevo artículo' }).getByLabel('Nombre').fill(item.toLowerCase());
@@ -86,6 +93,14 @@ test('the owner adds a supplier and a stock item, edits it and sees it under its
   const { body } = await api(page, 'GET', '/stock');
   const saved = body.items.find((entry: { name: string }) => entry.name === item);
   expect(saved).toMatchObject({ unit: 'g', min_level_milli: 0, on_hand_milli: 0, tracking: true });
+});
+
+test('Hacer recuento opens the count tab', async ({ browser }) => {
+  const page = await signedIn(browser, 'encargado@example.com');
+  await page.goto(PAGE);
+  await page.getByRole('button', { name: 'Hacer recuento' }).click();
+  await expect(page.getByRole('tab', { name: 'Recuento' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: 'Hacer recuento' })).toBeHidden();
 });
 
 test('floor staff without a stock permission get no access and the API refuses them', async ({ browser }) => {

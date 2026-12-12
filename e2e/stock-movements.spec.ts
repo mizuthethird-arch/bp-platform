@@ -48,7 +48,7 @@ test('the owner records an entrada, a merma and a recuento and reads them in Mov
   await form.getByLabel('Nota').fill('Albarán 12');
   await form.getByRole('button', { name: 'Guardar entrada' }).click();
   await expect(page.getByRole('status')).toHaveText(`Entrada guardada: ${item}, ahora 3 kg.`);
-  await expect(row).toContainText('OK');
+  await expect(row).toContainText('Justo');
 
   await row.getByRole('button', { name: `Movimiento de ${item}` }).click();
   await form.getByRole('button', { name: /Merma/ }).click();
