@@ -29,8 +29,14 @@ jobs:
           node-version: 22
       - name: Clone the repos the core platform builds from
         run: |
-          for repo in bp-gateway bp-identity bp-venue bp-realtime bp-catalog bp-ordering bp-ops bp-payments dasboard-backend-bar-praza-project dashboard-frontend-bar-praza-project; do
-            git clone --depth 1 --branch dev "https://github.com/mizuthethird-arch/$repo.git" "../$repo"
+          panel=dashboard-frontend-bar-praza-project
+          for repo in bp-gateway bp-identity bp-venue bp-realtime bp-catalog bp-ordering bp-ops bp-payments bp-inventory dasboard-backend-bar-praza-project $panel; do
+            url="https://github.com/mizuthethird-arch/$repo.git"
+            branch=dev
+            if [ "$repo" = "$panel" ] && [ -f e2e/panel-branch ] && git ls-remote --exit-code --heads "$url" "$(cat e2e/panel-branch)" > /dev/null; then
+              branch="$(cat e2e/panel-branch)"
+            fi
+            git clone --depth 1 --branch "$branch" "$url" "../$repo"
           done
       - name: Generate the secrets
         run: |
@@ -41,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           export NPM_TOKEN="$(sed -n 's/^NPM_TOKEN=//p' .env)"
-          for dir in . mocks/payments-sim mocks/push-sink mocks/printer-sim ../bp-gateway ../bp-identity ../bp-venue ../bp-realtime ../bp-catalog ../bp-ordering ../bp-ops ../bp-payments; do
+          for dir in . mocks/payments-sim mocks/push-sink mocks/printer-sim ../bp-gateway ../bp-identity ../bp-venue ../bp-realtime ../bp-catalog ../bp-ordering ../bp-ops ../bp-payments ../bp-inventory; do
             sh scripts/ci/seed-verdaccio.sh "$dir"
           done
       - run: make up
