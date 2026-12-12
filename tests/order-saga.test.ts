@@ -36,13 +36,17 @@ interface Slot {
   remaining: number;
 }
 
-const freeSlots = (): Slot[] => (JSON.parse(call('GET', '/api/v1/pickup-slots').body) as { slots: Slot[] }).slots;
+/** A business date a week ahead, so the slots do not depend on the time of the run. */
+const slotDate = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+
+const freeSlots = (): Slot[] =>
+  (JSON.parse(call('GET', `/api/v1/pickup-slots?date=${slotDate}`).body) as { slots: Slot[] }).slots;
 const remainingAt = (startsAt: string): number => freeSlots().find((slot) => slot.starts_at === startsAt)?.remaining ?? 0;
 
 let variantId = '';
 let db: Connection;
 
-/** Places one order for the last free slot of today and returns its id and slot. */
+/** Places one order for the last free slot of a day a week ahead and returns its id and slot. */
 function placeOrder(): { id: string; slot: string } {
   const slot = freeSlots().at(-1)?.starts_at ?? '';
   expect(slot).not.toBe('');
