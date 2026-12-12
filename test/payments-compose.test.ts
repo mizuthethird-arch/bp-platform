@@ -10,8 +10,9 @@ const { services, secrets } = parse(readFileSync('compose.yaml', 'utf8')) as {
 const env = readFileSync('env/payments.env.example', 'utf8').split('\n');
 
 describe('payments in compose.yaml', () => {
-  it.each(['payments', 'payments-migrate'])('%s gets the payments client secret', (name) => {
-    expect(services[name]?.secrets).toContain('service_client_secret_payments');
+  it('gets the payments client secret, which the migrate job does not need', () => {
+    expect(services['payments']?.secrets).toContain('service_client_secret_payments');
+    expect(services['payments-migrate']?.secrets).not.toContain('service_client_secret_payments');
   });
 
   it('declares the payments client secret file', () => {

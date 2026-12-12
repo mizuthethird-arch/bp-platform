@@ -61,7 +61,7 @@ describe('env/<service>.env.example', () => {
     expect(has('notify', 'VAPID_PRIVATE_KEY_FILE')).toBe(true);
     for (const service of SERVICES.filter((s) => s !== 'identity')) expect(has(service, 'JWT_SIGNING_KEYS_FILE')).toBe(false);
     for (const service of SERVICES.filter((s) => s !== 'notify')) expect(has(service, 'VAPID_PRIVATE_KEY_FILE')).toBe(false);
-    for (const service of SERVICES) expect(has(service, 'SERVICE_CLIENT_SECRET_FILE')).toBe(['ordering', 'reports'].includes(service));
+    for (const service of SERVICES) expect(has(service, 'SERVICE_CLIENT_SECRET_FILE')).toBe(['ordering', 'reports', 'payments'].includes(service));
   });
 
   it('gives every service the gateway internal key', () => {
