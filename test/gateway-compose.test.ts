@@ -147,6 +147,18 @@ describe('gateway/routes.yaml', () => {
     expect(routes).toEqual([{ prefix: '/orders/*/payments', upstream: 'payments', auth: 'staff' }]);
   });
 
+  it('sends stock, suppliers, the shopping list and recipes to inventory, and only the shared list is public', () => {
+    expect(table.upstreams['inventory']).toEqual({ url: 'http://inventory:3000', prefix: '/api/v1' });
+    const routes = table.routes.filter((route) => route.upstream === 'inventory');
+    expect(routes).toEqual([
+      { prefix: '/stock', upstream: 'inventory', auth: 'staff' },
+      { prefix: '/suppliers', upstream: 'inventory', auth: 'staff' },
+      { prefix: '/shopping-list', upstream: 'inventory', auth: 'staff' },
+      { prefix: '/products/*/recipe', upstream: 'inventory', auth: 'staff', methods: ['PUT'] },
+      { prefix: '/share', upstream: 'inventory', auth: 'pub', methods: ['GET'] },
+    ]);
+  });
+
   it('does not route /media: photos are served by Caddy from the bucket', () => {
     expect(table.routes.some((route) => route.prefix === '/media')).toBe(false);
   });
@@ -157,7 +169,7 @@ describe('gateway/routes.yaml', () => {
 
   it('names the other service upstreams with the /v1 prefix', () => {
     for (const [name, upstream] of Object.entries(table.upstreams)) {
-      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content', 'customers', 'reports', 'payments'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
+      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content', 'customers', 'reports', 'payments', 'inventory'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
     }
   });
 });

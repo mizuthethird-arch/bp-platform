@@ -10,6 +10,7 @@ upstreams:
   customers: { url: http://customers:3000, prefix: /api/v1 }
   reports: { url: http://reports:3000, prefix: /api/v1 }
   payments: { url: http://payments:3000, prefix: /api/v1 }
+  inventory: { url: http://inventory:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
@@ -60,3 +61,11 @@ routes:
   - { prefix: /customers, upstream: customers, auth: staff }
   # Payments of an order (cash and card terminal): staff with payments.collect. * stands for the order id.
   - { prefix: /orders/*/payments, upstream: payments, auth: staff }
+  # Stock items, suppliers, the shopping list and recipes: staff with stock.adjust or stock.manage.
+  - { prefix: /stock, upstream: inventory, auth: staff }
+  - { prefix: /suppliers, upstream: inventory, auth: staff }
+  - { prefix: /shopping-list, upstream: inventory, auth: staff }
+  # The recipe of a dish lives in inventory; every other /products route stays on catalog.
+  - { prefix: /products/*/recipe, upstream: inventory, auth: staff, methods: [PUT] }
+  # A shared shopping list opens without sign-in, read only.
+  - { prefix: /share, upstream: inventory, auth: pub, methods: [GET] }

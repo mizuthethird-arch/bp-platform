@@ -14,8 +14,8 @@ type Service = {
 };
 const { services } = parse(readFileSync('compose.yaml', 'utf8')) as { services: Record<string, Service> };
 
-const CORE = ['gateway', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'payments', 'reports', 'notify', 'customers', 'content', 'ops'];
-const FULL = ['inventory', 'fiscal', 'growth', 'booking', 'staffing', 'hardware', 'channels', 'intel', 'procurement'];
+const CORE = ['gateway', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'payments', 'reports', 'notify', 'customers', 'content', 'ops', 'inventory'];
+const FULL = ['fiscal', 'growth', 'booking', 'staffing', 'hardware', 'channels', 'intel', 'procurement'];
 const INFRA = ['caddy', 'mysql', 'rabbitmq', 'valkey', 'clickhouse', 'seaweedfs', 'lgtm', 'verdaccio'];
 
 const sources = (service: Service) => (service.secrets ?? []).map((s) => (typeof s === 'string' ? s : s.source));
