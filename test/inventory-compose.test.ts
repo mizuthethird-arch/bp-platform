@@ -34,6 +34,7 @@ describe('env/inventory.env.example', () => {
     'CSRF_ALLOWED_ORIGINS=https://bp.localhost',
     'VALKEY_URL=redis://valkey:6379',
     'CATALOG_URL=http://catalog:3000',
+    'OPS_URL=http://ops:3000',
   ])('sets %s', (line) => {
     expect(env.split('\n')).toContain(line);
   });
