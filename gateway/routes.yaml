@@ -66,6 +66,6 @@ routes:
   - { prefix: /suppliers, upstream: inventory, auth: staff }
   - { prefix: /shopping-list, upstream: inventory, auth: staff }
   # The recipe of a dish lives in inventory; every other /products route stays on catalog.
-  - { prefix: /products/*/recipe, upstream: inventory, auth: staff, methods: [PUT] }
+  - { prefix: /products/*/recipe, upstream: inventory, auth: staff, methods: [GET, PUT] }
   # A shared shopping list opens without sign-in, read only.
   - { prefix: /share, upstream: inventory, auth: pub, methods: [GET] }

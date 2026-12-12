@@ -154,7 +154,7 @@ describe('gateway/routes.yaml', () => {
       { prefix: '/stock', upstream: 'inventory', auth: 'staff' },
       { prefix: '/suppliers', upstream: 'inventory', auth: 'staff' },
       { prefix: '/shopping-list', upstream: 'inventory', auth: 'staff' },
-      { prefix: '/products/*/recipe', upstream: 'inventory', auth: 'staff', methods: ['PUT'] },
+      { prefix: '/products/*/recipe', upstream: 'inventory', auth: 'staff', methods: ['GET', 'PUT'] },
       { prefix: '/share', upstream: 'inventory', auth: 'pub', methods: ['GET'] },
     ]);
   });
