@@ -89,6 +89,11 @@ test("the owner runs a full count on the Recuento tab and closes it into an adju
     min_level_milli: 2_000_000,
   });
   const id = String(created.body.id);
+  await api(page, "POST", "/stock/items", {
+    name: `Calamar ${Date.now().toString(36)}`,
+    unit: "g",
+    min_level_milli: 1_000_000,
+  });
   await api(
     page,
     "POST",
