@@ -57,6 +57,7 @@ describe('reports in compose.yaml', () => {
       'VALKEY_URL=redis://valkey:6379',
       'IDENTITY_URL=http://identity:3000',
       'OPS_URL=http://ops:3000',
+      'ORDERING_URL=http://ordering:3000',
       'SERVICE_CLIENT_SECRET_FILE=/run/secrets/service_client_secret_reports',
     ]) {
       expect(env).toContain(line);

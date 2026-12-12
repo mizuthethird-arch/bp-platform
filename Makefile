@@ -1,4 +1,4 @@
-.PHONY: ci-local hook up up-full down reset seed e2e secrets logs ps migrate test-platform trust-ca
+.PHONY: ci-local hook up up-full down reset seed e2e secrets logs ps migrate reports-rebuild test-platform trust-ca
 
 up:
 	bash scripts/platform.sh up
@@ -29,6 +29,9 @@ ps:
 
 migrate:
 	bash scripts/platform.sh migrate $(s)
+
+reports-rebuild:
+	bash scripts/platform.sh reports-rebuild
 
 test-platform:
 	bash scripts/platform.sh test-platform

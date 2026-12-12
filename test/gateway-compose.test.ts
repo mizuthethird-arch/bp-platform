@@ -129,13 +129,14 @@ describe('gateway/routes.yaml', () => {
     expect(table.upstreams['content']).toEqual({ url: 'http://content:3000', prefix: '/api/v1' });
   });
 
-  it('opens only GET of the agenda and the pages to anyone, and keeps writes and /content staff-only', () => {
+  it('opens only GET of the agenda, the pages and the announcements to anyone, and keeps writes and /content staff-only', () => {
     const open = table.routes.filter((route) => route.upstream === 'content' && route.auth === 'pub');
     expect(open).toEqual([
       { prefix: '/events', upstream: 'content', auth: 'pub', methods: ['GET'] },
       { prefix: '/pages', upstream: 'content', auth: 'pub', methods: ['GET'] },
+      { prefix: '/announcements', upstream: 'content', auth: 'pub', methods: ['GET'] },
     ]);
-    for (const prefix of ['/events', '/pages', '/content']) {
+    for (const prefix of ['/events', '/pages', '/announcements', '/content']) {
       expect(table.routes).toContainEqual({ prefix, upstream: 'content', auth: 'staff' });
     }
   });

@@ -78,6 +78,9 @@ case "$target" in
     is_in "$service" "$WITH_DB" || fail "$service has no database to migrate"
     run docker compose $ALL_PROFILES run --rm -e "DB_USER=${service}_migrator" -e DB_PASSWORD_FILE=/run/secrets/db_migrator_password "$service" pnpm migrate up
     ;;
+  reports-rebuild)
+    run docker compose $ALL_PROFILES run --rm reports pnpm rebuild:dev
+    ;;
   hook)
     [ -n "$service" ] && [ -n "${3:-}" ] || fail "usage: make hook p=<provider> e=<event> (set HOOK_URL to the receiver)"
     run node scripts/run-hook.ts "$service" "$3"

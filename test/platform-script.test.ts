@@ -78,6 +78,11 @@ describe('scripts/platform.sh', () => {
     expect(dockerLines(platform('logs', 'ops').out)[0]).toBe('docker compose --profile core --profile full logs -f --tail 100 ops');
   });
 
+  it('reports-rebuild refills the reports read model in a one-off reports container', () => {
+    const { out } = platform('reports-rebuild');
+    expect(dockerLines(out)[0]).toBe('docker compose --profile core --profile full run --rm reports pnpm rebuild:dev');
+  });
+
   it('logs and migrate need a service name', () => {
     expect(platform('logs').status).toBe(1);
     expect(platform('migrate').status).toBe(1);
