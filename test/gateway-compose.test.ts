@@ -141,6 +141,12 @@ describe('gateway/routes.yaml', () => {
     }
   });
 
+  it('sends only the payments of an order to payments, staff-only, and keeps the rest of /orders on ordering', () => {
+    expect(table.upstreams['payments']).toEqual({ url: 'http://payments:3000', prefix: '/api/v1' });
+    const routes = table.routes.filter((route) => route.upstream === 'payments');
+    expect(routes).toEqual([{ prefix: '/orders/*/payments', upstream: 'payments', auth: 'staff' }]);
+  });
+
   it('does not route /media: photos are served by Caddy from the bucket', () => {
     expect(table.routes.some((route) => route.prefix === '/media')).toBe(false);
   });
@@ -151,7 +157,7 @@ describe('gateway/routes.yaml', () => {
 
   it('names the other service upstreams with the /v1 prefix', () => {
     for (const [name, upstream] of Object.entries(table.upstreams)) {
-      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content', 'customers', 'reports'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
+      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content', 'customers', 'reports', 'payments'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
     }
   });
 });

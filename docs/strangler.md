@@ -13,6 +13,7 @@ routes:
 ```
 
 - `prefix` is the path under `/api/v1`. The longest matching prefix wins and only whole segments match (`/venue` does not match `/venues`).
+- A `*` segment matches any one segment: `/orders/*/payments` sends `/orders/{id}/payments` to payments while the rest of `/orders` stays on ordering.
 - The gateway rewrites `/api/v1` to the upstream `prefix`: the monolith keeps `/api/v1`, services serve `/v1`.
 - `auth` is one of:
   - `pub`: no check at the gateway (sign-in, CSRF token, password reset).

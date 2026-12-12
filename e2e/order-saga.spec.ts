@@ -86,7 +86,7 @@ const feedOf = (page: Page): Promise<Feed[]> =>
 const idOf = (message: Feed): string | undefined =>
   message.data.order_id ?? message.data.id;
 
-/** A cart of one available dish for the last free pickup slot of a day a week ahead. */
+/** A cart of one available dish for the last free pickup slot of today. */
 async function cart(
   page: Page,
 ): Promise<{ items: { variant_id: string; qty: number }[]; pickup: string }> {
@@ -97,8 +97,7 @@ async function cart(
   const variant = categories
     .flatMap((category) => category.items)
     .find((item) => item.is_available)?.variants[0]?.id;
-  const date = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
-  const slots = (await api(page, "GET", `/pickup-slots?date=${date}`)).body["slots"] as {
+  const slots = (await api(page, "GET", "/pickup-slots")).body["slots"] as {
     starts_at: string;
     remaining: number;
   }[];
@@ -209,7 +208,7 @@ test("a pause refuses the next quote within 1 s and resuming accepts it again", 
 }) => {
   const owner = await staff(browser);
   const customer = await guest(browser);
-  const order = await cart(customer);
+  const order = { ...(await cart(customer)), pickup: "asap" };
 
   expect(
     (

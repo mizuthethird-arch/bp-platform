@@ -9,6 +9,7 @@ upstreams:
   content: { url: http://content:3000, prefix: /api/v1 }
   customers: { url: http://customers:3000, prefix: /api/v1 }
   reports: { url: http://reports:3000, prefix: /api/v1 }
+  payments: { url: http://payments:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
@@ -57,3 +58,5 @@ routes:
   - { prefix: /content, upstream: content, auth: staff }
   # The customer list: staff with customers.view only; phone and email stay masked.
   - { prefix: /customers, upstream: customers, auth: staff }
+  # Payments of an order (cash and card terminal): staff with payments.collect. * stands for the order id.
+  - { prefix: /orders/*/payments, upstream: payments, auth: staff }
