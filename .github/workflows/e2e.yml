@@ -36,6 +36,7 @@ jobs:
             if [ "$repo" = "$panel" ] && [ -f e2e/panel-branch ] && git ls-remote --exit-code --heads "$url" "$(cat e2e/panel-branch)" > /dev/null; then
               branch="$(cat e2e/panel-branch)"
             fi
+            echo "cloning $repo at $branch"
             git clone --depth 1 --branch "$branch" "$url" "../$repo"
           done
       - name: Generate the secrets
