@@ -59,8 +59,11 @@ routes:
   - { prefix: /content, upstream: content, auth: staff }
   # The customer list: staff with customers.view only; phone and email stay masked.
   - { prefix: /customers, upstream: customers, auth: staff }
-  # Payments of an order (cash and card terminal): staff with payments.collect. * stands for the order id.
+  # Payments, bill and split of an order: staff with payments.collect. Comps need payments.comp. * stands for the order id.
   - { prefix: /orders/*/payments, upstream: payments, auth: staff }
+  - { prefix: /orders/*/bill, upstream: payments, auth: staff }
+  - { prefix: /orders/*/split, upstream: payments, auth: staff }
+  - { prefix: /orders/*/comps, upstream: payments, auth: staff }
   # Stock items, suppliers, the shopping list and recipes: staff with stock.adjust or stock.manage.
   - { prefix: /stock, upstream: inventory, auth: staff }
   - { prefix: /suppliers, upstream: inventory, auth: staff }

@@ -141,10 +141,15 @@ describe('gateway/routes.yaml', () => {
     }
   });
 
-  it('sends only the payments of an order to payments, staff-only, and keeps the rest of /orders on ordering', () => {
+  it('sends only the payments, bill, split and comps of an order to payments, staff-only, and keeps the rest of /orders on ordering', () => {
     expect(table.upstreams['payments']).toEqual({ url: 'http://payments:3000', prefix: '/api/v1' });
     const routes = table.routes.filter((route) => route.upstream === 'payments');
-    expect(routes).toEqual([{ prefix: '/orders/*/payments', upstream: 'payments', auth: 'staff' }]);
+    expect(routes).toEqual([
+      { prefix: '/orders/*/payments', upstream: 'payments', auth: 'staff' },
+      { prefix: '/orders/*/bill', upstream: 'payments', auth: 'staff' },
+      { prefix: '/orders/*/split', upstream: 'payments', auth: 'staff' },
+      { prefix: '/orders/*/comps', upstream: 'payments', auth: 'staff' },
+    ]);
   });
 
   it('sends stock, suppliers, the shopping list and recipes to inventory, and only the shared list is public', () => {
