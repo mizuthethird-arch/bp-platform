@@ -64,6 +64,8 @@ routes:
   - { prefix: /orders/*/bill, upstream: payments, auth: staff }
   - { prefix: /orders/*/split, upstream: payments, auth: staff }
   - { prefix: /orders/*/comps, upstream: payments, auth: staff }
+  # Refunds of a payment: the owner only (payments.refund). * stands for the payment id.
+  - { prefix: /payments/*/refunds, upstream: payments, auth: staff }
   # Stock items, suppliers, the shopping list and recipes: staff with stock.adjust or stock.manage.
   - { prefix: /stock, upstream: inventory, auth: staff }
   - { prefix: /suppliers, upstream: inventory, auth: staff }
