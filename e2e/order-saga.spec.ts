@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { lastFreePickup } from "./helpers/pickup.ts";
 
 const PASSWORD = "Str0ng!Pass#1";
 const OWNER = "encargado@example.com";
@@ -97,11 +98,7 @@ async function cart(
   const variant = categories
     .flatMap((category) => category.items)
     .find((item) => item.is_available)?.variants[0]?.id;
-  const slots = (await api(page, "GET", "/pickup-slots")).body["slots"] as {
-    starts_at: string;
-    remaining: number;
-  }[];
-  const pickup = slots.filter((slot) => slot.remaining > 0).at(-1)?.starts_at;
+  const pickup = await lastFreePickup((path) => api(page, "GET", path));
   expect(variant).toBeDefined();
   expect(pickup).toBeDefined();
   return {

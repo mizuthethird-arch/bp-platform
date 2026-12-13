@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { lastFreePickup } from './helpers/pickup.ts';
 
 const PASSWORD = 'Str0ng!Pass#1';
 const OWNER = 'encargado@example.com';
@@ -45,8 +46,7 @@ async function placeOrder(page: Page, name: string, qty: number): Promise<string
   const menu = await api(page, 'GET', '/menu');
   const categories = menu.body['categories'] as { items: { is_available: boolean; variants: { id: string }[] }[] }[];
   const variant = categories.flatMap((category) => category.items).find((item) => item.is_available)?.variants[0]?.id;
-  const slots = (await api(page, 'GET', '/pickup-slots')).body['slots'] as { starts_at: string; remaining: number }[];
-  const pickup = slots.filter((slot) => slot.remaining > 0).at(-1)?.starts_at;
+  const pickup = await lastFreePickup((path) => api(page, 'GET', path));
   const placed = await api(page, 'POST', '/orders', {
     items: [{ variant_id: String(variant), qty }],
     pickup: String(pickup),
