@@ -1426,6 +1426,8 @@ services:
       OPS_URL: http://ops:3000
       OPS_DB_HOST: mysql
       OPS_DB_PASSWORD_FILE: /work/secrets/db_password_ops.txt
+      PAYMENTS_DB_HOST: mysql
+      PAYMENTS_DB_PASSWORD_FILE: /work/secrets/db_password_payments.txt
     volumes:
       - ./:/work
       - e2e-node-modules:/work/node_modules

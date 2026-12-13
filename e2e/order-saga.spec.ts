@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { lastFreePickup } from "./helpers/pickup.ts";
 
 const PASSWORD = "Str0ng!Pass#1";
 const OWNER = "encargado@example.com";
@@ -97,11 +98,7 @@ async function cart(
   const variant = categories
     .flatMap((category) => category.items)
     .find((item) => item.is_available)?.variants[0]?.id;
-  const slots = (await api(page, "GET", "/pickup-slots")).body["slots"] as {
-    starts_at: string;
-    remaining: number;
-  }[];
-  const pickup = slots.filter((slot) => slot.remaining > 0).at(-1)?.starts_at;
+  const pickup = await lastFreePickup((path) => api(page, "GET", path));
   expect(variant).toBeDefined();
   expect(pickup).toBeDefined();
   return {
@@ -208,7 +205,8 @@ test("a pause refuses the next quote within 1 s and resuming accepts it again", 
 }) => {
   const owner = await staff(browser);
   const customer = await guest(browser);
-  const order = { ...(await cart(customer)), pickup: "asap" };
+  const scheduled = await cart(customer);
+  const order = { ...scheduled, pickup: "asap" };
 
   expect(
     (
@@ -232,7 +230,7 @@ test("a pause refuses the next quote within 1 s and resuming accepts it again", 
   }
   await expect
     .poll(
-      async () => (await api(customer, "POST", "/orders/quote", order)).status,
+      async () => (await api(customer, "POST", "/orders/quote", scheduled)).status,
       { timeout: 1000, intervals: [100] },
     )
     .toBe(200);
