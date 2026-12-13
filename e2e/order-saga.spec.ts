@@ -205,7 +205,8 @@ test("a pause refuses the next quote within 1 s and resuming accepts it again", 
 }) => {
   const owner = await staff(browser);
   const customer = await guest(browser);
-  const order = { ...(await cart(customer)), pickup: "asap" };
+  const scheduled = await cart(customer);
+  const order = { ...scheduled, pickup: "asap" };
 
   expect(
     (
@@ -229,7 +230,7 @@ test("a pause refuses the next quote within 1 s and resuming accepts it again", 
   }
   await expect
     .poll(
-      async () => (await api(customer, "POST", "/orders/quote", order)).status,
+      async () => (await api(customer, "POST", "/orders/quote", scheduled)).status,
       { timeout: 1000, intervals: [100] },
     )
     .toBe(200);
