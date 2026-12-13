@@ -177,9 +177,9 @@
     {
       "user": "ordering",
       "vhost": "bp",
-      "configure": "^ordering.(events|saga)(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|ordering.(events|saga)(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|ordering.(events|saga)(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^ordering.(events|saga|payments)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|ordering.(events|saga|payments)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|ordering.(events|saga|payments)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "reports",
