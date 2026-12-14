@@ -336,7 +336,6 @@ services:
     working_dir: /app
     environment:
       API_BASE: http://gateway:3000/api/v1
-      NPM_CONFIG_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
     command: ["sh", "-c", "npm install --global pnpm@12.16.1 && pnpm install --frozen-lockfile && pnpm run build:site"]
     volumes:
       - ../bp-public-pwa:/app
