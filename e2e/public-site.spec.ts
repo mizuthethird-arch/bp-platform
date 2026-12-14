@@ -74,3 +74,52 @@ test('a dish sold out in the panel shows Agotado on the open Carta without a rel
     await toggle(true);
   }
 });
+
+async function carta(page: Page): Promise<void> {
+  await page.goto('/carta');
+  await expect(page.locator('[data-island="cart"] a')).toBeVisible();
+}
+
+test('the carta shows prices, allergens with names, tabs and the demo banner', async ({ page }) => {
+  await carta(page);
+  await expect(page.locator('.dish-price').first()).toContainText('€');
+  await expect(page.locator('.cat-tabs a').first()).toBeVisible();
+  await expect(page.locator('.dish-allergens').first()).toContainText(/Alérgenos/);
+  await expect(page.locator('.status-banners .banner').first()).toContainText('CARTA DE PRUEBA');
+  await expect(page.locator('.sheet').first()).toBeVisible();
+});
+
+test('the search finds a dish without accents and says so when there is none', async ({ page }) => {
+  await carta(page);
+  const name = (await page.locator('.dish-name').first().textContent()) ?? '';
+  await page.getByRole('searchbox').fill(name.slice(0, 4).toUpperCase());
+  await expect(page.locator('[data-dish]:not([hidden])').first()).toBeVisible();
+  await page.getByRole('searchbox').fill('zzzzzzz');
+  await expect(page.locator('[data-no-results]')).toHaveText('No hay platos con esa búsqueda.');
+  await page.getByRole('searchbox').fill('');
+  await expect(page.locator('[data-no-results]')).toHaveCount(0);
+});
+
+test('adding a dish fills the cart button, and a pause blocks the buttons until orders resume', async ({ browser, page }) => {
+  const staff = await owner(browser);
+  const pause = (method: 'POST' | 'DELETE') =>
+    staff.evaluate(async (verb) => {
+      const csrf = document.cookie.match(/__Host-bp_csrf=([^;]+)/)?.[1] ?? '';
+      return (await fetch('/api/v1/venue/pause', { method: verb, headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: verb === 'POST' ? JSON.stringify({ duration: '15m' }) : null })).status;
+    }, method);
+  try {
+    await carta(page);
+    const add = page.locator('button[data-add]:not([disabled])').first();
+    await add.click();
+    await expect(page.locator('[data-island="cart"] a')).toHaveAttribute('aria-label', /\(1\)/);
+    expect(await pause('POST')).toBe(200);
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.locator('.status-banners .banner').filter({ hasText: 'Pedidos en pausa hasta' })).toBeVisible({ timeout: 8000 });
+    await expect(page.locator('button[data-add]:not([disabled])')).toHaveCount(0);
+    expect(await pause('DELETE')).toBe(200);
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.locator('button[data-add]:not([disabled])').first()).toBeVisible({ timeout: 8000 });
+  } finally {
+    await pause('DELETE');
+  }
+});
