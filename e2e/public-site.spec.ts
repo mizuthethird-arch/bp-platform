@@ -100,26 +100,37 @@ test('the search finds a dish without accents and says so when there is none', a
   await expect(page.locator('[data-no-results]')).toHaveCount(0);
 });
 
+async function call(page: Page, method: string, path: string, body?: object): Promise<{ status: number; body: any }> {
+  return page.evaluate(
+    async ([verb, url, json]) => {
+      const csrf = document.cookie.match(/__Host-bp_csrf=([^;]+)/)?.[1] ?? '';
+      const response = await fetch(`/api/v1${url}`, { method: verb, cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: json || null });
+      return { status: response.status, body: await response.json().catch(() => ({})) };
+    },
+    [method, path, body ? JSON.stringify(body) : ''] as const,
+  );
+}
+
 test('adding a dish fills the cart button, and a pause blocks the buttons until orders resume', async ({ browser, page }) => {
   const staff = await owner(browser);
-  const pause = (method: 'POST' | 'DELETE') =>
-    staff.evaluate(async (verb) => {
-      const csrf = document.cookie.match(/__Host-bp_csrf=([^;]+)/)?.[1] ?? '';
-      return (await fetch('/api/v1/venue/pause', { method: verb, headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: verb === 'POST' ? JSON.stringify({ duration: '15m' }) : null })).status;
-    }, method);
+  const before = await call(staff, 'GET', '/venue/hours');
+  const week = (days: object[]) => ({ days });
+  const openAllDay = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, is_open: true, opens_at: '00:00', closes_at: '23:59' }));
+  expect((await call(staff, 'PUT', '/venue/hours', week(openAllDay))).status).toBe(200);
   try {
     await carta(page);
-    const add = page.locator('button[data-add]:not([disabled])').first();
-    await add.click();
+    await expect(page.locator('.status-banners .banner').filter({ hasText: 'Cerrado' })).toHaveCount(0);
+    await page.locator('button[data-add]:not([disabled])').first().click();
     await expect(page.locator('[data-island="cart"] a')).toHaveAttribute('aria-label', /\(1\)/);
-    expect(await pause('POST')).toBe(200);
+    expect((await call(staff, 'POST', '/venue/pause', { duration: '15m' })).status).toBe(200);
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page.locator('.status-banners .banner').filter({ hasText: 'Pedidos en pausa hasta' })).toBeVisible({ timeout: 8000 });
     await expect(page.locator('button[data-add]:not([disabled])')).toHaveCount(0);
-    expect(await pause('DELETE')).toBe(200);
+    expect((await call(staff, 'DELETE', '/venue/pause')).status).toBe(200);
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page.locator('button[data-add]:not([disabled])').first()).toBeVisible({ timeout: 8000 });
   } finally {
-    await pause('DELETE');
+    await call(staff, 'DELETE', '/venue/pause');
+    await call(staff, 'PUT', '/venue/hours', week(before.body['days']));
   }
 });
