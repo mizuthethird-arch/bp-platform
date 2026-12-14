@@ -74,3 +74,65 @@ test('a dish sold out in the panel shows Agotado on the open Carta without a rel
     await toggle(true);
   }
 });
+
+async function carta(page: Page): Promise<void> {
+  await page.goto('/carta');
+  await expect(page.locator('[data-island="cart"] a')).toBeVisible();
+}
+
+test('the carta shows prices, allergens with names, tabs and the demo banner', async ({ page }) => {
+  await carta(page);
+  await expect(page.locator('.dish-price').first()).toContainText('€');
+  await expect(page.locator('.cat-tabs a').first()).toBeVisible();
+  await expect(page.locator('.dish-allergens').first()).toContainText(/Alérgenos/);
+  await expect(page.locator('.status-banners .banner').first()).toContainText('CARTA DE PRUEBA');
+  await expect(page.locator('.sheet').first()).toBeVisible();
+});
+
+test('the search finds a dish without accents and says so when there is none', async ({ page }) => {
+  await carta(page);
+  const name = (await page.locator('.dish-name').first().textContent()) ?? '';
+  await page.getByRole('searchbox').fill(name.slice(0, 4).toUpperCase());
+  await expect(page.locator('[data-dish]:not([hidden])').first()).toBeVisible();
+  await page.getByRole('searchbox').fill('zzzzzzz');
+  await expect(page.locator('[data-no-results]')).toHaveText('No hay platos con esa búsqueda.');
+  await page.getByRole('searchbox').fill('');
+  await expect(page.locator('[data-no-results]')).toHaveCount(0);
+});
+
+async function call(page: Page, method: string, path: string, body?: object): Promise<{ status: number; body: any }> {
+  return page.evaluate(
+    async ([verb, url, json]) => {
+      const csrf = document.cookie.match(/__Host-bp_csrf=([^;]+)/)?.[1] ?? '';
+      const response = await fetch(`/api/v1${url}`, { method: verb, cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: json || null });
+      return { status: response.status, body: await response.json().catch(() => ({})) };
+    },
+    [method, path, body ? JSON.stringify(body) : ''] as const,
+  );
+}
+
+test('adding a dish fills the cart button, and a pause blocks the buttons until orders resume', async ({ browser, page }) => {
+  const staff = await owner(browser);
+  const before = await call(staff, 'GET', '/venue/hours');
+  const week = (days: object[]) => ({ days });
+  const openAllDay = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, is_open: true, opens_at: '00:00', closes_at: '23:59' }));
+  expect((await call(staff, 'PUT', '/venue/hours', week(openAllDay))).status).toBe(200);
+  try {
+    await carta(page);
+    await expect(page.locator('.status-banners .banner').filter({ hasText: 'Cerrado' })).toHaveCount(0);
+    await page.locator('button[data-add]:not([disabled])').first().click();
+    await expect(page.locator('[data-island="cart"] a')).toHaveAttribute('aria-label', /\(1\)/);
+    expect((await call(staff, 'POST', '/venue/pause', { duration: '15m' })).status).toBe(200);
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.locator('.status-banners .banner').filter({ hasText: 'Pedidos en pausa hasta' })).toBeVisible({ timeout: 8000 });
+    await expect(page.locator('button[data-add]:not([disabled])')).toHaveCount(0);
+    expect((await call(staff, 'DELETE', '/venue/pause')).status).toBe(200);
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.locator('button[data-add]:not([disabled])').first()).toBeVisible({ timeout: 8000 });
+  } finally {
+    await call(staff, 'DELETE', '/venue/pause');
+    const original = (before.body['weekly'] as Record<string, unknown>[]).map(({ past_midnight: _past, ...day }) => day);
+    const restored = await call(staff, 'PUT', '/venue/hours', week(original));
+    expect(restored.status).toBe(200);
+  }
+});

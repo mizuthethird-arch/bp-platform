@@ -103,8 +103,11 @@ test('the pairing screen shows a clear message for a wrong code', async ({ brows
 
 test('the console starts offline with a clear state', async ({ browser }) => {
   const admin = await owner(browser);
+  const stream = admin.waitForEvent('websocket');
   await admin.goto('/console');
+  await stream;
   await expect(admin.getByText('En línea')).toBeVisible();
+  await admin.waitForLoadState('networkidle');
   await admin.context().setOffline(true);
   await expect(admin.getByText('Sin conexión').first()).toBeVisible({ timeout: 10000 });
   await admin.context().setOffline(false);
