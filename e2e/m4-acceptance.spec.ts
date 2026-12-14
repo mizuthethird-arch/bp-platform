@@ -59,7 +59,7 @@ async function spyOnSound(page: Page): Promise<void> {
 
 const notesPlayed = (page: Page) => page.evaluate(() => (window as unknown as { __notes: number }).__notes);
 
-async function placeOrder(page: Page, name: string): Promise<{ id: string; total: number }> {
+async function placeOrder(page: Page, name: string): Promise<{ id: string; total: number; at: number }> {
   const menu = await api(page, 'GET', '/menu');
   const categories = menu.body['categories'] as { items: { is_available: boolean; variants: { id: string }[] }[] }[];
   const variant = categories.flatMap((category) => category.items).find((item) => item.is_available)?.variants[0]?.id;
@@ -72,7 +72,7 @@ async function placeOrder(page: Page, name: string): Promise<{ id: string; total
     { 'Idempotency-Key': randomUUID() },
   );
   expect(placed.status).toBe(201);
-  return { id: String(placed.body['id']), total: Number(placed.body['total_cents']) };
+  return { id: String(placed.body['id']), total: Number(placed.body['total_cents']), at: Date.now() };
 }
 
 test('M4: a new app order shows on the tablet within 1 s with sound, is collected and paid', async ({ browser }) => {
@@ -83,11 +83,10 @@ test('M4: a new app order shows on the tablet within 1 s with sound, is collecte
   await expect(staff.getByText('En línea')).toBeVisible();
 
   const name = `M4 ${randomUUID().slice(0, 6)}`;
-  const placedAt = Date.now();
   const order = await placeOrder(await guest(browser), name);
   const card = staff.getByRole('article').filter({ hasText: name });
   await expect(card).toBeVisible({ timeout: 1000 });
-  expect(Date.now() - placedAt).toBeLessThan(1500);
+  expect(Date.now() - order.at).toBeLessThan(1000);
   expect(await notesPlayed(staff)).toBeGreaterThanOrEqual(2);
 
   await card.getByRole('button', { name: /^Empezar a preparar/ }).click();
@@ -98,9 +97,9 @@ test('M4: a new app order shows on the tablet within 1 s with sound, is collecte
 
   const paid = await api(staff, 'POST', `/orders/${order.id}/payments`, { method: 'cash', amount_cents: order.total }, { 'Idempotency-Key': randomUUID() });
   expect(paid.status).toBe(201);
-  await expect
-    .poll(async () => (await api(staff, 'GET', `/orders/${order.id}`)).body['payment_status'] ?? (await api(staff, 'GET', `/orders/${order.id}`)).body['status'], { timeout: 20_000 })
-    .toMatch(/paid/);
+  const bill = (await api(staff, 'GET', `/orders/${order.id}/bill`)).body;
+  expect(bill['paid_cents']).toBe(order.total);
+  expect(bill['due_cents']).toBe(0);
 });
 
 test('M4: the console survives a realtime restart and shows the next order live', async ({ browser }) => {
