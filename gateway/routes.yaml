@@ -39,6 +39,9 @@ routes:
   - { prefix: /me/email/confirm, upstream: identity, auth: pub, exact: true, methods: [POST] }
   - { prefix: /me/preferences, upstream: customers, auth: customer }
   - { prefix: /me/consents, upstream: customers, auth: customer }
+  - { prefix: /me/data-export, upstream: customers, auth: customer, exact: true, methods: [POST] }
+  - { prefix: /data-exports, upstream: customers, auth: pub, methods: [GET] }
+  - { prefix: /data-requests, upstream: customers, auth: staff }
   - { prefix: /orders, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /orders/quote, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /pickup-slots, upstream: ordering, auth: pub, methods: [GET] }

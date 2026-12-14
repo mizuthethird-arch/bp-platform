@@ -107,6 +107,8 @@ export function generateSecrets(root: string): void {
   secret('service_client_secret_ordering', () => randomBase64Url(32));
   secret('service_client_secret_reports', () => randomBase64Url(32));
   secret('service_client_secret_payments', () => randomBase64Url(32));
+  secret('service_client_secret_customers', () => randomBase64Url(32));
+  secret('service_client_secret_identity', () => randomBase64Url(32));
 
   const vapid = vapidKeys();
   secret('vapid_public_key', () => vapid.publicKey);
