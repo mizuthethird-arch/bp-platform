@@ -59,6 +59,11 @@ trust_ca() {
   echo "Restart the browser. Firefox keeps its own store: import caddy/root.crt in Settings > Certificates."
 }
 
+export_ca() {
+  run docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt caddy/bp-bar-root.crt
+  echo "Tablet certificate: caddy/bp-bar-root.crt (public root only, safe to copy). Steps: docs/runbooks/console-tablet.md"
+}
+
 target="${1:-}"
 service="${2:-}"
 
@@ -86,6 +91,7 @@ case "$target" in
     run node scripts/run-hook.ts "$service" "$3"
     ;;
   trust-ca) trust_ca ;;
+  export-ca) export_ca ;;
   secrets) run bash scripts/secrets.sh ;;
   test-platform)
     run env CI=true pnpm install --frozen-lockfile
@@ -104,5 +110,5 @@ case "$target" in
       exit 1
     fi
     ;;
-  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | secrets | hook <provider> <event> | test-platform | seed | e2e" ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | test-platform | seed | e2e" ;;
 esac

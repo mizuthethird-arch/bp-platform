@@ -41,6 +41,46 @@ https://bp.localhost {
 	}
 }
 
+https://{$LAN_HOST:bar.bp.invalid} {
+	tls internal
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	handle /api/v1/orders/*/events {
+		reverse_proxy gateway:3000 {
+			flush_interval -1
+		}
+	}
+
+	handle /api/v1/console/stream {
+		reverse_proxy gateway:3000 {
+			flush_interval -1
+		}
+	}
+
+	handle /api/v1/* {
+		reverse_proxy gateway:3000
+	}
+
+	handle /media/*/original {
+		respond 404
+	}
+
+	handle_path /media/* {
+		rewrite * /bp-media{uri}
+		reverse_proxy seaweedfs:8333
+	}
+
+	handle {
+		reverse_proxy panel:5173
+	}
+}
+
 https://media.bp.localhost {
 	tls internal
 
