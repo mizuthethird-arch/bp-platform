@@ -87,10 +87,11 @@ describe('gateway/routes.yaml', () => {
     expect(table.upstreams['reports']).toEqual({ url: 'http://reports:3000', prefix: '/api/v1' });
   });
 
-  it('lets anyone read the bar data and FAQ, and nothing else of venue', () => {
+  it('lets anyone read the bar data, the FAQ and the public status, and nothing else of venue', () => {
     const open = table.routes.filter((route) => route.upstream === 'venue' && route.auth === 'pub');
     expect(open).toEqual([
       { prefix: '/venue', upstream: 'venue', auth: 'pub', exact: true, methods: ['GET'] },
+      { prefix: '/venue/public-status', upstream: 'venue', auth: 'pub', exact: true, methods: ['GET'] },
       { prefix: '/venue/faqs', upstream: 'venue', auth: 'pub', exact: true, methods: ['GET'] },
     ]);
   });

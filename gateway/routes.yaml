@@ -23,6 +23,7 @@ routes:
   - { prefix: /devices/heartbeat, upstream: identity, auth: pub }
   - { prefix: /venue, upstream: venue, auth: staff }
   - { prefix: /venue, upstream: venue, auth: pub, exact: true, methods: [GET] }
+  - { prefix: /venue/public-status, upstream: venue, auth: pub, exact: true, methods: [GET] }
   - { prefix: /venue/faqs, upstream: venue, auth: staff }
   - { prefix: /venue/faqs, upstream: venue, auth: pub, exact: true, methods: [GET] }
   - { prefix: /tables, upstream: venue, auth: staff }

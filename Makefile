@@ -1,4 +1,4 @@
-.PHONY: ci-local hook up up-full down reset seed e2e secrets logs ps migrate reports-rebuild test-platform trust-ca export-ca
+.PHONY: public-build ci-local hook up up-full down reset seed e2e secrets logs ps migrate reports-rebuild test-platform trust-ca export-ca
 
 up:
 	bash scripts/platform.sh up
@@ -11,6 +11,9 @@ down:
 
 reset:
 	bash scripts/platform.sh reset
+
+public-build:
+	bash scripts/platform.sh public-build
 
 seed:
 	bash scripts/platform.sh seed

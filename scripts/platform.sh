@@ -92,6 +92,7 @@ case "$target" in
     ;;
   trust-ca) trust_ca ;;
   export-ca) export_ca ;;
+  public-build) run docker compose --profile core up -d --force-recreate --wait public-site ;;
   secrets) run bash scripts/secrets.sh ;;
   test-platform)
     run env CI=true pnpm install --frozen-lockfile
@@ -110,5 +111,5 @@ case "$target" in
       exit 1
     fi
     ;;
-  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | test-platform | seed | e2e" ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | test-platform | public-build | seed | e2e" ;;
 esac

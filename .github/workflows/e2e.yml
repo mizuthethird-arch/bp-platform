@@ -30,7 +30,7 @@ jobs:
       - name: Clone the repos the core platform builds from
         run: |
           panel=dashboard-frontend-bar-praza-project
-          for repo in bp-gateway bp-identity bp-venue bp-realtime bp-catalog bp-ordering bp-ops bp-payments bp-inventory bp-customers dasboard-backend-bar-praza-project $panel; do
+          for repo in bp-gateway bp-identity bp-venue bp-realtime bp-catalog bp-ordering bp-ops bp-payments bp-inventory bp-customers bp-public-pwa dasboard-backend-bar-praza-project $panel; do
             url="https://github.com/mizuthethird-arch/$repo.git"
             branch=dev
             if [ "$repo" = "$panel" ] && [ -f e2e/panel-branch ] && git ls-remote --exit-code --heads "$url" "$(cat e2e/panel-branch)" > /dev/null; then
@@ -53,7 +53,11 @@ jobs:
           done
       - run: make up
       - run: make seed
+      - name: Build and start the public site from the seeded menu
+        run: make public-build
       - run: make e2e
+      - name: Lighthouse on the public site
+        run: bash scripts/lighthouse.sh
       - uses: pnpm/action-setup@v4
       - name: Stop RabbitMQ under the catalog
         run: |

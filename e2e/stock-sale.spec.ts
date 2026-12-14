@@ -207,6 +207,7 @@ test('with bp-inventory stopped the saga cancels the order and no pickup place s
     await expect.poll(remaining, { timeout: 5000 }).toBe(before);
   } finally {
     await startContainer('bp-platform-inventory-1');
+    await expect.poll(async () => (await api(staff, 'GET', '/stock')).status, { timeout: 90_000 }).toBe(200);
     await clean(staff, dish);
   }
 });

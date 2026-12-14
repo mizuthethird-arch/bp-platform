@@ -40,6 +40,15 @@ https://bp.localhost {
 		reverse_proxy seaweedfs:8333
 	}
 
+	@public {
+		path / /carta* /hoy* /visitanos* /gl /gl/* /p/*
+		not header Upgrade websocket
+		not header Accept *text/x-vite-ping*
+	}
+	handle @public {
+		reverse_proxy public-site:80
+	}
+
 	handle {
 		reverse_proxy panel:5173
 	}
@@ -78,6 +87,15 @@ https://{$LAN_HOST:bar.bp.invalid} {
 	handle_path /media/* {
 		rewrite * /bp-media{uri}
 		reverse_proxy seaweedfs:8333
+	}
+
+	@public {
+		path / /carta* /hoy* /visitanos* /gl /gl/* /p/*
+		not header Upgrade websocket
+		not header Accept *text/x-vite-ping*
+	}
+	handle @public {
+		reverse_proxy public-site:80
 	}
 
 	handle {
