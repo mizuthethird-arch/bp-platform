@@ -35,14 +35,18 @@ describe('the public site in compose.yaml', () => {
 
 describe('Caddy routes the public pages and leaves the panel alone', () => {
   it('sends the four pages, the Galician copies and the site assets to the public site', () => {
-    expect(bp).toMatch(/@public path \/ \/carta\* \/hoy\* \/visitanos\* \/gl \/gl\/\* \/p\/\*/);
+    expect(bp).toMatch(/@public \{\s*path \/ \/carta\* \/hoy\* \/visitanos\* \/gl \/gl\/\* \/p\/\*/);
     expect(bp).toContain('reverse_proxy public-site:80');
+  });
+
+  it('leaves the websocket of the panel dev server (its hot reload also uses /) to the panel', () => {
+    expect(bp.match(/@public \{[^}]*\}/s)?.[0]).toContain('not header Upgrade websocket');
   });
 
   it('keeps the API first and everything else, panel, console and login, on the panel', () => {
     expect(bp.indexOf('handle /api/v1/*')).toBeLessThan(bp.indexOf('handle @public'));
     expect(bp.indexOf('handle @public')).toBeLessThan(bp.lastIndexOf('reverse_proxy panel:5173'));
-    for (const path of ['/dashboard', '/console', '/login']) expect(bp.match(/@public path [^\n]*/)?.[0]).not.toContain(path);
+    for (const path of ['/dashboard', '/console', '/login']) expect(bp.match(/@public \{[^}]*\}/s)?.[0]).not.toContain(path);
   });
 });
 

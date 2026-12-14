@@ -40,7 +40,10 @@ https://bp.localhost {
 		reverse_proxy seaweedfs:8333
 	}
 
-	@public path / /carta* /hoy* /visitanos* /gl /gl/* /p/*
+	@public {
+		path / /carta* /hoy* /visitanos* /gl /gl/* /p/*
+		not header Upgrade websocket
+	}
 	handle @public {
 		reverse_proxy public-site:80
 	}
@@ -85,7 +88,10 @@ https://{$LAN_HOST:bar.bp.invalid} {
 		reverse_proxy seaweedfs:8333
 	}
 
-	@public path / /carta* /hoy* /visitanos* /gl /gl/* /p/*
+	@public {
+		path / /carta* /hoy* /visitanos* /gl /gl/* /p/*
+		not header Upgrade websocket
+	}
 	handle @public {
 		reverse_proxy public-site:80
 	}
