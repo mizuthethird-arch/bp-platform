@@ -32,6 +32,13 @@ routes:
 # stream: the tracking events (GET /orders/{id}/events) stay open past the upstream timeout.
   - { prefix: /orders, upstream: ordering, auth: pub, methods: [GET], stream: true }
   - { prefix: /me/orders, upstream: ordering, auth: customer }
+  # Customer sign-in, the profile and the choices of a customer account.
+  - { prefix: /auth, upstream: identity, auth: pub }
+  - { prefix: /me, upstream: identity, auth: customer, exact: true }
+  - { prefix: /me/sessions, upstream: identity, auth: customer }
+  - { prefix: /me/email/confirm, upstream: identity, auth: pub, exact: true, methods: [POST] }
+  - { prefix: /me/preferences, upstream: customers, auth: customer }
+  - { prefix: /me/consents, upstream: customers, auth: customer }
   - { prefix: /orders, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /orders/quote, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /pickup-slots, upstream: ordering, auth: pub, methods: [GET] }
