@@ -80,7 +80,7 @@ async function waitForSaga(id: string, status: string): Promise<RowDataPacket> {
   throw new Error(`saga of ${id} did not reach ${status}`);
 }
 
-/** Publishes a stock.reserved reply as bp-inventory would. */
+/** Publishes a stock.reserved reply as bp-inventory would. The real service is stopped while this suite runs, so only these replies answer. */
 async function replyStock(orderId: string, ok: boolean): Promise<void> {
   const envelope = {
     id: randomUUID(),
@@ -104,6 +104,7 @@ async function replyStock(orderId: string, ok: boolean): Promise<void> {
 }
 
 beforeAll(async () => {
+  execFileSync('docker', ['compose', 'stop', 'inventory']);
   runOrdering('on');
   const menu = JSON.parse(call('GET', '/api/v1/menu').body) as {
     categories: { items: { is_available: boolean; variants: { id: string }[] }[] }[];
@@ -120,7 +121,8 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await db.end();
-  runOrdering('off');
+  runOrdering('on');
+  execFileSync('docker', ['compose', 'up', '-d', '--no-deps', '--wait', 'inventory']);
 }, 180_000);
 
 describe('the order saga in the running platform', () => {

@@ -606,7 +606,7 @@ services:
       network: ${BUILD_NETWORK:-default}
     env_file: env/ordering.env
     environment:
-      INVENTORY_RESERVE: ${INVENTORY_RESERVE:-off}
+      INVENTORY_RESERVE: ${INVENTORY_RESERVE:-on}
     volumes:
       - ../bp-ordering/src:/app/src
     secrets:
