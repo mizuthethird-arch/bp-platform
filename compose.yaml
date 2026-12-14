@@ -1438,6 +1438,7 @@ services:
       - ./:/work
       - e2e-node-modules:/work/node_modules
       - caddy-data:/caddy-data:ro
+      - /var/run/docker.sock:/var/run/docker.sock
     command: ["sh", "e2e/run.sh"]
     depends_on:
       caddy:
