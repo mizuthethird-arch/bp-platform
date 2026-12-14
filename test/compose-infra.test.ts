@@ -29,9 +29,9 @@ describe('compose.yaml infra', () => {
     expect(images).toMatch(/caddy:2/);
   });
 
-  it('binds every published port to 127.0.0.1', () => {
+  it('binds every published port to 127.0.0.1, except Caddy, which the owner may open to the bar Wi-Fi with LAN_BIND', () => {
     for (const [name, service] of Object.entries(compose.services)) {
-      for (const port of service.ports ?? []) expect(port, name).toMatch(/^127\.0\.0\.1:/);
+      for (const port of service.ports ?? []) expect(port, name).toMatch(name === 'caddy' ? /^\$\{LAN_BIND:-127\.0\.0\.1\}:/ : /^127\.0\.0\.1:/);
     }
   });
 

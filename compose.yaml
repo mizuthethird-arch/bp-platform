@@ -12,9 +12,10 @@ services:
     image: caddy:2
     environment:
       PANEL_MODE: ${PANEL_MODE:-dev}
+      LAN_HOST: ${LAN_HOST:-bar.bp.invalid}
     ports:
-      - "127.0.0.1:80:80"
-      - "127.0.0.1:443:443"
+      - "${LAN_BIND:-127.0.0.1}:80:80"
+      - "${LAN_BIND:-127.0.0.1}:443:443"
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
@@ -338,6 +339,8 @@ services:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
     env_file: env/gateway.env
+    environment:
+      CSRF_ALLOWED_ORIGINS: https://bp.localhost${LAN_HOST:+,https://${LAN_HOST}}
     volumes:
       - ../bp-gateway/src:/app/src
       - ./gateway/routes.yaml:/app/routes.yaml:ro
@@ -399,6 +402,9 @@ services:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
     env_file: env/identity.env
+    environment:
+      CSRF_ALLOWED_ORIGINS: https://bp.localhost${LAN_HOST:+,https://${LAN_HOST}}
+      CORS_ORIGINS: https://bp.localhost${LAN_HOST:+,https://${LAN_HOST}}
     volumes:
       - ../bp-identity/src:/app/src
     secrets:
