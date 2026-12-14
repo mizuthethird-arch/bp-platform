@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { lastFreePickup } from './helpers/pickup.ts';
 import { publishEvent } from './helpers/rabbit.ts';
 import { ensureOpenShift } from './helpers/shift.ts';
 
@@ -52,11 +53,30 @@ async function openTicket(sala: Page): Promise<{ id: string; total: number }> {
   return { id, total: Number(added.body['total_cents']) };
 }
 
+/** Places a guest app order of one available dish and returns its id and total. */
+async function placeOrder(browser: Browser, owner: Page): Promise<{ id: string; total: number }> {
+  const guest = await (await browser.newContext()).newPage();
+  await guest.goto('/');
+  const menu = (await api(guest, 'GET', '/menu')).body['categories'] as {
+    items: { is_available: boolean; variants: { id: string }[] }[];
+  }[];
+  const variant = menu.flatMap((category) => category.items).find((item) => item.is_available)?.variants[0]?.id;
+  const pickup = await lastFreePickup((path) => api(guest, 'GET', path));
+  expect((await api(owner, 'DELETE', '/venue/pause')).status).toBe(200);
+  const placed = await api(guest, 'POST', '/orders', {
+    items: [{ variant_id: String(variant), qty: 1 }],
+    pickup: String(pickup),
+    customer_name: `Cancelado ${randomUUID().slice(0, 6)}`,
+  });
+  expect(placed.status).toBe(201);
+  return { id: String(placed.body['id']), total: Number(placed.body['total_cents']) };
+}
+
 test('a cancelled order cannot be charged, split or comped', async ({ browser }) => {
   const sala = await staff(browser, SALA);
   const owner = await staff(browser, OWNER);
-  const { id, total } = await openTicket(sala);
-  expect((await api(owner, 'POST', `/orders/${id}/status`, { to: 'cancelled' })).status).toBe(200);
+  const { id, total } = await placeOrder(browser, owner);
+  expect((await api(owner, 'POST', `/orders/${id}/cancel`, { reason: 'e2e T139' })).status).toBe(200);
 
   const pay = await api(sala, 'POST', `/orders/${id}/payments`, { method: 'cash', amount_cents: total });
   expect(pay.status).toBe(409);
