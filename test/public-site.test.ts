@@ -75,3 +75,13 @@ describe('make public-build', () => {
     expect(makefile).toContain('bash scripts/platform.sh public-build');
   });
 });
+
+describe('the CI job builds the public site after the seed', () => {
+  const workflow = readFileSync('.github/workflows/e2e.yml', 'utf8');
+
+  it('clones bp-public-pwa and runs make public-build after make seed and before the specs', () => {
+    expect(workflow).toContain('bp-public-pwa');
+    expect(workflow.indexOf('run: make seed')).toBeLessThan(workflow.indexOf('run: make public-build'));
+    expect(workflow.indexOf('run: make public-build')).toBeLessThan(workflow.indexOf('run: make e2e'));
+  });
+});

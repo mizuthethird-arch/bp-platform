@@ -53,6 +53,8 @@ jobs:
           done
       - run: make up
       - run: make seed
+      - name: Build and start the public site from the seeded menu
+        run: make public-build
       - run: make e2e
       - name: Lighthouse on the public site
         run: bash scripts/lighthouse.sh

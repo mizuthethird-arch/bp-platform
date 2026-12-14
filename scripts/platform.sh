@@ -6,7 +6,7 @@ export MSYS_NO_PATHCONV=1
 export COMPOSE_PARALLEL_LIMIT="${COMPOSE_PARALLEL_LIMIT:-2}"
 
 REPOS="${BP_REPOS_DIR:-..}"
-INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs mailpit oauth wiremock payments-sim push-sink printer-sim lgtm verdaccio legacy-migrate legacy panel public-site"
+INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs mailpit oauth wiremock payments-sim push-sink printer-sim lgtm verdaccio legacy-migrate legacy panel"
 FULL_MOCKS="stripe-mock"
 CORE="gateway identity venue realtime catalog ordering payments reports notify customers content ops inventory"
 FULL="fiscal growth booking staffing hardware channels intel procurement"
@@ -92,7 +92,7 @@ case "$target" in
     ;;
   trust-ca) trust_ca ;;
   export-ca) export_ca ;;
-  public-build) run docker compose --profile core up -d --force-recreate --wait public-build public-site ;;
+  public-build) run docker compose --profile core up -d --force-recreate --wait public-site ;;
   secrets) run bash scripts/secrets.sh ;;
   test-platform)
     run env CI=true pnpm install --frozen-lockfile
