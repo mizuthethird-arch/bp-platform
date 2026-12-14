@@ -131,6 +131,8 @@ test('adding a dish fills the cart button, and a pause blocks the buttons until 
     await expect(page.locator('button[data-add]:not([disabled])').first()).toBeVisible({ timeout: 8000 });
   } finally {
     await call(staff, 'DELETE', '/venue/pause');
-    await call(staff, 'PUT', '/venue/hours', week(before.body['days']));
+    const original = (before.body['weekly'] as Record<string, unknown>[]).map(({ past_midnight: _past, ...day }) => day);
+    const restored = await call(staff, 'PUT', '/venue/hours', week(original));
+    expect(restored.status).toBe(200);
   }
 });
