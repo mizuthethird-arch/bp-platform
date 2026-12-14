@@ -22,7 +22,7 @@ async function listen(status: number, seen: string[]): Promise<void> {
 
 afterEach(async () => {
   delete process.env.DOCKER_SOCKET;
-  await new Promise((resolve) => server?.close(resolve));
+  if (server) await new Promise((resolve) => server?.close(resolve));
   server = undefined;
   rmSync(folder, { recursive: true, force: true });
 });
