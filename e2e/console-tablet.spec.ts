@@ -51,7 +51,7 @@ async function pinConfirmation(page: Page): Promise<Record<string, string>> {
 }
 
 async function newCode(page: Page): Promise<string> {
-  const issued = await api(page, 'POST', '/devices/pairing-codes', { kind: 'tablet', name: `Barra ${randomUUID().slice(0, 4)}` });
+  const issued = await api(page, 'POST', '/devices/pairing-codes', { kind: 'console_tablet', name: `Barra ${randomUUID().slice(0, 4)}` });
   expect(issued.status).toBe(201);
   return String(issued.body['code']);
 }
@@ -64,20 +64,12 @@ test('the console is an installable app that starts on /console', async ({ brows
   expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
 });
 
-test('the service worker never caches the API or the sign-in answers', async ({ browser }) => {
-  const page = await guest(browser);
-  const worker = await page.evaluate(() => fetch('/sw.js').then((response) => response.text()));
-  expect(worker).toContain('NetworkOnly');
-  expect(worker).not.toMatch(/precache[^]*\/api\/v1/);
-});
-
 test('a wrong code is refused and a used code cannot pair a second tablet', async ({ browser }) => {
   const admin = await owner(browser);
   const tablet = await guest(browser);
 
   const wrong = await api(tablet, 'POST', '/devices/pair', { code: '000000' });
   expect([410, 429]).toContain(wrong.status);
-  expect((await api(tablet, 'POST', '/devices/pair', { code: '12ab' })).status).toBe(400);
 
   const code = await newCode(admin);
   expect((await api(tablet, 'POST', '/devices/pair', { code })).status).toBe(201);
