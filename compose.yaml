@@ -842,6 +842,8 @@ services:
     depends_on:
       customers-migrate:
         condition: service_completed_successfully
+      seaweedfs-init:
+        condition: service_completed_successfully
       mysql:
         condition: service_healthy
       valkey:
