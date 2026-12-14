@@ -38,8 +38,15 @@ describe('customers at the gateway', () => {
     expect(table.upstreams['customers']).toEqual({ url: 'http://customers:3000', prefix: '/api/v1' });
   });
 
-  it('keeps the customer list staff-only', () => {
+  it('keeps the customer list staff-only and the choices, consents and data requests behind their own sign-in', () => {
     const routes = table.routes.filter((route) => route.upstream === 'customers');
-    expect(routes).toEqual([{ prefix: '/customers', upstream: 'customers', auth: 'staff' }]);
+    expect(routes).toEqual([
+      { prefix: '/me/preferences', upstream: 'customers', auth: 'customer' },
+      { prefix: '/me/consents', upstream: 'customers', auth: 'customer' },
+      { prefix: '/me/data-export', upstream: 'customers', auth: 'customer', exact: true, methods: ['POST'] },
+      { prefix: '/data-exports', upstream: 'customers', auth: 'pub', methods: ['GET'] },
+      { prefix: '/data-requests', upstream: 'customers', auth: 'staff' },
+      { prefix: '/customers', upstream: 'customers', auth: 'staff' },
+    ]);
   });
 });

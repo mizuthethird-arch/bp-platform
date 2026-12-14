@@ -420,6 +420,8 @@ services:
       - service_client_secret_ordering
       - service_client_secret_reports
       - service_client_secret_payments
+      - service_client_secret_customers
+      - service_client_secret_identity
     depends_on:
       identity-migrate:
         condition: service_completed_successfully
@@ -836,8 +838,11 @@ services:
       - source: db_migrator_password_customers
         target: db_migrator_password
       - gateway_internal_key
+      - service_client_secret_customers
     depends_on:
       customers-migrate:
+        condition: service_completed_successfully
+      seaweedfs-init:
         condition: service_completed_successfully
       mysql:
         condition: service_healthy
@@ -1434,6 +1439,8 @@ services:
       OPS_DB_PASSWORD_FILE: /work/secrets/db_password_ops.txt
       PAYMENTS_DB_HOST: mysql
       PAYMENTS_DB_PASSWORD_FILE: /work/secrets/db_password_payments.txt
+      CUSTOMERS_DB_HOST: mysql
+      CUSTOMERS_DB_PASSWORD_FILE: /work/secrets/db_password_customers.txt
     volumes:
       - ./:/work
       - e2e-node-modules:/work/node_modules
@@ -1490,6 +1497,10 @@ secrets:
     file: ./secrets/service_client_secret_reports.txt
   service_client_secret_payments:
     file: ./secrets/service_client_secret_payments.txt
+  service_client_secret_customers:
+    file: ./secrets/service_client_secret_customers.txt
+  service_client_secret_identity:
+    file: ./secrets/service_client_secret_identity.txt
   vapid_public_key:
     file: ./secrets/vapid_public_key.txt
   vapid_private_key:
