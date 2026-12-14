@@ -59,6 +59,11 @@ describe('nginx for the public site', () => {
     expect(nginx).toContain('try_files $uri $uri/index.html =404;');
   });
 
+  it('compresses text, so a phone downloads less', () => {
+    expect(nginx).toContain('gzip on;');
+    expect(nginx).toMatch(/gzip_types[^;]*application\/javascript/);
+  });
+
   it('keeps the hashed-less assets short-lived', () => {
     expect(nginx).toMatch(/location \/p\/ \{[^}]*expires 5m;/s);
   });
