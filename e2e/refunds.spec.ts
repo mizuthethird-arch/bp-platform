@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { lastFreePickup } from './helpers/pickup.ts';
+import { ensureOpenShift } from './helpers/shift.ts';
 
 const PASSWORD = 'Str0ng!Pass#1';
 const OWNER = 'encargado@example.com';
@@ -38,6 +39,7 @@ async function staff(browser: Browser, email: string): Promise<Page> {
   const page = await guest(browser);
   const login = await api(page, 'POST', '/staff/auth/login', { email, password: PASSWORD, remember_device: false });
   expect(login.status).toBe(200);
+  if (email === OWNER) await ensureOpenShift(page);
   return page;
 }
 

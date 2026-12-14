@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { ensureOpenShift } from "./helpers/shift.ts";
 
 const PASSWORD = "Str0ng!Pass#1";
 const OWNER = "encargado@example.com";
@@ -52,6 +53,7 @@ async function staff(browser: Browser, email: string): Promise<Page> {
       })
     ).status,
   ).toBe(200);
+  if (email === OWNER) await ensureOpenShift(page);
   return page;
 }
 

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { lastFreePickup } from './helpers/pickup.ts';
+import { ensureOpenShift } from './helpers/shift.ts';
 
 const PASSWORD = 'Str0ng!Pass#1';
 const OWNER = 'encargado@example.com';
@@ -38,6 +39,7 @@ async function staff(browser: Browser, email: string): Promise<Page> {
   const page = await guest(browser);
   const login = await api(page, 'POST', '/staff/auth/login', { email, password: PASSWORD, remember_device: false });
   expect(login.status).toBe(200);
+  if (email === OWNER) await ensureOpenShift(page);
   return page;
 }
 
@@ -213,7 +215,7 @@ test('the console charges an order in parts: split, charge each part, bill settl
   }
   await expect(dialog.getByText('Cuenta cobrada.')).toBeVisible();
   await owner.screenshot({ path: 'e2e/artifacts/split-settled.png' });
-  await dialog.getByRole('button', { name: 'Cerrar' }).click();
+  await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
   await expect(dialog).toHaveCount(0);
 });
 
@@ -228,7 +230,7 @@ test('the console gives an invitación only to the owner', async ({ browser }) =
   await salaCard.getByRole('button', { name: /^Cobrar/ }).click();
   await expect(sala.getByRole('button', { name: 'Dividir la cuenta' })).toBeVisible();
   await expect(sala.getByRole('button', { name: 'Invitación o descuento' })).toHaveCount(0);
-  await sala.getByRole('button', { name: 'Cerrar' }).click();
+  await sala.getByRole('button', { name: 'Cerrar', exact: true }).click();
 
   const owner = await staff(browser, OWNER);
   await owner.goto('/console');
