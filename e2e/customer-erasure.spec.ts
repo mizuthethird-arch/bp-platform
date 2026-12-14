@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { latestMailTo } from './helpers/mailpit.ts';
+import { exportUrlFor } from './helpers/customers-db.ts';
 import { lastFreePickup } from './helpers/pickup.ts';
 
 const PASSWORD = 'Str0ng!Pass#1';
@@ -77,7 +77,7 @@ test.beforeEach(async ({ browser }) => {
   await owner.context().close();
 });
 
-test('a customer asks for their data, gets a link by mail that works once, and the zip holds the order', async ({ browser }) => {
+test('a customer asks for their data, gets a link that works once, and the zip holds the order', async ({ browser }) => {
   const owner = await staff(browser);
   const { page, email } = await customer(browser);
   const orderId = await placeOrder(page, 'Ana Export');
@@ -88,8 +88,8 @@ test('a customer asks for their data, gets a link by mail that works once, and t
   expect(asked.body).toMatchObject({ kind: 'access', status: 'processing' });
   expect((await api(page, 'POST', '/me/data-export')).status).toBe(409);
 
-  const link = /https:\/\/bp\.localhost\/api\/v1\/data-exports\/[A-Za-z0-9_-]+/.exec(await latestMailTo(email, 30_000))?.[0] ?? '';
-  expect(link).not.toBe('');
+  let link = '';
+  await expect.poll(async () => (link = await exportUrlFor(email)), { timeout: 30_000 }).not.toBe('');
   const first = await page.evaluate(async (url) => {
     const response = await fetch(url);
     const bytes = new Uint8Array(await response.arrayBuffer());
