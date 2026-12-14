@@ -6,7 +6,7 @@ const OWNER = { email: 'encargado@example.com', password: 'Str0ng!Pass#1' };
 const SIGN_IN_TIMEOUT = 15_000;
 
 async function openLogin(page: Page) {
-  await page.goto('/');
+  await page.goto('/login');
   await expect(page.getByRole('heading', { level: 1, name: 'Acceso del equipo' })).toBeVisible();
   await page.waitForLoadState('networkidle');
 }

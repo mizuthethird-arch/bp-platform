@@ -63,7 +63,7 @@ const pauseButton = (page: Page) => page.getByRole('button', { name: 'Pausar ped
 const resumeButton = (page: Page) => page.getByRole('button', { name: 'Reanudar pedidos' }).first();
 
 test('the owner signs in and sees the open badge and the two groups of hours', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/login');
   await page.waitForLoadState('networkidle');
   await page.getByRole('button', { name: 'Continuar con correo' }).click();
   await page.getByLabel('Correo electrónico').fill(OWNER);
