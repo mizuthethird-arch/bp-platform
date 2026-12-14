@@ -43,6 +43,10 @@ describe('Caddy routes the public pages and leaves the panel alone', () => {
     expect(bp.match(/@public \{[^}]*\}/s)?.[0]).toContain('not header Upgrade websocket');
   });
 
+  it('leaves the ping that the Vite client sends to / after a lost connection to the panel, or the panel reloads itself', () => {
+    expect(bp.match(/@public \{[^}]*\}/s)?.[0]).toContain('not header Accept *text/x-vite-ping*');
+  });
+
   it('keeps the API first and everything else, panel, console and login, on the panel', () => {
     expect(bp.indexOf('handle /api/v1/*')).toBeLessThan(bp.indexOf('handle @public'));
     expect(bp.indexOf('handle @public')).toBeLessThan(bp.lastIndexOf('reverse_proxy panel:5173'));

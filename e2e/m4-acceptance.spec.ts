@@ -93,7 +93,7 @@ test('M4: a new app order shows on the tablet within 1 s with sound, is collecte
   await card.getByRole('button', { name: /^Marcar listo/ }).click();
   await card.getByRole('button', { name: /^Entregado/ }).click();
   await expect(card).toHaveCount(0);
-  expect((await api(staff, 'GET', `/orders/${order.id}`)).body['status']).toBe('collected');
+  await expect.poll(async () => (await api(staff, 'GET', `/orders/${order.id}`)).body['status']).toBe('collected');
 
   const paid = await api(staff, 'POST', `/orders/${order.id}/payments`, { method: 'cash', amount_cents: order.total }, { 'Idempotency-Key': randomUUID() });
   expect(paid.status).toBe(201);

@@ -43,6 +43,7 @@ https://bp.localhost {
 	@public {
 		path / /carta* /hoy* /visitanos* /gl /gl/* /p/*
 		not header Upgrade websocket
+		not header Accept *text/x-vite-ping*
 	}
 	handle @public {
 		reverse_proxy public-site:80
@@ -91,6 +92,7 @@ https://{$LAN_HOST:bar.bp.invalid} {
 	@public {
 		path / /carta* /hoy* /visitanos* /gl /gl/* /p/*
 		not header Upgrade websocket
+		not header Accept *text/x-vite-ping*
 	}
 	handle @public {
 		reverse_proxy public-site:80
