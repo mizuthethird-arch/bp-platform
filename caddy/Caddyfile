@@ -1,3 +1,7 @@
+{
+	default_sni {$LAN_HOST:bar.bp.invalid}
+}
+
 https://bp.localhost {
 	tls internal
 

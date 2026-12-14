@@ -12,6 +12,7 @@ services:
     image: caddy:2
     environment:
       PANEL_MODE: ${PANEL_MODE:-dev}
+      LAN_HOST: ${LAN_HOST:-bar.bp.invalid}
     ports:
       - "${LAN_BIND:-127.0.0.1}:80:80"
       - "${LAN_BIND:-127.0.0.1}:443:443"

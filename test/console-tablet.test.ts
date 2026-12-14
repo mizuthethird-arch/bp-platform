@@ -12,6 +12,10 @@ const compose = parse(readFileSync('compose.yaml', 'utf8')) as {
 const lanBlock = caddyfile.split(/^(?=https:\/\/)/m).find((part) => part.startsWith('https://{$LAN_HOST')) ?? '';
 
 describe('the bar Wi-Fi address in the Caddyfile', () => {
+  it('answers a client that sends an IP address and no name with the LAN certificate', () => {
+    expect(caddyfile).toMatch(/^\{\s+default_sni \{\$LAN_HOST:bar\.bp\.invalid\}\s+\}/);
+  });
+
   it('serves the panel on LAN_HOST with the internal CA', () => {
     expect(lanBlock).toContain('tls internal');
     expect(lanBlock).toContain('reverse_proxy panel:5173');
@@ -36,6 +40,10 @@ describe('the bar Wi-Fi address in the Caddyfile', () => {
 describe('the LAN in compose', () => {
   it('publishes Caddy on LAN_BIND, which stays on loopback unless the owner opens it', () => {
     expect(compose.services.caddy?.ports).toEqual(['${LAN_BIND:-127.0.0.1}:80:80', '${LAN_BIND:-127.0.0.1}:443:443']);
+  });
+
+  it('hands LAN_HOST to Caddy, with a name that never resolves when it is unset', () => {
+    expect(compose.services.caddy?.environment?.LAN_HOST).toBe('${LAN_HOST:-bar.bp.invalid}');
   });
 
   it.each(['gateway', 'identity'])('lets %s accept the LAN origin only when LAN_HOST is set', (name) => {
