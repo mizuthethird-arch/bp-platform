@@ -56,7 +56,8 @@ test('a guest orders from the carta, pays at pickup and the order reaches the st
     await expect(page.locator('.sum.tot')).toContainText('€');
     await page.getByLabel('Nombre').fill('T155 Ana');
     await page.getByRole('button', { name: 'Hacer el pedido' }).click();
-    await expect(page.getByRole('heading', { name: 'Pedido hecho' })).toBeVisible();
+    await expect(page).toHaveURL(/\/pedido\?id=[^#]+#[0-9a-f]{32}$/);
+    await expect(page.locator('.bignum')).toHaveText(/^\d+$/);
     const number = (await page.locator('.bignum').textContent())?.trim() ?? '';
     expect(number).toMatch(/^\d+$/);
     expect(await page.evaluate(() => sessionStorage.getItem('bp-cart'))).toBeNull();
