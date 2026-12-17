@@ -49,6 +49,13 @@ function call(
   );
 }
 
+const GATEWAY_RATE_WINDOW_MS = 61_000;
+
+test.afterAll(async () => {
+  test.setTimeout(GATEWAY_RATE_WINDOW_MS + 10_000);
+  await new Promise((resolve) => setTimeout(resolve, GATEWAY_RATE_WINDOW_MS));
+});
+
 async function signIn(browser: Browser, email: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await page.goto("/");
