@@ -30,6 +30,13 @@ describe('order tracking in Caddy', () => {
     expect(site(name)).toMatch(/handle \/api\/v1\/orders\/\*\/events \{\s+reverse_proxy gateway:3000 \{\s+flush_interval -1/);
   });
 
+  it.each(['https://bp.localhost', 'https://{$LAN_HOST:bar.bp.invalid}'])(
+    'serves the prerendered tracking page on %s',
+    (name) => {
+      expect(site(name)).toMatch(/@public \{\s+path [^\n]* \/pedido\* /);
+    },
+  );
+
   it('serves the public app on pedir.bp.localhost', () => {
     expect(site('https://pedir.bp.localhost')).toContain('reverse_proxy public-pwa:5173');
   });
