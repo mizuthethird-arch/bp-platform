@@ -16,8 +16,8 @@ importers:
         specifier: ^3.1175.0
         version: 3.1175.0
       '@barpraza/testing':
-        specifier: 0.5.56
-        version: 0.5.56(@types/node@26.6.6)(bare-buffer@3.7.3)
+        specifier: 0.5.57
+        version: 0.5.57(@types/node@26.6.6)(bare-buffer@3.7.3)
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
@@ -143,15 +143,15 @@ packages:
   '@balena/dockerignore@1.0.2':
     resolution: {integrity: sha512-wMue2Sy4GAVTk6Ic4tJVcnfdau+gx2EnG7S+uAEe+TWJFqE4YoWN4/H8MSLj4eYJKxGg26lZwboEniNiNwZQ6Q==}
 
-  '@barpraza/contracts@0.54.0':
-    resolution: {integrity: sha512-ybi2MNRrlohhKpbcfGFhovhmY9fLG0LdWwF0coNS/r8ze0TmfBMLOJZYYRppCoNMGiNFbSpGQ7lacfE9hww1pA==}
+  '@barpraza/contracts@0.54.1':
+    resolution: {integrity: sha512-8OAARMMdIs5+ZPasAqXTZBZXS4M+ha5Lq5S7NaSC0I9ivupxpj1qesI2DovDIJ6LQvMjg+rpI2iE4UWrVmOYmw==}
 
-  '@barpraza/service-kit@0.11.42':
-    resolution: {integrity: sha512-NmwYBwGka3L7kNmzHb9y3M/hF3MMI+Efgg+8zq2Y6A/rcaQm8gHdYRmIzmHJ35RzS4pVQ2tpI9V2w5M1hI6Hlw==}
+  '@barpraza/service-kit@0.11.43':
+    resolution: {integrity: sha512-htLKMGcXkG8vymHAOHuQnm6x02iofs/wPdHHibagIb1q3bSdarj2vIqzQHS9NxoTBYMdul3bIDfIUhM4bNHzHw==}
     hasBin: true
 
-  '@barpraza/testing@0.5.56':
-    resolution: {integrity: sha512-C1SceECDZdxpWG/5p/5gMHXqPxbh8DTIBe8287UpFysReaANJSRea5xW9Io8GfIXba9r2mo0quIQzUkiD9Av4Q==}
+  '@barpraza/testing@0.5.57':
+    resolution: {integrity: sha512-NHcsEyXDW5OsT/aIST0UK8fRiSA33RgTZbfMQN2ch3EdNfik3ix+9YzYEH3VJkFwUzyGuxa4s1Vu1VZbssRdtg==}
 
   '@bcoe/v8-coverage@1.0.2':
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
@@ -1912,13 +1912,13 @@ snapshots:
 
   '@balena/dockerignore@1.0.2': {}
 
-  '@barpraza/contracts@0.54.0':
+  '@barpraza/contracts@0.54.1':
     dependencies:
       zod: 4.6.7
 
-  '@barpraza/service-kit@0.11.42(@types/node@26.6.6)':
+  '@barpraza/service-kit@0.11.43(@types/node@26.6.6)':
     dependencies:
-      '@barpraza/contracts': 0.54.0
+      '@barpraza/contracts': 0.54.1
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/exporter-logs-otlp-http': 0.301.2(@opentelemetry/api@1.10.0)
       '@opentelemetry/exporter-metrics-otlp-http': 0.301.2(@opentelemetry/api@1.10.0)
@@ -1944,10 +1944,10 @@ snapshots:
       - '@types/node'
       - supports-color
 
-  '@barpraza/testing@0.5.56(@types/node@26.6.6)(bare-buffer@3.7.3)':
+  '@barpraza/testing@0.5.57(@types/node@26.6.6)(bare-buffer@3.7.3)':
     dependencies:
-      '@barpraza/contracts': 0.54.0
-      '@barpraza/service-kit': 0.11.42(@types/node@26.6.6)
+      '@barpraza/contracts': 0.54.1
+      '@barpraza/service-kit': 0.11.43(@types/node@26.6.6)
       '@testcontainers/mysql': 12.2.2(bare-buffer@3.7.3)
       '@testcontainers/rabbitmq': 12.2.2(bare-buffer@3.7.3)
       ajv: 8.20.0
