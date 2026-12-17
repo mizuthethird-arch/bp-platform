@@ -24,6 +24,12 @@ describe('caddy/Caddyfile', () => {
     for (const line of matchers) expect(line).toContain('/cuenta* /entrar* /auth/reset*');
   });
 
+  it('sends the legal pages to the prerendered public site in both site blocks', () => {
+    const matchers = caddyfile.match(/^\s*path \/ .*$/gm) ?? [];
+    expect(matchers).toHaveLength(2);
+    for (const line of matchers) expect(line).toContain('/privacidad* /aviso-legal* /cookies*');
+  });
+
   it('does not open the admin API to the Docker network', () => {
     expect(caddyfile).not.toContain('0.0.0.0');
   });
