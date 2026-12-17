@@ -35,7 +35,7 @@ describe('the public site in compose.yaml', () => {
 
 describe('Caddy routes the public pages and leaves the panel alone', () => {
   it('sends the four pages, the Galician copies and the site assets to the public site', () => {
-    expect(bp).toMatch(/@public \{\s*path \/ \/carta\* \/hoy\* \/visitanos\* \/gl \/gl\/\* \/p\/\*/);
+    expect(bp).toMatch(/@public \{\s*path \/ \/carta\* \/hoy\* \/visitanos\* \/pedir\* \/gl \/gl\/\* \/p\/\*/);
     expect(bp).toContain('reverse_proxy public-site:80');
   });
 
