@@ -19,6 +19,10 @@ services:
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
+    networks:
+      default:
+        aliases:
+          - oauth.bp.localhost
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:2019/config/"]
       interval: 5s
@@ -306,6 +310,8 @@ services:
     environment:
       CHOKIDAR_USEPOLLING: "true"
       API_URL: http://legacy:3000/
+      VITE_GOOGLE_AUTHORIZE_URL: https://oauth.bp.localhost/google/authorize
+      VITE_GOOGLE_CLIENT_ID: bp
     volumes:
       - ${PANEL_DIR:-../dashboard-frontend-bar-praza-project}:/app
       - panel-node-modules:/app/node_modules
@@ -437,8 +443,10 @@ services:
     environment:
       CSRF_ALLOWED_ORIGINS: https://bp.localhost${LAN_HOST:+,https://${LAN_HOST}}
       CORS_ORIGINS: https://bp.localhost${LAN_HOST:+,https://${LAN_HOST}}
+      NODE_EXTRA_CA_CERTS: /caddy-data/caddy/pki/authorities/local/root.crt
     volumes:
       - ../bp-identity/src:/app/src
+      - caddy-data:/caddy-data:ro
     secrets:
       - source: db_password_identity
         target: db_password
@@ -455,6 +463,8 @@ services:
       - service_client_secret_customers
       - service_client_secret_identity
     depends_on:
+      caddy:
+        condition: service_healthy
       identity-migrate:
         condition: service_completed_successfully
       mysql:

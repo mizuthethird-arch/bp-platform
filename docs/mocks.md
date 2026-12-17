@@ -35,7 +35,9 @@ Services send to `mailpit:1025` with no TLS and no login. Open the UI at `http:/
 
 ## mock-oauth2-server (Google)
 
-The issuer id is `google`. The mock builds the issuer URL from the host it is called on: `http://oauth:8080/google` inside the network and `http://127.0.0.1:8082/google` from the host. A service must use one of them for both discovery and token validation. A browser sign-in flow through Caddy is left to T046.
+The issuer id is `google`. The mock builds the issuer URL from the host it is called on: `http://oauth:8080/google` inside the network and `http://127.0.0.1:8082/google` from the host. A service must use one of them for both discovery and token validation. Caddy also serves it at `https://oauth.bp.localhost/google` for the browser sign-in. Identity uses that same URL as `GOOGLE_ISSUER`: Caddy has the network alias `oauth.bp.localhost` and identity trusts the Caddy root certificate through `NODE_EXTRA_CA_CERTS`, so the browser and identity see one issuer.
+
+To sign in with Google in the browser, the mock shows its own login form: type any user name, and in the claims box `{"email":"owner@barpraza.test","email_verified":true}` (or another seeded email).
 
 `mocks/oauth2/config.json` returns a token with `email_verified: true` for two users. The token request picks the user through `scope`:
 

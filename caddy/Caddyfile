@@ -154,3 +154,9 @@ https://printer.bp.localhost {
 
 	reverse_proxy printer-sim:4020
 }
+
+https://oauth.bp.localhost {
+	tls internal
+
+	reverse_proxy oauth:8080
+}
