@@ -48,6 +48,7 @@ function putTo(page: Page, url: string, base64: string) {
 
 test('the owner uploads an event image, uses it in an event and the public agenda shows it', async ({ browser }) => {
   const page = await signedIn(browser, 'encargado@example.com');
+  await page.goto('/console');
 
   const ticket = await api(page, 'POST', '/media/uploads', { content_type: 'image/png', bytes: 70 });
   expect(ticket.status).toBe(200);
@@ -80,6 +81,7 @@ test('the owner uploads an event image, uses it in an event and the public agend
 test('a visitor and a staff member without content.manage cannot ask for an upload', async ({ browser }) => {
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto('/');
+  await visitor.evaluate(() => fetch('/api/v1/staff/auth/csrf'));
   expect((await api(visitor, 'POST', '/media/uploads', { content_type: 'image/png', bytes: 70 })).status).toBe(401);
 
   const floor = await signedIn(browser, 'sala@example.com');
@@ -88,6 +90,7 @@ test('a visitor and a staff member without content.manage cannot ask for an uplo
 
 test('a file that is not an image is refused when confirmed', async ({ browser }) => {
   const page = await signedIn(browser, 'encargado@example.com');
+  await page.goto('/console');
   const ticket = await api(page, 'POST', '/media/uploads', { content_type: 'image/png', bytes: 20 });
   expect(await putTo(page, ticket.body.upload_url, btoa('this is not a picture'))).toBe(200);
   const refused = await api(page, 'POST', `/media/uploads/${ticket.body.media_id}/confirm`);
