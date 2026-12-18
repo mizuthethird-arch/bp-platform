@@ -68,6 +68,7 @@ routes:
   - { prefix: /announcements, upstream: content, auth: pub, methods: [GET] }
   - { prefix: /announcements, upstream: content, auth: staff }
   - { prefix: /content, upstream: content, auth: staff }
+  - { prefix: /media/uploads, upstream: content, auth: staff }
   # The customer list: staff with customers.view only; phone and email stay masked.
   - { prefix: /customers, upstream: customers, auth: staff }
   # Payments, bill and split of an order: staff with payments.collect. Comps need payments.comp. * stands for the order id.

@@ -142,6 +142,10 @@ describe('gateway/routes.yaml', () => {
     }
   });
 
+  it('sends the event image uploads and their confirmation to content, staff-only', () => {
+    expect(table.routes).toContainEqual({ prefix: '/media/uploads', upstream: 'content', auth: 'staff' });
+  });
+
   it('sends only the payments, bill, split and comps of an order, the refunds of a payment and the shifts to payments, staff-only, and keeps the rest of /orders on ordering', () => {
     expect(table.upstreams['payments']).toEqual({ url: 'http://payments:3000', prefix: '/api/v1' });
     const routes = table.routes.filter((route) => route.upstream === 'payments');
