@@ -35,6 +35,14 @@ function api(page: Page, method: string, path: string, body?: object) {
   );
 }
 
+/** Reads a path as the browser does, and answers the status and content type. */
+function read(page: Page, path: string) {
+  return page.evaluate(async (url) => {
+    const response = await fetch(url);
+    return { status: response.status, type: response.headers.get('content-type') ?? '' };
+  }, path);
+}
+
 /** Puts the bytes where the signed URL points, as the browser does, and answers the status. */
 function putTo(page: Page, url: string, base64: string) {
   return page.evaluate(
@@ -59,10 +67,10 @@ test('the owner uploads an event image, uses it in an event and the public agend
   expect(image.status).toBe(200);
   expect(image.body.url).toBe(`/media/content/${ticket.body.media_id}/1600.webp`);
 
-  const served = await page.request.get(image.body.url);
-  expect(served.status()).toBe(200);
-  expect(served.headers()['content-type']).toContain('image/webp');
-  expect((await page.request.get(`/media/content/${ticket.body.media_id}/original`)).status()).toBe(404);
+  const served = await read(page, image.body.url);
+  expect(served.status).toBe(200);
+  expect(served.type).toContain('image/webp');
+  expect((await read(page, `/media/content/${ticket.body.media_id}/original`)).status).toBe(404);
 
   const created = await api(page, 'POST', '/events', {
     title: 'Noite de música con imaxe',
@@ -72,8 +80,7 @@ test('the owner uploads an event image, uses it in an event and the public agend
     image_url: image.body.url,
   });
   expect(created.status).toBe(201);
-  const agenda = await page.request.get('/api/v1/events');
-  const events = (await agenda.json()) as { items: { id: string; image_url: string | null }[] };
+  const events = (await api(page, 'GET', '/events')).body as { items: { id: string; image_url: string | null }[] };
   expect(events.items.find((event) => event.id === created.body.id)?.image_url).toBe(image.body.url);
   expect((await api(page, 'DELETE', `/events/${created.body.id}`)).status).toBe(204);
 });
@@ -91,7 +98,7 @@ test('a visitor and a staff member without content.manage cannot ask for an uplo
 test('a file that is not an image is refused when confirmed', async ({ browser }) => {
   const page = await signedIn(browser, 'encargado@example.com');
   await page.goto('/console');
-  const ticket = await api(page, 'POST', '/media/uploads', { content_type: 'image/png', bytes: 20 });
+  const ticket = await api(page, 'POST', '/media/uploads', { content_type: 'image/png', bytes: 21 });
   expect(await putTo(page, ticket.body.upload_url, btoa('this is not a picture'))).toBe(200);
   const refused = await api(page, 'POST', `/media/uploads/${ticket.body.media_id}/confirm`);
   expect(refused.status).toBe(422);

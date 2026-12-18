@@ -115,7 +115,7 @@ test('adding a dish fills the cart button, and a pause blocks the buttons until 
   const staff = await owner(browser);
   const before = await call(staff, 'GET', '/venue/hours');
   const week = (days: object[]) => ({ days });
-  const openAllDay = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, is_open: true, opens_at: '00:00', closes_at: '23:59' }));
+  const openAllDay = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, is_open: true, opens_at: '06:00', closes_at: '05:59' }));
   expect((await call(staff, 'PUT', '/venue/hours', week(openAllDay))).status).toBe(200);
   try {
     await carta(page);
