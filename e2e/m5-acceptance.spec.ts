@@ -113,22 +113,6 @@ test('M5: the staff move a phone order on the console board', async ({ browser }
   });
 });
 
-test('M5: an account holder orders, repeats the order and finds it in the cart', async ({ browser }) => {
-  await withOpenBar(browser, async () => {
-    const page = await phone(browser);
-    await register(page, 'M5 Lucía');
-    await checkout(page, 'M5 Lucía');
-
-    await page.goto('/cuenta?v=pedidos');
-    await expect(page.locator('.list .line')).toHaveCount(1);
-    await page.getByRole('button', { name: 'Repetir' }).tap();
-    await expect(page.getByRole('status')).toContainText('Hemos puesto el pedido en tu carrito.');
-    const cart = await page.evaluate(() => JSON.parse(sessionStorage.getItem('bp-cart') ?? '[]') as unknown[]);
-    expect(cart).toHaveLength(1);
-    expect(await fitsTheScreen(page)).toBe(true);
-  });
-});
-
 test('M5: a paused venue refuses the order and the Galician checkout says so', async ({ browser }) => {
   await withOpenBar(browser, async (staff) => {
     const page = await phone(browser);
@@ -151,12 +135,21 @@ test('M5: a paused venue refuses the order and the Galician checkout says so', a
   });
 });
 
-test('M5: a customer deletes the account from the phone and the order loses the name', async ({ browser }) => {
+test('M5: an account holder orders, repeats the order, then deletes the account and the order loses the name', async ({ browser }) => {
   test.setTimeout(120_000);
   await withOpenBar(browser, async (staff) => {
     const page = await phone(browser);
     const email = await register(page, 'M5 Borrada');
     const id = await checkout(page, 'M5 Borrada');
+
+    await page.goto('/cuenta?v=pedidos');
+    await expect(page.locator('.list .line')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Repetir' }).tap();
+    await expect(page.getByRole('status')).toContainText('Hemos puesto el pedido en tu carrito.');
+    const cart = await page.evaluate(() => JSON.parse(sessionStorage.getItem('bp-cart') ?? '[]') as unknown[]);
+    expect(cart).toHaveLength(1);
+    expect(await fitsTheScreen(page)).toBe(true);
+
     for (const to of ['preparing', 'ready', 'collected']) {
       expect((await api(staff, 'POST', `/orders/${id}/status`, { to })).status).toBe(200);
     }
