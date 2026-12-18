@@ -43,6 +43,8 @@ jobs:
         run: |
           make secrets
           sudo chmod -R a+rX secrets mysql/init
+      - name: Let the whole suite share one client address
+        run: sed -i 's/^RATE_LIMIT_PER_MINUTE=.*/RATE_LIMIT_PER_MINUTE=3000/' env/gateway.env
       - name: Fill Verdaccio with the @barpraza packages
         env:
           GH_TOKEN: ${{ github.token }}

@@ -16,7 +16,7 @@ async function call(page: Page, method: string, path: string, body?: object): Pr
   );
 }
 
-const openAllDay = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, is_open: true, opens_at: '00:00', closes_at: '23:59' }));
+const openAllDay = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, is_open: true, opens_at: '06:00', closes_at: '05:59' }));
 
 async function withOpenBar(browser: Browser, run: () => Promise<void>): Promise<void> {
   const staff = await (await browser.newContext()).newPage();

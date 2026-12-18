@@ -22,7 +22,7 @@ async function owner(browser: Browser): Promise<Page> {
   return page;
 }
 
-const openAllDay = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, is_open: true, opens_at: '00:00', closes_at: '23:59' }));
+const openAllDay = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, is_open: true, opens_at: '06:00', closes_at: '05:59' }));
 
 async function withOpenBar(browser: Browser, run: (staff: Page) => Promise<void>): Promise<void> {
   const staff = await owner(browser);
