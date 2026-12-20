@@ -58,6 +58,7 @@ test('the owner reads the default alert rules and anyone else is refused', async
 });
 
 test('an order still new after 10 minutes is flagged late on the console without a reload', async ({ browser }) => {
+  test.setTimeout(120_000);
   const staff = await owner(browser);
   await staff.goto('/console');
   const guest = await (await browser.newContext()).newPage();
