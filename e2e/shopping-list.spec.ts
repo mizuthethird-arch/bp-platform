@@ -5,7 +5,7 @@ const PASSWORD = 'Str0ng!Pass#1';
 
 async function signedIn(browser: Browser, email: string): Promise<Page> {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
-  await page.goto('/');
+  await page.goto('/api/v1/menu');
   const status = await page.evaluate(
     async ([body]) => {
       await fetch('/api/v1/staff/auth/csrf');
@@ -95,7 +95,7 @@ test('floor staff are refused, a write needs the CSRF token and a shared read ne
   expect(status).toBe(403);
 
   const stranger = await (await browser.newContext()).newPage();
-  await stranger.goto('/');
+  await stranger.goto('/api/v1/menu');
   const answers = await stranger.evaluate(async () => [
     (await fetch('/api/v1/shopping-list')).status,
     (await fetch('/api/v1/share/never-created')).status,
