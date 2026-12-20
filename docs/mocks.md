@@ -11,6 +11,7 @@ Task: T022. Part 1 reaches every external provider through a port with `PROVIDER
 | oauth-google | `oauth` (mock-oauth2-server) | `http://oauth:8080/google` | `http://127.0.0.1:8082/google` | Discovery at `/google/.well-known/openid-configuration`, tokens at `/google/token` | `PROVIDER_OAUTH_GOOGLE` (`GOOGLE_ISSUER`) |
 | sms-whatsapp | `wiremock` | `http://wiremock:8080/sms-whatsapp/twilio` and `/sms-whatsapp/whatsapp` | `http://127.0.0.1:8081/sms-whatsapp/...` | `POST /__admin/requests/find` and `GET /__admin/requests` | `PROVIDER_SMS_WHATSAPP` |
 | aeat | `wiremock` | `http://wiremock:8080/aeat/wlpl/TIKE-CONT/ws/SistemaFacturacion/VerifactuSOAP` | same path on `127.0.0.1:8081` | `/__admin/requests` | `PROVIDER_AEAT` |
+| accounting | `wiremock` | `http://wiremock:8080/accounting/{holded,a3,quickbooks}` | `http://127.0.0.1:8081/accounting/...` | `/__admin/requests` | `ACCOUNTING_URL` |
 | aggregators | `wiremock` | `http://wiremock:8080/aggregators/{uber-eats,glovo,just-eat}` | `http://127.0.0.1:8081/aggregators/...` | `/__admin/requests` | `PROVIDER_AGGREGATORS` |
 | google-business | `wiremock` | `http://wiremock:8080/google-business` | `http://127.0.0.1:8081/google-business/...` | `/__admin/requests` | `PROVIDER_GOOGLE_BUSINESS` |
 | instagram | `wiremock` | `http://wiremock:8080/instagram` | `http://127.0.0.1:8081/instagram/...` | `/__admin/requests` | `PROVIDER_INSTAGRAM` |

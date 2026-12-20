@@ -24,7 +24,7 @@ describe('fiscal in compose.yaml', () => {
     expect(fiscal.healthcheck?.test.join(' ')).toContain('/readyz');
   });
 
-  it.each(['VENUE_ID', 'ISSUER_NIF', 'ISSUER_NAME', 'AEAT_URL', 'AEAT_QR_URL', 'SUBMIT_POLL_MS', 'JWKS_URL', 'JWT_ISSUER', 'CSRF_ALLOWED_ORIGINS'])(
+  it.each(['VENUE_ID', 'ISSUER_NIF', 'ISSUER_NAME', 'AEAT_URL', 'AEAT_QR_URL', 'ACCOUNTING_URL', 'SUBMIT_POLL_MS', 'JWKS_URL', 'JWT_ISSUER', 'CSRF_ALLOWED_ORIGINS'])(
     'sets %s',
     (name) => {
       expect(env).toMatch(new RegExp(`^${name}=.+`, 'm'));

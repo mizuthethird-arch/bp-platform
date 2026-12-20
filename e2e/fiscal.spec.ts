@@ -144,3 +144,52 @@ test('the invoice book and the records are for the owner, and every route needs 
   }, randomUUID());
   expect(noCsrf).toBe(403);
 });
+
+test('closing the shift lets the owner generate its Z report once, and a visitor cannot', async ({ browser }) => {
+  const owner = await staff(browser, OWNER);
+  const sala = await staff(browser, SALA);
+  const id = await collectedAndPaid(browser, owner, sala);
+  await expect.poll(async () => (await api(sala, 'POST', `/orders/${id}/invoice`, { kind: 'simplified' })).status).toBe(200);
+  const invoice = (await api(sala, 'POST', `/orders/${id}/invoice`, { kind: 'simplified' })).body;
+
+  const shift = (await api(owner, 'GET', '/shifts/current')).body['shift'];
+  expect(shift.status).toBe('open');
+  expect((await api(owner, 'POST', '/z-reports', { scope: 'shift', shift_id: shift.id })).body['error']['code']).toBe('period_not_closed');
+  expect((await api(owner, 'POST', `/shifts/${String(shift.id)}/close`, { counted_cash_cents: shift.expected_cash_cents })).status).toBe(200);
+
+  expect((await api(await guest(browser), 'POST', '/z-reports', { scope: 'shift', shift_id: shift.id })).status).toBe(401);
+  await expect.poll(async () => (await api(owner, 'POST', '/z-reports', { scope: 'shift', shift_id: shift.id })).status).toBe(200);
+  const report = (await api(owner, 'POST', '/z-reports', { scope: 'shift', shift_id: shift.id })).body;
+  expect(report).toMatchObject({ scope: 'shift', shift_id: shift.id, vat_lines: [{ vat_rate_bp: 1000 }] });
+  expect(report['invoice_count']).toBeGreaterThanOrEqual(1);
+  expect(report['total_cents']).toBeGreaterThanOrEqual(invoice['total_cents']);
+  expect(report['base_cents'] + report['vat_cents']).toBe(report['total_cents']);
+  expect(report['cash_cents']).toBeGreaterThanOrEqual(invoice['total_cents']);
+
+  const again = await api(owner, 'POST', '/z-reports', { scope: 'shift', shift_id: shift.id });
+  expect(again.body).toEqual(report);
+  expect((await api(owner, 'POST', '/z-reports', { scope: 'day', business_date: '2031-01-01' })).body['error']['code']).toBe('period_not_closed');
+  expect((await api(owner, 'POST', '/z-reports', { scope: 'week' })).status).toBe(422);
+});
+
+test('the owner exports a period to an accounting system, the mock can refuse it, and the same period is never sent twice', async ({ browser }) => {
+  await clearRequests();
+  const owner = await staff(browser, OWNER);
+  const sala = await staff(browser, SALA);
+  const day = `20${String(10 + Math.floor(Math.random() * 10))}-0${String(1 + Math.floor(Math.random() * 9))}-1${String(Math.floor(Math.random() * 10))}`;
+  const period = { target: 'holded', from: day, to: day };
+
+  expect((await api(sala, 'POST', '/accounting/exports', period)).status).toBe(403);
+  const sent = await api(owner, 'POST', '/accounting/exports', period);
+  expect(sent.status).toBe(200);
+  expect(sent.body).toMatchObject({ target: 'holded', from: day, to: day, status: 'sent', invoice_count: 0, total_cents: 0 });
+  const again = await api(owner, 'POST', '/accounting/exports', period);
+  expect(again.body['id']).toBe(sent.body['id']);
+  const received = (await requestsReceived('accounting')).filter((request) => request.url === '/accounting/holded' && request.body.includes(day));
+  expect(received).toHaveLength(1);
+
+  const refused = await api(owner, 'POST', '/accounting/exports', { target: 'a3', from: '1999-01-01', to: '1999-01-31' });
+  expect(refused.body).toMatchObject({ target: 'a3', status: 'failed' });
+  expect((await api(owner, 'POST', '/accounting/exports', { target: 'sage', from: day, to: day })).status).toBe(422);
+  expect((await api(owner, 'POST', '/accounting/exports', { target: 'a3', from: day, to: '2099-01-01' })).status).toBe(422);
+});

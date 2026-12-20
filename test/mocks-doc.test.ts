@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const MOCK_IDS = ['mail', 's3', 'oauth-google', 'sms-whatsapp', 'aeat', 'aggregators', 'google-business', 'instagram', 'weather', 'fixtures', 'ocr', 'claude-api', 'payments-sim', 'stripe-mock'];
+const MOCK_IDS = ['mail', 's3', 'oauth-google', 'sms-whatsapp', 'aeat', 'accounting', 'aggregators', 'google-business', 'instagram', 'weather', 'fixtures', 'ocr', 'claude-api', 'payments-sim', 'stripe-mock'];
 const doc = readFileSync('docs/mocks.md', 'utf8');
 
 describe('docs/mocks.md', () => {

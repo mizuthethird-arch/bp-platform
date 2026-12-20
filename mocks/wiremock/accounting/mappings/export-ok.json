@@ -1,0 +1,17 @@
+{
+  "name": "Accounting export accepted (Holded, A3, QuickBooks)",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPattern": "/accounting/(holded|a3|quickbooks)"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "status": "received"
+    }
+  }
+}
