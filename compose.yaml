@@ -144,6 +144,7 @@ services:
     volumes:
       - ./mocks/wiremock/sms-whatsapp/mappings:/home/wiremock/mappings/sms-whatsapp:ro
       - ./mocks/wiremock/aeat/mappings:/home/wiremock/mappings/aeat:ro
+      - ./mocks/wiremock/accounting/mappings:/home/wiremock/mappings/accounting:ro
       - ./mocks/wiremock/aggregators/mappings:/home/wiremock/mappings/aggregators:ro
       - ./mocks/wiremock/google-business/mappings:/home/wiremock/mappings/google-business:ro
       - ./mocks/wiremock/instagram/mappings:/home/wiremock/mappings/instagram:ro

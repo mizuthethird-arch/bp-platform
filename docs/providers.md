@@ -37,6 +37,7 @@ One row per mock id from the blueprint (`DETAIL.mocks`). "Dev task" is the Part 
 | oauth-google | bp-identity | `bp-identity: src/ports/oidc.ts` | `PROVIDER_OAUTH_GOOGLE` | mock-oauth2-server (issuer `google`) | Google OAuth 2.0 / OIDC (T345) | T046 | T345 |
 | sms-whatsapp | bp-notify (SMS), bp-channels (WhatsApp) | `SmsSender` and a WhatsApp sender, paths set in T257 and T243 | `PROVIDER_SMS_WHATSAPP` | WireMock `mocks/wiremock/sms-whatsapp` | Twilio or Meta WhatsApp Cloud API (T349) | T257, T243 | T349 |
 | aeat | bp-fiscal | `AeatClient`, path set in T220 | `PROVIDER_AEAT` | WireMock `mocks/wiremock/aeat` | AEAT Veri*factu preproduction, then production (T350, T351) | T220 | T350, T351 |
+| accounting | bp-fiscal | `AccountingClient`, path set in T221 | `ACCOUNTING_URL` | WireMock `mocks/wiremock/accounting` (a period that starts in 1999 answers 503) | Holded, A3 and QuickBooks APIs (to choose in P20) | T221 | P20 |
 | aggregators | bp-channels | aggregator client, path set in T250 | `PROVIDER_AGGREGATORS` | WireMock `mocks/wiremock/aggregators` | Glovo, Uber Eats and Just Eat partner APIs (T352) | T250 | T352 |
 | google-business | bp-venue (dev), bp-growth (P20) | `GoogleBusiness`, path set in T241 | `PROVIDER_GOOGLE_BUSINESS` | WireMock `mocks/wiremock/google-business` | Google Business Profile API (T353) | T241 | T353 |
 | instagram | bp-content (dev), bp-growth (P20) | `InstagramGraph`, path set in T258 | `PROVIDER_INSTAGRAM` | WireMock `mocks/wiremock/instagram` | Instagram Graph API (T354) | T258 | T354 |
