@@ -12,6 +12,7 @@ upstreams:
   payments: { url: http://payments:3000, prefix: /api/v1 }
   inventory: { url: http://inventory:3000, prefix: /api/v1 }
   notify: { url: http://notify:3000, prefix: /api/v1 }
+  fiscal: { url: http://fiscal:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
@@ -94,3 +95,8 @@ routes:
   - { prefix: /push/subscriptions, upstream: notify, auth: pub, methods: [POST, DELETE] }
   # Alert rules: staff only; notify checks settings.manage.
   - { prefix: /alert-rules, upstream: notify, auth: staff, methods: [GET] }
+  # Invoices, Veri*factu records, Z reports and accounting exports: staff only; fiscal checks payments.collect, fiscal.manage and shifts.manage. * stands for the order id.
+  - { prefix: /orders/*/invoice, upstream: fiscal, auth: staff }
+  - { prefix: /invoices, upstream: fiscal, auth: staff }
+  - { prefix: /z-reports, upstream: fiscal, auth: staff }
+  - { prefix: /accounting, upstream: fiscal, auth: staff }
