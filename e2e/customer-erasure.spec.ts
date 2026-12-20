@@ -90,16 +90,17 @@ test('a customer asks for their data, gets a link that works once, and the zip h
 
   let link = '';
   await expect.poll(async () => (link = await exportUrlFor(email)), { timeout: 30_000 }).not.toBe('');
+  const path = new URL(link).pathname + new URL(link).search;
   const first = await page.evaluate(async (url) => {
     const response = await fetch(url);
     const bytes = new Uint8Array(await response.arrayBuffer());
     return { status: response.status, type: response.headers.get('content-type'), head: Array.from(bytes.slice(0, 2)), text: new TextDecoder('latin1').decode(bytes) };
-  }, link);
+  }, path);
   expect(first.status).toBe(200);
   expect(first.type).toBe('application/zip');
   expect(first.head).toEqual([0x50, 0x4b]);
   expect(first.text).toContain('pedidos.json');
-  expect((await page.evaluate(async (url) => (await fetch(url)).status, link))).toBe(404);
+  expect((await page.evaluate(async (url) => (await fetch(url)).status, path))).toBe(404);
   await expect.poll(async () => statusOf(owner, String(asked.body['id']))).toBe('done');
 });
 
