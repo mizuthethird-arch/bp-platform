@@ -54,6 +54,8 @@ jobs:
             sh scripts/ci/seed-verdaccio.sh "$dir"
           done
       - run: make up
+      - name: Start fiscal and the AEAT mock, which the core profile leaves out
+        run: docker compose --profile core --profile full up -d --build --wait fiscal
       - run: make seed
       - name: Build and start the public site from the seeded menu
         run: make public-build
