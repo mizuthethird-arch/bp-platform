@@ -55,7 +55,7 @@ jobs:
           done
       - run: make up
       - name: Start fiscal and the AEAT mock, which the core profile leaves out
-        run: docker compose --profile core --profile full up -d --build --wait fiscal
+        run: docker compose --profile core --profile full up -d --build --wait fiscal || { docker compose --profile core --profile full logs --no-color --tail 80 fiscal fiscal-migrate rabbitmq; exit 1; }
       - run: make seed
       - name: Build and start the public site from the seeded menu
         run: make public-build
