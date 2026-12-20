@@ -41,7 +41,7 @@ https://bp.localhost {
 	}
 
 	@public {
-		path / /carta* /hoy* /visitanos* /pedir* /pedido* /cuenta* /entrar* /restablecer* /privacidad* /aviso-legal* /cookies* /gl /gl/* /p/*
+		path / /carta* /hoy* /visitanos* /pedir* /pedido /pedido/* /cuenta* /entrar* /restablecer* /privacidad* /aviso-legal* /cookies* /gl /gl/* /p/*
 		not header Upgrade websocket
 		not header Accept *text/x-vite-ping*
 	}
@@ -90,7 +90,7 @@ https://{$LAN_HOST:bar.bp.invalid} {
 	}
 
 	@public {
-		path / /carta* /hoy* /visitanos* /pedir* /pedido* /cuenta* /entrar* /restablecer* /privacidad* /aviso-legal* /cookies* /gl /gl/* /p/*
+		path / /carta* /hoy* /visitanos* /pedir* /pedido /pedido/* /cuenta* /entrar* /restablecer* /privacidad* /aviso-legal* /cookies* /gl /gl/* /p/*
 		not header Upgrade websocket
 		not header Accept *text/x-vite-ping*
 	}
