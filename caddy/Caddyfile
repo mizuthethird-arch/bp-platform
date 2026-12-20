@@ -41,16 +41,50 @@ https://bp.localhost {
 	}
 
 	@public {
-		path / /carta* /hoy* /visitanos* /agenda* /historia* /pedir* /pedido /pedido/* /cuenta* /entrar* /restablecer* /privacidad* /aviso-legal* /cookies* /gl /gl/* /p/*
+		path /carta* /hoy* /visitanos* /agenda* /historia* /pedir* /pedido /pedido/* /cuenta* /entrar* /restablecer* /privacidad* /aviso-legal* /cookies* /gl /gl/* /p/*
 		not header Upgrade websocket
 		not header Accept *text/x-vite-ping*
 	}
 	handle @public {
-		reverse_proxy public-site:80
+		redir https://public.bp.localhost{uri} 308
 	}
 
 	handle {
 		reverse_proxy panel:5173
+	}
+}
+
+https://public.bp.localhost {
+	tls internal
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	handle /api/v1/orders/*/events {
+		reverse_proxy gateway:3000 {
+			flush_interval -1
+		}
+	}
+
+	handle /api/v1/* {
+		reverse_proxy gateway:3000
+	}
+
+	handle /media/*/original {
+		respond 404
+	}
+
+	handle_path /media/* {
+		rewrite * /bp-media{uri}
+		reverse_proxy seaweedfs:8333
+	}
+
+	handle {
+		reverse_proxy public-site:80
 	}
 }
 

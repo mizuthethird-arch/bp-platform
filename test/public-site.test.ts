@@ -15,6 +15,7 @@ const caddyfile = readFileSync('caddy/Caddyfile', 'utf8');
 const nginx = readFileSync('nginx/public-site.conf', 'utf8');
 const makefile = readFileSync('Makefile', 'utf8');
 const bp = caddyfile.split(/^(?=https:\/\/)/m).find((part) => part.startsWith('https://bp.localhost {')) as string;
+const lan = caddyfile.split(/^(?=https:\/\/)/m).find((part) => part.startsWith('https://{$LAN_HOST')) as string;
 
 describe('the public site in compose.yaml', () => {
   it('builds the pages from the gateway once, then serves them with nginx', () => {
@@ -34,20 +35,22 @@ describe('the public site in compose.yaml', () => {
 });
 
 describe('Caddy routes the public pages and leaves the panel alone', () => {
-  it('sends the four pages, the Galician copies and the site assets to the public site', () => {
-    expect(bp).toMatch(/@public \{\s*path \/ \/carta\* \/hoy\* \/visitanos\* \/pedir\* \/pedido\* \/cuenta\* \/entrar\* \/auth\/reset\* \/privacidad\* \/aviso-legal\* \/cookies\* \/gl \/gl\/\* \/p\/\*/);
-    expect(bp).toContain('reverse_proxy public-site:80');
+  it('sends the pages, the Galician copies and the site assets to the public site on the LAN host', () => {
+    expect(lan).toMatch(/@public \{\s*path \/ \/carta\* \/hoy\* \/visitanos\* \/agenda\* \/historia\* \/pedir\* \/pedido \/pedido\/\* \/cuenta\* \/entrar\* \/restablecer\* \/privacidad\* \/aviso-legal\* \/cookies\* \/gl \/gl\/\* \/p\/\*/);
+    expect(lan).toContain('reverse_proxy public-site:80');
   });
 
   it('leaves the websocket of the panel dev server (its hot reload also uses /) to the panel', () => {
+    expect(lan.match(/@public \{[^}]*\}/s)?.[0]).toContain('not header Upgrade websocket');
     expect(bp.match(/@public \{[^}]*\}/s)?.[0]).toContain('not header Upgrade websocket');
   });
 
-  it('leaves the ping that the Vite client sends to / after a lost connection to the panel, or the panel reloads itself', () => {
+  it('leaves the ping that the Vite client sends after a lost connection to the panel, or the panel reloads itself', () => {
+    expect(lan.match(/@public \{[^}]*\}/s)?.[0]).toContain('not header Accept *text/x-vite-ping*');
     expect(bp.match(/@public \{[^}]*\}/s)?.[0]).toContain('not header Accept *text/x-vite-ping*');
   });
 
-  it('keeps the API first and everything else, panel, console and login, on the panel', () => {
+  it('keeps the API first and everything else, panel, console and login, on the panel host', () => {
     expect(bp.indexOf('handle /api/v1/*')).toBeLessThan(bp.indexOf('handle @public'));
     expect(bp.indexOf('handle @public')).toBeLessThan(bp.lastIndexOf('reverse_proxy panel:5173'));
     for (const path of ['/dashboard', '/console', '/login']) expect(bp.match(/@public \{[^}]*\}/s)?.[0]).not.toContain(path);

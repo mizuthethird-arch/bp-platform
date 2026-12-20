@@ -378,7 +378,7 @@ services:
       network: ${BUILD_NETWORK:-default}
     env_file: env/gateway.env
     environment:
-      CSRF_ALLOWED_ORIGINS: https://bp.localhost${LAN_HOST:+,https://${LAN_HOST}}
+      CSRF_ALLOWED_ORIGINS: https://bp.localhost,https://public.bp.localhost${LAN_HOST:+,https://${LAN_HOST}}
     volumes:
       - ../bp-gateway/src:/app/src
       - ./gateway/routes.yaml:/app/routes.yaml:ro
@@ -441,8 +441,8 @@ services:
       network: ${BUILD_NETWORK:-default}
     env_file: env/identity.env
     environment:
-      CSRF_ALLOWED_ORIGINS: https://bp.localhost${LAN_HOST:+,https://${LAN_HOST}}
-      CORS_ORIGINS: https://bp.localhost${LAN_HOST:+,https://${LAN_HOST}}
+      CSRF_ALLOWED_ORIGINS: https://bp.localhost,https://public.bp.localhost${LAN_HOST:+,https://${LAN_HOST}}
+      CORS_ORIGINS: https://bp.localhost,https://public.bp.localhost${LAN_HOST:+,https://${LAN_HOST}}
       NODE_EXTRA_CA_CERTS: /caddy-data/caddy/pki/authorities/local/root.crt
     volumes:
       - ../bp-identity/src:/app/src
