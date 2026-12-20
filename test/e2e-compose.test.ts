@@ -37,6 +37,8 @@ describe('e2e container', () => {
       OPS_URL: 'http://ops:3000',
       OPS_DB_HOST: 'mysql',
       OPS_DB_PASSWORD_FILE: '/work/secrets/db_password_ops.txt',
+      NOTIFY_DB_HOST: 'mysql',
+      NOTIFY_DB_PASSWORD_FILE: '/work/secrets/db_password_notify.txt',
     });
   });
 
