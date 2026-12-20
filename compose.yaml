@@ -1483,6 +1483,8 @@ services:
       PAYMENTS_DB_PASSWORD_FILE: /work/secrets/db_password_payments.txt
       CUSTOMERS_DB_HOST: mysql
       CUSTOMERS_DB_PASSWORD_FILE: /work/secrets/db_password_customers.txt
+      NOTIFY_DB_HOST: mysql
+      NOTIFY_DB_PASSWORD_FILE: /work/secrets/db_password_notify.txt
     volumes:
       - ./:/work
       - e2e-node-modules:/work/node_modules
