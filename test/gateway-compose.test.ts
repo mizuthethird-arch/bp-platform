@@ -171,11 +171,12 @@ describe('gateway/routes.yaml', () => {
     ]);
   });
 
-  it('sends the Web Push routes to notify, all public because notify checks the order token or the session', () => {
+  it('sends the Web Push routes to notify, public because notify checks the order token or the session, and the alert rules to notify for signed-in staff', () => {
     expect(table.upstreams['notify']).toEqual({ url: 'http://notify:3000', prefix: '/api/v1' });
     expect(table.routes.filter((route) => route.upstream === 'notify')).toEqual([
       { prefix: '/push/vapid-key', upstream: 'notify', auth: 'pub', exact: true, methods: ['GET'] },
       { prefix: '/push/subscriptions', upstream: 'notify', auth: 'pub', methods: ['POST', 'DELETE'] },
+      { prefix: '/alert-rules', upstream: 'notify', auth: 'staff', methods: ['GET'] },
     ]);
   });
 
