@@ -23,3 +23,14 @@ export async function capturedPushes(subscriptionId?: string): Promise<CapturedP
 export async function clearPushes(): Promise<void> {
   await callJson(`${base()}/captured`, { method: 'DELETE' });
 }
+
+export interface SinkSubscription {
+  id: string;
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+}
+
+/** Creates a test browser subscription on the sink. Its endpoint is what notify pushes to. */
+export async function createSinkSubscription(): Promise<SinkSubscription> {
+  return callJson<SinkSubscription>(`${base()}/subscriptions`, { method: 'POST' });
+}

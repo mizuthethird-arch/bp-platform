@@ -171,6 +171,14 @@ describe('gateway/routes.yaml', () => {
     ]);
   });
 
+  it('sends the Web Push routes to notify, all public because notify checks the order token or the session', () => {
+    expect(table.upstreams['notify']).toEqual({ url: 'http://notify:3000', prefix: '/api/v1' });
+    expect(table.routes.filter((route) => route.upstream === 'notify')).toEqual([
+      { prefix: '/push/vapid-key', upstream: 'notify', auth: 'pub', exact: true, methods: ['GET'] },
+      { prefix: '/push/subscriptions', upstream: 'notify', auth: 'pub', methods: ['POST', 'DELETE'] },
+    ]);
+  });
+
   it('does not route /media: photos are served by Caddy from the bucket', () => {
     expect(table.routes.some((route) => route.prefix === '/media')).toBe(false);
   });
@@ -181,7 +189,7 @@ describe('gateway/routes.yaml', () => {
 
   it('names the other service upstreams with the /v1 prefix', () => {
     for (const [name, upstream] of Object.entries(table.upstreams)) {
-      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content', 'customers', 'reports', 'payments', 'inventory'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
+      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content', 'customers', 'reports', 'payments', 'inventory', 'notify'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
     }
   });
 });

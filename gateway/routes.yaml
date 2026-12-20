@@ -11,6 +11,7 @@ upstreams:
   reports: { url: http://reports:3000, prefix: /api/v1 }
   payments: { url: http://payments:3000, prefix: /api/v1 }
   inventory: { url: http://inventory:3000, prefix: /api/v1 }
+  notify: { url: http://notify:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
@@ -88,3 +89,6 @@ routes:
   - { prefix: /products/*/recipe, upstream: inventory, auth: staff, methods: [GET, PUT] }
   # A shared shopping list opens without sign-in, read only.
   - { prefix: /share, upstream: inventory, auth: pub, methods: [GET] }
+  # Web Push: the key and unsubscribe are public; subscribe checks the order token, customer or staff session in notify.
+  - { prefix: /push/vapid-key, upstream: notify, auth: pub, exact: true, methods: [GET] }
+  - { prefix: /push/subscriptions, upstream: notify, auth: pub, methods: [POST, DELETE] }
