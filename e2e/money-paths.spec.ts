@@ -33,7 +33,7 @@ function api(page: Page, method: string, path: string, body?: object): Promise<A
 
 async function staff(browser: Browser, email: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
-  await page.goto('/');
+  await page.goto('/api/v1/menu');
   const login = await api(page, 'POST', '/staff/auth/login', { email, password: PASSWORD, remember_device: false });
   expect(login.status).toBe(200);
   if (email === OWNER) await ensureOpenShift(page);
@@ -56,7 +56,7 @@ async function openTicket(sala: Page): Promise<{ id: string; total: number }> {
 /** Places a guest app order of one available dish and returns its id and total. */
 async function placeOrder(browser: Browser, owner: Page): Promise<{ id: string; total: number }> {
   const guest = await (await browser.newContext()).newPage();
-  await guest.goto('/');
+  await guest.goto('/api/v1/menu');
   const menu = (await api(guest, 'GET', '/menu')).body['categories'] as {
     items: { is_available: boolean; variants: { id: string }[] }[];
   }[];

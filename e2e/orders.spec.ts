@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 const PASSWORD = 'Str0ng!Pass#1';
 
 async function signIn(page: Page, email: string): Promise<void> {
-  await page.goto('/');
+  await page.goto('/api/v1/menu');
   const status = await page.evaluate(
     async ([user, password]) => {
       await fetch('/api/v1/staff/auth/csrf');
@@ -27,7 +27,7 @@ const read = (page: Page, query: string) =>
   }, `/api/v1/orders${query}`);
 
 test('the gateway serves the order list from bp-ordering to staff only', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/api/v1/menu');
   expect((await read(page, '')).status).toBe(401);
 
   await signIn(page, 'encargado@example.com');

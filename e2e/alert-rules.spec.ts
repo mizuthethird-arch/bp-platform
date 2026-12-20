@@ -53,7 +53,7 @@ test('the owner reads the default alert rules and anyone else is refused', async
   expect(rules.find((rule) => rule.event === 'order.late')).toMatchObject({ threshold_min: 10, enabled: true });
 
   const anonymous = await (await browser.newContext()).newPage();
-  await anonymous.goto('/');
+  await anonymous.goto('/api/v1/menu');
   expect((await api(anonymous, 'GET', '/alert-rules')).status).toBe(401);
 });
 
@@ -62,7 +62,7 @@ test('an order still new after 10 minutes is flagged late on the console without
   const staff = await owner(browser);
   await staff.goto('/console');
   const guest = await (await browser.newContext()).newPage();
-  await guest.goto('/');
+  await guest.goto('/api/v1/menu');
   const name = `Tarde ${randomUUID().slice(0, 6)}`;
   const id = await placeGuestOrder(guest, name);
   const card = staff.getByRole('region', { name: 'Nuevos' }).getByRole('article').filter({ hasText: name });

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('anyone reads the bar data and FAQ, without a session and without the tax id', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/api/v1/menu');
   const answers = await page.evaluate(async () => {
     const read = async (path: string, method = 'GET') => {
       const res = await fetch(`/api/v1${path}`, { method, credentials: 'omit' });

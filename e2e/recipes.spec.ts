@@ -5,7 +5,7 @@ const PAGE = '/stock';
 
 async function signedIn(browser: Browser, email: string): Promise<Page> {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
-  await page.goto('/');
+  await page.goto('/api/v1/menu');
   const status = await page.evaluate(
     async ([body]) => {
       await fetch('/api/v1/staff/auth/csrf');
@@ -122,7 +122,7 @@ test('the API refuses an archived item, the same item twice and floor staff', as
   const sala = await signedIn(browser, 'sala@example.com');
   expect((await api(sala, 'GET', `/products/${dish.id}/recipe`)).status).toBe(403);
   expect((await api(sala, 'PUT', `/products/${dish.id}/recipe`, { product_name: 'x', lines: [] })).status).toBe(403);
-  await sala.goto('/');
+  await sala.goto('/api/v1/menu');
   const anonymous = await sala.evaluate(async (url) => {
     const response = await fetch(url, { credentials: 'omit' });
     return response.status;

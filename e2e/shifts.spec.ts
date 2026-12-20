@@ -39,7 +39,7 @@ function api(
 
 async function guest(browser: Browser): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
-  await page.goto('/');
+  await page.goto('/api/v1/menu');
   return page;
 }
 

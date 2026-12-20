@@ -5,7 +5,7 @@ const PAGE = '/dashboard/horario';
 
 async function signedIn(browser: Browser, email: string, viewport = { width: 1280, height: 900 }): Promise<Page> {
   const page = await (await browser.newContext({ viewport })).newPage();
-  await page.goto('/');
+  await page.goto('/api/v1/menu');
   const status = await page.evaluate(
     async ([body]) => {
       await fetch('/api/v1/staff/auth/csrf');
@@ -157,7 +157,7 @@ test('the floor staff have no access to the section or its data', async ({ brows
 });
 
 test('nobody without a session reads the history or the drafts', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/api/v1/menu');
   const statuses = await page.evaluate(async () => [
     (await fetch('/api/v1/venue/pauses', { credentials: 'omit' })).status,
     (await fetch('/api/v1/venue/faqs/all', { credentials: 'omit' })).status,

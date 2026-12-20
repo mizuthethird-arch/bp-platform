@@ -30,7 +30,7 @@ const slots = async (page: Page, date: string): Promise<Slots> =>
   (await call(page, 'GET', `/api/v1/pickup-slots?date=${date}`)).body as Slots;
 
 test('anyone sees the pickup slots, and a closure added by staff removes them', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/api/v1/menu');
   const date = nextWeek();
 
   expect((await slots(page, date)).date).toBe(date);

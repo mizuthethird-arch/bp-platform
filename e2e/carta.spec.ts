@@ -8,7 +8,7 @@ const DISH = 'Disponible: Pulpo á feira';
 /** A new browser signed in through the API, on Resumen with its live feed connected. */
 async function onResumen(browser: Browser, email: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
-  await page.goto('/');
+  await page.goto('/api/v1/menu');
   const status = await page.evaluate(
     async ([body]) => {
       await fetch('/api/v1/staff/auth/csrf');
@@ -44,7 +44,7 @@ test('the kitchen marks a dish sold out and the owner sees it without a reload',
 });
 
 test('nobody without a session reads or changes the dishes', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/api/v1/menu');
   const statuses = await page.evaluate(async () => [
     (await fetch('/api/v1/admin/products', { credentials: 'omit' })).status,
     (await fetch('/api/v1/products/x/availability', { method: 'PATCH', credentials: 'omit' })).status,
