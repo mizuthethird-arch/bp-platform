@@ -88,8 +88,9 @@ test('a new app order appears live on /console and staff move it to collected wi
   await card.getByRole('button', { name: /^Entregado/ }).click();
   await expect(card).toHaveCount(0);
 
-  const read = await api(owner, 'GET', `/orders/${order.id}`);
-  expect(read.body['status']).toBe('collected');
+  await expect
+    .poll(async () => (await api(owner, 'GET', `/orders/${order.id}`)).body['status'], { timeout: 5000 })
+    .toBe('collected');
 });
 
 test('a move from another device reaches the console without a reload', async ({ browser }) => {
