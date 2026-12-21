@@ -42,6 +42,8 @@ routes:
   - { prefix: /me/email/confirm, upstream: identity, auth: pub, exact: true, methods: [POST] }
   - { prefix: /me/preferences, upstream: customers, auth: customer }
   - { prefix: /me/consents, upstream: customers, auth: customer }
+  # Saved cards of a customer account: payments keeps brand, last 4 and the provider reference only.
+  - { prefix: /me/payment-methods, upstream: payments, auth: customer }
   - { prefix: /me/data-export, upstream: customers, auth: customer, exact: true, methods: [POST] }
   - { prefix: /data-exports, upstream: customers, auth: pub, methods: [GET] }
   - { prefix: /data-requests, upstream: customers, auth: staff }
