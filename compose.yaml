@@ -1491,6 +1491,8 @@ services:
       OPS_DB_PASSWORD_FILE: /work/secrets/db_password_ops.txt
       PAYMENTS_DB_HOST: mysql
       PAYMENTS_DB_PASSWORD_FILE: /work/secrets/db_password_payments.txt
+      ORDERING_DB_HOST: mysql
+      ORDERING_DB_PASSWORD_FILE: /work/secrets/db_password_ordering.txt
       CUSTOMERS_DB_HOST: mysql
       CUSTOMERS_DB_PASSWORD_FILE: /work/secrets/db_password_customers.txt
       NOTIFY_DB_HOST: mysql
