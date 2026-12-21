@@ -1,5 +1,5 @@
-import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { signInSharedCustomer } from './helpers/shared-customer.ts';
 import './helpers/close-contexts.ts';
 
 const PASSWORD = 'Str0ng!Pass#1';
@@ -81,9 +81,7 @@ test('a Galician order lands on the Galician tracking page', async ({ browser, p
 test('a signed-in customer opens the order without the private link, and another visitor cannot', async ({ browser, page }) => {
   await withOpenBar(browser, async () => {
     await page.goto('/carta');
-    const email = `cliente-${randomUUID().slice(0, 8)}@example.com`;
-    const created = await call(page, 'POST', '/auth/register', { email, password: PASSWORD, display_name: 'Cliente T156', consents: { terms: true } });
-    expect(created.status).toBe(201);
+    await signInSharedCustomer((method, path, body) => call(page, method, path, body));
     const id = await placeFromCarta(page, 'Cliente T156');
 
     await page.context().clearCookies({ name: 'bp_track' });

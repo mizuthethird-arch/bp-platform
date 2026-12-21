@@ -1,8 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { signInSharedCustomer } from './helpers/shared-customer.ts';
 import './helpers/close-contexts.ts';
-
-const PASSWORD = 'Str0ng!Pass#1';
 
 interface Answer {
   status: number;
@@ -27,47 +26,39 @@ function api(page: Page, method: string, path: string, body?: object): Promise<A
   );
 }
 
-async function newCustomer(browser: Browser): Promise<Page> {
+async function customer(browser: Browser): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await page.goto('/api/v1/menu');
-  const created = await api(page, 'POST', '/auth/register', {
-    email: `tarjeta-${randomUUID().slice(0, 8)}@example.com`,
-    password: PASSWORD,
-    display_name: 'Cliente tarjeta',
-    consents: { terms: true },
-  });
-  expect(created.status).toBe(201);
+  await signInSharedCustomer((method, path, body) => api(page, method, path, body));
   return page;
 }
 
-test('an account holder saves a card on payments-sim, sees brand and last 4, and removes it', async ({ browser }) => {
-  const customer = await newCustomer(browser);
-  expect((await api(customer, 'GET', '/me/payment-methods')).body).toEqual({ payment_methods: [] });
+const cardsOf = async (page: Page): Promise<{ id: string; brand: string; last4: string }[]> =>
+  (await api(page, 'GET', '/me/payment-methods')).body['payment_methods'];
 
-  const setup = await api(customer, 'POST', '/me/payment-methods/setup');
+test('an account holder saves a card on payments-sim, sees brand and last 4, and removes it', async ({ browser }) => {
+  const holder = await customer(browser);
+  const before = (await cardsOf(holder)).length;
+
+  const setup = await api(holder, 'POST', '/me/payment-methods/setup');
   expect(setup.status).toBe(201);
   expect(String(setup.body['redirect_url'])).toMatch(/^https:\/\/pay\.bp\.localhost\/setup\/seti_/);
 
-  const provider = await customer.context().newPage();
+  const provider = await holder.context().newPage();
   await provider.goto(String(setup.body['redirect_url']));
   await provider.getByLabel('Mastercard ···· 4444').check();
   await provider.getByRole('button', { name: 'Guardar tarjeta' }).click();
   await expect(provider.getByRole('heading', { name: 'Estado: saved' })).toBeVisible();
 
-  let cards: Answer = { status: 0, body: {} };
-  await expect
-    .poll(async () => (cards = await api(customer, 'GET', '/me/payment-methods')).body['payment_methods']?.length, {
-      timeout: 15_000,
-    })
-    .toBe(1);
-  const card = cards.body['payment_methods'][0];
+  await expect.poll(async () => (await cardsOf(holder)).length, { timeout: 15_000 }).toBe(before + 1);
+  const card = (await cardsOf(holder))[0] as Record<string, unknown>;
   expect(card).toMatchObject({ brand: 'mastercard', last4: '4444' });
   expect(Object.keys(card).sort()).toEqual(['brand', 'created_at', 'id', 'last4']);
 
-  expect((await api(customer, 'DELETE', `/me/payment-methods/${randomUUID()}`)).status).toBe(404);
+  expect((await api(holder, 'DELETE', `/me/payment-methods/${randomUUID()}`)).status).toBe(404);
 
-  expect((await api(customer, 'DELETE', `/me/payment-methods/${String(card.id)}`)).status).toBe(204);
-  expect((await api(customer, 'GET', '/me/payment-methods')).body).toEqual({ payment_methods: [] });
+  expect((await api(holder, 'DELETE', `/me/payment-methods/${String(card['id'])}`)).status).toBe(204);
+  expect((await cardsOf(holder)).map((saved) => saved.id)).not.toContain(card['id']);
 });
 
 test('the saved cards need a customer session', async ({ page }) => {
