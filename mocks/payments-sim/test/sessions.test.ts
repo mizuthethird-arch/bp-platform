@@ -73,6 +73,12 @@ describe('hosted page', () => {
     expect(receiver.hooks.map((hook) => JSON.parse(hook.body).data.method)).toEqual(['bizum', 'wallet']);
   });
 
+  it('pays by card when the request has no body at all', async () => {
+    const session = await sim.create();
+    expect((await fetch(`${sim.base}/s/${session.id}/pay`, { method: 'POST' })).status).toBe(200);
+    expect(JSON.parse(receiver.hooks[0]?.body ?? '').data.method).toBe('card');
+  });
+
   it('refuses a method the page does not offer', async () => {
     const session = await sim.create();
     expect((await sim.form(`/s/${session.id}/pay`, { method: 'cash' })).status).toBe(400);
