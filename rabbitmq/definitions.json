@@ -191,9 +191,9 @@
     {
       "user": "payments",
       "vhost": "bp",
-      "configure": "^payments.(events)(.retry.[0-9a-z]+|.dlq)?$",
-      "write": "^(bp.(events|retry|dlq)|payments.(events)(.retry.[0-9a-z]+|.dlq)?)$",
-      "read": "^(bp.(events|retry|dlq)|payments.(events)(.retry.[0-9a-z]+|.dlq)?)$"
+      "configure": "^payments.(events|online)(.retry.[0-9a-z]+|.dlq)?$",
+      "write": "^(bp.(events|retry|dlq)|payments.(events|online)(.retry.[0-9a-z]+|.dlq)?)$",
+      "read": "^(bp.(events|retry|dlq)|payments.(events|online)(.retry.[0-9a-z]+|.dlq)?)$"
     },
     {
       "user": "inventory",
