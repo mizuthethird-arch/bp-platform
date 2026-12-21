@@ -51,6 +51,9 @@ routes:
   - { prefix: /me/data-export, upstream: customers, auth: customer, exact: true, methods: [POST] }
   - { prefix: /data-exports, upstream: customers, auth: pub, methods: [GET] }
   - { prefix: /data-requests, upstream: customers, auth: staff }
+  # Promo codes: staff create them, the public check prices a code on a basket.
+  - { prefix: /promotions, upstream: growth, auth: staff }
+  - { prefix: /orders/quote/promo, upstream: growth, auth: pub, exact: true, methods: [POST] }
   - { prefix: /orders, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /orders/quote, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /pickup-slots, upstream: ordering, auth: pub, methods: [GET] }
