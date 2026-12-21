@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { METHODS } from '../../domain/payments.js';
+import { CARDS, type Brand } from '../../domain/setups.js';
 
 const MAX_AMOUNT_CENTS = 10_000_000;
 
@@ -18,3 +19,9 @@ export const refundSchema = z.object({
 });
 
 export const choiceSchema = z.object({ method: z.enum(METHODS).optional() });
+
+export const createSetupSchema = z.object({ return_url: webUrl.optional() });
+
+export const cardChoiceSchema = z.object({
+  card: z.enum(Object.keys(CARDS) as [Brand, ...Brand[]]).optional(),
+});

@@ -4,8 +4,9 @@ import type { z } from 'zod';
 import { createSession, DomainError, refund, settle, type Method, type Refund, type Session } from '../../domain/payments.js';
 import { buildEvent, buildSamples } from '../../domain/signing.js';
 import { deliver } from '../providers/webhook.js';
-import { challengePage, checkoutPage, resultPage } from './pages.js';
-import { choiceSchema, createSessionSchema, refundSchema } from './schemas.js';
+import { createSetup, finishSetup, type SavedCard, type Setup } from '../../domain/setups.js';
+import { challengePage, checkoutPage, resultPage, setupPage, setupResultPage } from './pages.js';
+import { cardChoiceSchema, choiceSchema, createSessionSchema, createSetupSchema, refundSchema } from './schemas.js';
 
 export type PaymentsSimOptions = { publicUrl: string; webhookSecret: string; webhookUrl?: string | undefined };
 
@@ -47,6 +48,8 @@ const chosenMethod = (req: Request, session: Session): Method =>
 export function buildApp(options: PaymentsSimOptions): Express {
   const sessions = new Map<string, Session>();
   const refundsByKey = new Map<string, Refund>();
+  const setups = new Map<string, Setup>();
+  const cards = new Map<string, SavedCard>();
 
   const find = (id: string): Session => {
     const session = sessions.get(id);
@@ -69,6 +72,24 @@ export function buildApp(options: PaymentsSimOptions): Express {
       if (status === 'paid') await notify('payment.succeeded', data);
       else await notify('payment.failed', { ...data, reason: 'card_declined' });
       res.type('html').send(resultPage(session, status));
+    });
+
+  const findSetup = (id: string): Setup => {
+    const setup = setups.get(id);
+    if (!setup) throw new DomainError('not_found', 'Setup not found');
+    return setup;
+  };
+
+  const finishSetupRoute = (result: 'saved' | 'failed') =>
+    guard(async (req, res) => {
+      const setup = findSetup(String(req.params.id));
+      const brand = parseBody(cardChoiceSchema, req.body ?? {}).card ?? 'visa';
+      const card = finishSetup(setup, result, brand);
+      if (card) {
+        cards.set(card.id, card);
+        await notify('setup.succeeded', { setup_id: setup.id, payment_method: card });
+      }
+      res.type('html').send(setupResultPage(setup));
     });
 
   const createRefund = guard(async (req, res) => {
@@ -96,6 +117,29 @@ export function buildApp(options: PaymentsSimOptions): Express {
     ping: async () => true,
     routes: (app) => {
       app.use('/s', express.urlencoded({ extended: false, limit: '1kb' }));
+      app.use('/setup', express.urlencoded({ extended: false, limit: '1kb' }));
+      app.post('/v1/setup-sessions', (req, res) => {
+        const setup = createSetup(parseBody(createSetupSchema, req.body ?? {}).return_url, options.publicUrl);
+        setups.set(setup.id, setup);
+        res.status(201).json(setup);
+      });
+      app.delete(
+        '/v1/payment-methods/:id',
+        guard((req, res) => {
+          const id = String(req.params.id);
+          if (!cards.delete(id)) throw new DomainError('not_found', 'Payment method not found');
+          res.json({ id, detached: true });
+        }),
+      );
+      app.get(
+        '/setup/:id',
+        guard((req, res) => {
+          const setup = findSetup(String(req.params.id));
+          res.type('html').send(setup.status === 'open' ? setupPage(setup) : setupResultPage(setup));
+        }),
+      );
+      app.post('/setup/:id/save', finishSetupRoute('saved'));
+      app.post('/setup/:id/fail', finishSetupRoute('failed'));
       app.post('/v1/checkout-sessions', (req, res) => {
         const session = createSession(parseBody(createSessionSchema, req.body), options.publicUrl);
         sessions.set(session.id, session);
