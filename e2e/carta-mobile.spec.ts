@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import './helpers/close-contexts.ts';
 
 const PASSWORD = 'Str0ng!Pass#1';
 const PHONE = { width: 390, height: 844 };

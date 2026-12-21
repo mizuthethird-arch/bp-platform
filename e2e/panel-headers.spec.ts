@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import './helpers/close-contexts.ts';
 
 const CSP = "default-src 'self'; script-src 'self'; connect-src 'self' wss://bp.localhost; img-src 'self' data:; frame-ancestors 'none'";
 

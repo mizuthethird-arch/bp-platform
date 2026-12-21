@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import './helpers/close-contexts.ts';
 
 const SIGN_IN_TIMEOUT = 15_000;
 

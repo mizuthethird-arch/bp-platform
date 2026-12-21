@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import './helpers/close-contexts.ts';
 
 test('anyone reads the bar data and FAQ, without a session and without the tax id', async ({ page }) => {
   await page.goto('/api/v1/menu');

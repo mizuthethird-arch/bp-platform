@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import './helpers/close-contexts.ts';
 
 const PANEL = 'https://bp.localhost';
 const PUBLIC = 'https://public.bp.localhost';
