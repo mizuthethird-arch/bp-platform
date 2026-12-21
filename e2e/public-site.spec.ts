@@ -1,10 +1,14 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
 const PASSWORD = 'Str0ng!Pass#1';
+const PANEL = 'https://bp.localhost';
+const PUBLIC = 'https://public.bp.localhost';
 const PAGES = ['/', '/carta', '/hoy', '/visitanos', '/gl/', '/gl/carta', '/gl/hoy', '/gl/visitanos'];
 
+test.use({ baseURL: PUBLIC });
+
 async function owner(browser: Browser): Promise<Page> {
-  const page = await (await browser.newContext()).newPage();
+  const page = await (await browser.newContext({ baseURL: PANEL })).newPage();
   await page.goto('/login');
   const status = await page.evaluate(async (body) => {
     await fetch('/api/v1/staff/auth/csrf');
@@ -26,7 +30,7 @@ test('the eight pages come prerendered, with a CSP and no cookie', async ({ brow
     expect(response?.headers()['set-cookie'], path).toBeUndefined();
     expect(response?.headers()['content-security-policy'], path).toContain("script-src 'self' 'sha256-");
     await expect(page.getByRole('heading', { level: 1 }), path).toBeVisible();
-    await expect(page.locator('link[rel="canonical"]'), path).toHaveAttribute('href', `https://bp.localhost${path}`);
+    await expect(page.locator('link[rel="canonical"]'), path).toHaveAttribute('href', `${PUBLIC}${path}`);
     expect(await page.locator('script[type="application/ld+json"]').count(), path).toBe(1);
   }
   expect(await context.cookies()).toEqual([]);
@@ -37,14 +41,14 @@ test('the Galician copy is in Galician and each page names the other language', 
   await page.goto('/gl/carta');
   await expect(page.locator('html')).toHaveAttribute('lang', 'gl');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('A carta');
-  await expect(page.locator('link[hreflang="es"]')).toHaveAttribute('href', 'https://bp.localhost/carta');
+  await expect(page.locator('link[hreflang="es"]')).toHaveAttribute('href', `${PUBLIC}/carta`);
 });
 
 test('the cart button hydrates and the panel, console and login stay on the panel', async ({ page }) => {
   await page.goto('/carta');
   await expect(page.locator('[data-island="cart"] a')).toBeVisible();
   for (const path of ['/login', '/console']) {
-    const response = await page.goto(path);
+    const response = await page.goto(`${PANEL}${path}`);
     expect(response?.status(), path).toBe(200);
     expect(await page.locator('script[type="application/ld+json"]').count(), path).toBe(0);
   }

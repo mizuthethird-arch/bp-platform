@@ -46,7 +46,7 @@ describe('env/identity.env.example', () => {
   it.each([
     'SERVICE_CLIENT_SCOPES=scheduler=jobs.run,ordering=venue.rules,reports=exports.write orders.history payments.history,payments=orders.total,customers=customers.orders customers.read,identity=customers.erase',
     'VALKEY_URL=redis://valkey:6379',
-    'CSRF_ALLOWED_ORIGINS=https://bp.localhost',
+    'CSRF_ALLOWED_ORIGINS=https://bp.localhost,https://public.bp.localhost',
     'COOKIE_NAME_PREFIX=__Host-',
     'MAIL_SMTP_HOST=mailpit',
     'PANEL_URL=https://bp.localhost',

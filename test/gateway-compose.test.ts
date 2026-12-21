@@ -44,7 +44,7 @@ describe('env/gateway.env.example', () => {
   it.each([
     'JWKS_URL=http://identity:3000/.well-known/jwks.json',
     'COOKIE_NAME_PREFIX=__Host-',
-    'CSRF_ALLOWED_ORIGINS=https://bp.localhost',
+    'CSRF_ALLOWED_ORIGINS=https://bp.localhost,https://public.bp.localhost',
     'VALKEY_URL=redis://valkey:6379',
     'ROUTE_OVERRIDES=',
   ])('sets %s', (line) => {

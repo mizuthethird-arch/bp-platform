@@ -48,7 +48,7 @@ describe('the LAN in compose', () => {
 
   it.each(['gateway', 'identity'])('lets %s accept the LAN origin only when LAN_HOST is set', (name) => {
     expect(compose.services[name]?.environment?.CSRF_ALLOWED_ORIGINS).toBe(
-      'https://bp.localhost${LAN_HOST:+,https://${LAN_HOST}}',
+      'https://bp.localhost,https://public.bp.localhost${LAN_HOST:+,https://${LAN_HOST}}',
     );
   });
 });

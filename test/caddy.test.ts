@@ -6,6 +6,9 @@ const caddyfile = readFileSync('caddy/Caddyfile', 'utf8');
 const makefile = readFileSync('Makefile', 'utf8');
 const gitignore = readFileSync('.gitignore', 'utf8');
 
+const PUBLIC_PATHS = ['/carta*', '/hoy*', '/visitanos*', '/agenda*', '/historia*', '/pedir*', '/pedido', '/pedido/*', '/cuenta*', '/entrar*', '/restablecer*', '/privacidad*', '/aviso-legal*', '/cookies*', '/gl', '/gl/*', '/p/*'];
+const siteBlock = (host: string) => caddyfile.split(/^(?=https:\/\/)/m).find((part) => part.startsWith(host + ' {')) ?? '';
+
 describe('caddy/Caddyfile', () => {
   it.each([
     ['https://bp.localhost', 'gateway:3000'],
@@ -18,16 +21,31 @@ describe('caddy/Caddyfile', () => {
     expect(block).toContain('/api/v1/*');
   });
 
-  it('sends the customer account pages to the prerendered public site in both site blocks', () => {
-    const matchers = caddyfile.match(/^\s*path \/ .*$/gm) ?? [];
-    expect(matchers).toHaveLength(2);
-    for (const line of matchers) expect(line).toContain('/cuenta* /entrar* /auth/reset*');
+  it('serves the public site from https://public.bp.localhost, with the API and photos but no panel and no console stream', () => {
+    const block = siteBlock('https://public.bp.localhost');
+    expect(block).toContain('tls internal');
+    expect(block).toContain('reverse_proxy public-site:80');
+    expect(block).toContain('reverse_proxy gateway:3000');
+    expect(block).not.toContain('panel:5173');
+    expect(block).not.toContain('/api/v1/console/stream');
+    expect(block).not.toContain('@public');
   });
 
-  it('sends the legal pages to the prerendered public site in both site blocks', () => {
+  it.each(PUBLIC_PATHS)('sends %s from the panel host to the public host and never to the panel', (path) => {
+    const matcher = siteBlock('https://bp.localhost').match(/@public \{\s*path ([^\n]*)/)?.[1] ?? '';
+    expect(matcher.split(' ')).toContain(path);
+    expect(siteBlock('https://bp.localhost')).toContain('redir https://public.bp.localhost{uri} 308');
+  });
+
+  it('keeps the dashboard root and its login on the panel host', () => {
+    const matcher = siteBlock('https://bp.localhost').match(/@public \{\s*path ([^\n]*)/)?.[1] ?? '';
+    for (const path of ['/', '/login', '/dashboard', '/console']) expect(matcher.split(' ')).not.toContain(path);
+  });
+
+  it('still serves the public pages from the LAN host, so a phone needs one name', () => {
     const matchers = caddyfile.match(/^\s*path \/ .*$/gm) ?? [];
-    expect(matchers).toHaveLength(2);
-    for (const line of matchers) expect(line).toContain('/privacidad* /aviso-legal* /cookies*');
+    expect(matchers).toHaveLength(1);
+    for (const path of PUBLIC_PATHS) expect(matchers[0]).toContain(path);
   });
 
   it('does not open the admin API to the Docker network', () => {

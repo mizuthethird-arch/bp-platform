@@ -60,7 +60,7 @@ test('a guest subscribes to the ready push, gets it once the order is ready, and
   await clearPushes();
   const staff = await owner(browser);
   const guest = await (await browser.newContext()).newPage();
-  await guest.goto('/');
+  await guest.goto('/api/v1/menu');
   const { id, token } = await placeGuestOrder(guest);
   const device = await createSinkSubscription();
   const subscription = { endpoint: device.endpoint, keys: device.keys };
@@ -85,7 +85,7 @@ test('an unsubscribed guest gets no push', async ({ browser }) => {
   await clearPushes();
   const staff = await owner(browser);
   const guest = await (await browser.newContext()).newPage();
-  await guest.goto('/');
+  await guest.goto('/api/v1/menu');
   const { id, token } = await placeGuestOrder(guest);
   const device = await createSinkSubscription();
   const created = await subscribeWhenKnown(guest, { kind: 'guest', order_id: id, tracking_token: token, subscription: { endpoint: device.endpoint, keys: device.keys } });

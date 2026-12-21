@@ -6,7 +6,7 @@ const PHONE = { width: 390, height: 844 };
 /** Signs in through the API, then opens the carta on a phone-sized screen. */
 async function openCartaOnPhone(page: Page): Promise<void> {
   await page.setViewportSize(PHONE);
-  await page.goto('/');
+  await page.goto('/api/v1/menu');
   const status = await page.evaluate(
     async ([body]) => {
       await fetch('/api/v1/staff/auth/csrf');

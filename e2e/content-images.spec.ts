@@ -5,7 +5,7 @@ const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwA
 
 async function signedIn(browser: Browser, email: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
-  await page.goto('/');
+  await page.goto('/api/v1/menu');
   const status = await page.evaluate(
     async ([body]) => {
       await fetch('/api/v1/staff/auth/csrf');
@@ -87,7 +87,7 @@ test('the owner uploads an event image, uses it in an event and the public agend
 
 test('a visitor and a staff member without content.manage cannot ask for an upload', async ({ browser }) => {
   const visitor = await (await browser.newContext()).newPage();
-  await visitor.goto('/');
+  await visitor.goto('/api/v1/menu');
   await visitor.evaluate(() => fetch('/api/v1/staff/auth/csrf'));
   expect((await api(visitor, 'POST', '/media/uploads', { content_type: 'image/png', bytes: 70 })).status).toBe(401);
 

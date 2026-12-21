@@ -5,7 +5,7 @@ const PAGE = '/stock';
 
 async function signedIn(browser: Browser, email: string): Promise<Page> {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
-  await page.goto('/');
+  await page.goto('/api/v1/menu');
   const status = await page.evaluate(
     async ([body]) => {
       await fetch('/api/v1/staff/auth/csrf');
@@ -123,6 +123,6 @@ test('the API refuses a write without the CSRF token and an anonymous read', asy
   });
   expect(status).toBe(403);
   const stranger = await (await browser.newContext()).newPage();
-  await stranger.goto('/');
+  await stranger.goto('/api/v1/menu');
   expect(await stranger.evaluate(async () => (await fetch('/api/v1/stock')).status)).toBe(401);
 });

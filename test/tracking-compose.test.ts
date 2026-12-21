@@ -30,10 +30,11 @@ describe('order tracking in Caddy', () => {
     expect(site(name)).toMatch(/handle \/api\/v1\/orders\/\*\/events \{\s+reverse_proxy gateway:3000 \{\s+flush_interval -1/);
   });
 
-  it.each(['https://bp.localhost', 'https://{$LAN_HOST:bar.bp.invalid}'])(
+  it.each(['https://public.bp.localhost', 'https://{$LAN_HOST:bar.bp.invalid}'])(
     'serves the prerendered tracking page on %s',
     (name) => {
-      expect(site(name)).toMatch(/@public \{\s+path [^\n]* \/pedido\* /);
+      const routed = name.startsWith('https://public') ? site(name) : site(name).match(/@public \{[^}]*\}/)?.[0];
+      expect(routed).toMatch(name.startsWith('https://public') ? /reverse_proxy public-site:80/ : /path [^\n]* \/pedido \/pedido\/\* /);
     },
   );
 
