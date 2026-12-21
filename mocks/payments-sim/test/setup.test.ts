@@ -27,6 +27,12 @@ describe('setup sessions', () => {
     expect(setup.url).toBe(`https://pay.test/setup/${setup.id}`);
   });
 
+  it('opens a setup session without a body', async () => {
+    const response = await sim.post('/v1/setup-sessions');
+    expect(response.status).toBe(201);
+    expect((await response.json()).return_url).toBeUndefined();
+  });
+
   it('rejects a return url that is not http', async () => {
     const response = await sim.post('/v1/setup-sessions', { return_url: 'javascript:alert(1)' });
     expect(response.status).toBe(400);
@@ -61,6 +67,12 @@ describe('setup sessions', () => {
     const { setup } = await openSetup();
     await sim.form(`/setup/${setup.id}/save`, {});
     expect(JSON.parse(receiver.hooks[0]!.body).data.payment_method).toMatchObject({ brand: 'visa', last4: '4242' });
+  });
+
+  it('saves a Visa card when the form has no body', async () => {
+    const { setup } = await openSetup();
+    expect((await fetch(`${sim.base}/setup/${setup.id}/save`, { method: 'POST' })).status).toBe(200);
+    expect(JSON.parse(receiver.hooks[0]!.body).data.payment_method.brand).toBe('visa');
   });
 
   it('takes one result only', async () => {
