@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { lastFreePickup } from './helpers/pickup.ts';
 import { ensureOpenShift } from './helpers/shift.ts';
 import './helpers/close-contexts.ts';
 
@@ -50,8 +49,7 @@ async function cartOf(page: Page) {
   const menu = await api(page, 'GET', '/menu');
   const items = (menu.body['categories'] as { items: { is_available: boolean; variants: { id: string }[] }[] }[]).flatMap((category) => category.items);
   const variant = items.find((item) => item.is_available && item.variants.length > 0)?.variants[0]?.id;
-  const pickup = await lastFreePickup((path) => api(page, 'GET', path));
-  return { items: [{ variant_id: variant, qty: 1 }], pickup };
+  return { items: [{ variant_id: variant, qty: 1 }], pickup: 'asap' };
 }
 
 test('a promo code lowers the quote and the order, and each order counts once against its limit', async ({ browser }) => {
@@ -59,7 +57,7 @@ test('a promo code lowers the quote and the order, and each order counts once ag
   const guest = await visitor(browser);
   const cart = await cartOf(guest);
   const plain = await api(guest, 'POST', '/orders/quote', cart);
-  expect(plain.status).toBe(200);
+  expect(plain.status, JSON.stringify(plain.body)).toBe(200);
   expect(plain.body).toMatchObject({ discount_cents: 0, warnings: [] });
   const subtotal = Number(plain.body['subtotal_cents']);
 
