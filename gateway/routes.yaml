@@ -43,6 +43,8 @@ routes:
   - { prefix: /me/email/confirm, upstream: identity, auth: pub, exact: true, methods: [POST] }
   - { prefix: /me/preferences, upstream: customers, auth: customer }
   - { prefix: /me/consents, upstream: customers, auth: customer }
+  # Saved cards of a customer account: payments keeps brand, last 4 and the provider reference only.
+  - { prefix: /me/payment-methods, upstream: payments, auth: customer }
   # The stamp card of a customer account, and its settings and redeem for staff (growth checks growth.manage and payments.comp).
   - { prefix: /me/loyalty, upstream: growth, auth: customer, exact: true, methods: [GET] }
   - { prefix: /loyalty, upstream: growth, auth: staff }
