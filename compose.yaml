@@ -169,7 +169,8 @@ services:
     environment:
       PAYMENTS_SIM_WEBHOOK_SECRET: dev-payments-sim-secret
       PUBLIC_URL: https://pay.bp.localhost
-      WEBHOOK_URL: ${PAYMENTS_SIM_WEBHOOK_URL:-}
+      WEBHOOK_URL: ${PAYMENTS_SIM_WEBHOOK_URL:-http://payments:3000/api/v1/webhooks/payments/sim}
+    mem_limit: 128m
     ports:
       - "127.0.0.1:4010:4010"
     volumes:
