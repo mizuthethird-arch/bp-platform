@@ -5,25 +5,34 @@ const page = (body: string) =>
 
 const money = (session: Session) => `${(session.amount_cents / 100).toFixed(2)} ${session.currency}`;
 
-const button = (session: Session, action: string, label: string) =>
-  `<form method="post" action="/s/${session.id}/${action}"><button type="submit">${label}</button></form>`;
+const choice = (session: Session, value: string, label: string) =>
+  `<label><input type="radio" name="method" value="${value}"${(session.method ?? 'card') === value ? ' checked' : ''}> ${label}</label>`;
 
-/** The hosted payment page: Pagar, Fallar and Pagar con 3DS. */
+const action = (session: Session, path: string, label: string) =>
+  `<button type="submit" formaction="/s/${session.id}/${path}">${label}</button>`;
+
+/** The hosted payment page: card, Bizum or wallet, then Pagar, Rechazar or 3-D Secure. */
 export function checkoutPage(session: Session): string {
   return page(
-    `<h1>Pago simulado</h1><p>${money(session)} con ${session.method}</p>` +
-      button(session, 'pay', 'Pagar') +
-      button(session, 'fail', 'Fallar') +
-      button(session, '3ds', 'Pagar con 3DS'),
+    `<h1>Pago simulado</h1><p>${money(session)}</p><form method="post">` +
+      choice(session, 'card', 'Tarjeta') +
+      choice(session, 'bizum', 'Bizum') +
+      choice(session, 'wallet', 'Wallet') +
+      action(session, 'pay', 'Pagar') +
+      action(session, 'fail', 'Rechazar') +
+      action(session, '3ds', '3-D Secure') +
+      '</form>',
   );
 }
 
-/** The 3DS challenge shown before any result is sent. */
-export function challengePage(session: Session): string {
+/** The 3-D Secure challenge shown before any result is sent. */
+export function challengePage(session: Session, method: string): string {
   return page(
-    `<h1>Verificación 3D Secure</h1><p>Confirma el pago de ${money(session)}</p>` +
-      button(session, 'pay', 'Autenticar') +
-      button(session, 'fail', 'Rechazar'),
+    `<h1>Verificación 3-D Secure</h1><p>Confirma el pago de ${money(session)}</p><form method="post">` +
+      `<input type="hidden" name="method" value="${method}">` +
+      action(session, 'pay', 'Autenticar') +
+      action(session, 'fail', 'Rechazar') +
+      '</form>',
   );
 }
 

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { latestMailTo } from './helpers/mailpit.ts';
+import './helpers/close-contexts.ts';
 
 const PASSWORD = 'Str0ng!Pass#1';
 

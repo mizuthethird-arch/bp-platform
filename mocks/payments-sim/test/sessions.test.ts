@@ -23,11 +23,18 @@ describe('checkout sessions', () => {
     expect(session.url).toBe(`https://pay.test/s/${session.id}`);
   });
 
-  it.each(['card', 'bizum', 'apple_pay', 'google_pay'])('accepts the method %s', async (method) => {
+  it.each(['card', 'bizum', 'wallet'])('accepts the method %s', async (method) => {
     expect((await sim.post('/v1/checkout-sessions', { amount_cents: 100, currency: 'EUR', method })).status).toBe(201);
   });
 
+  it('opens a session without a method, chosen later on the page', async () => {
+    const response = await sim.post('/v1/checkout-sessions', { amount_cents: 900, currency: 'EUR' });
+    expect(response.status).toBe(201);
+    expect((await response.json()).method).toBeNull();
+  });
+
   it.each([
+    [{ amount_cents: 100, currency: 'EUR', method: 'apple_pay' }],
     [{ amount_cents: 0, currency: 'EUR', method: 'card' }],
     [{ amount_cents: 12.5, currency: 'EUR', method: 'card' }],
     [{ amount_cents: 10_000_001, currency: 'EUR', method: 'card' }],
@@ -50,13 +57,32 @@ describe('checkout sessions', () => {
 });
 
 describe('hosted page', () => {
-  it('shows Pagar, Fallar and 3DS buttons', async () => {
+  it('shows the card, Bizum and wallet choice and the Pagar, Rechazar and 3-D Secure buttons', async () => {
     const session = await sim.create();
     const html = await (await sim.get(`/s/${session.id}`)).text();
-    expect(html).toContain('Pagar');
-    expect(html).toContain('Fallar');
-    expect(html).toContain('Pagar con 3DS');
-    expect(html).toContain('12.50 EUR');
+    for (const text of ['Tarjeta', 'Bizum', 'Wallet', '>Pagar<', '>Rechazar<', '>3-D Secure<', '12.50 EUR']) {
+      expect(html).toContain(text);
+    }
+  });
+
+  it('sends the method chosen on the page, and the one of the session when none is chosen', async () => {
+    const chosen = await sim.create();
+    await sim.form(`/s/${chosen.id}/pay`, { method: 'bizum' });
+    const preset = await sim.create({ method: 'wallet' });
+    await sim.post(`/s/${preset.id}/pay`);
+    expect(receiver.hooks.map((hook) => JSON.parse(hook.body).data.method)).toEqual(['bizum', 'wallet']);
+  });
+
+  it('pays by card when the request has no body at all', async () => {
+    const session = await sim.create();
+    expect((await fetch(`${sim.base}/s/${session.id}/pay`, { method: 'POST' })).status).toBe(200);
+    expect(JSON.parse(receiver.hooks[0]?.body ?? '').data.method).toBe('card');
+  });
+
+  it('refuses a method the page does not offer', async () => {
+    const session = await sim.create();
+    expect((await sim.form(`/s/${session.id}/pay`, { method: 'cash' })).status).toBe(400);
+    expect(receiver.hooks).toHaveLength(0);
   });
 
   it('answers 404 for an unknown session', async () => {
@@ -74,18 +100,23 @@ describe('hosted page', () => {
     });
   });
 
-  it('pressing Fallar posts payment.failed', async () => {
+  it('pressing Rechazar posts payment.failed with card_declined', async () => {
     const session = await sim.create();
     await sim.post(`/s/${session.id}/fail`);
-    expect(JSON.parse(receiver.hooks[0]?.body ?? '').type).toBe('payment.failed');
+    expect(JSON.parse(receiver.hooks[0]?.body ?? '')).toMatchObject({
+      type: 'payment.failed',
+      data: { session_id: session.id, reason: 'card_declined' },
+    });
     expect((await (await sim.get(`/v1/checkout-sessions/${session.id}`)).json()).status).toBe('failed');
   });
 
   it('3DS shows a challenge first and sends no webhook until it is answered', async () => {
     const session = await sim.create();
-    const html = await (await sim.post(`/s/${session.id}/3ds`)).text();
-    expect(html).toContain('3D Secure');
+    const html = await (await sim.form(`/s/${session.id}/3ds`, { method: 'card' })).text();
+    expect(html).toContain('3-D Secure');
     expect(html).toContain('Autenticar');
+    expect(html).toContain('Rechazar');
+    expect(html).toContain('name="method" value="card"');
     expect(receiver.hooks).toHaveLength(0);
     await sim.post(`/s/${session.id}/pay`);
     expect(receiver.hooks).toHaveLength(1);

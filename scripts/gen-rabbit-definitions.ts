@@ -19,7 +19,7 @@ const user = (name: string, tags: string) => ({
 });
 
 /** Queues a service consumes besides <service>.events: ordering reads the saga replies on ordering.saga and the payment events on ordering.payments. */
-const EXTRA_QUEUES: Record<string, string[]> = { ordering: ['saga', 'payments'] };
+const EXTRA_QUEUES: Record<string, string[]> = { ordering: ['saga', 'payments'], payments: ['online'] };
 
 /** A service owns <service>.<queue>, <service>.<queue>.retry.<delay> and <service>.<queue>.dlq for each of its queues. */
 function servicePermissions(service: string) {

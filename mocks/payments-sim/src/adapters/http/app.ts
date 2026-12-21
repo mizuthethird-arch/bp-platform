@@ -1,11 +1,11 @@
 import { AppError, createService, type ErrorCode } from '@barpraza/service-kit';
-import type { Express, Request, RequestHandler, Response } from 'express';
+import express, { type Express, type Request, type RequestHandler, type Response } from 'express';
 import type { z } from 'zod';
-import { createSession, DomainError, refund, settle, type Refund, type Session } from '../../domain/payments.js';
+import { createSession, DomainError, refund, settle, type Method, type Refund, type Session } from '../../domain/payments.js';
 import { buildEvent, buildSamples } from '../../domain/signing.js';
 import { deliver } from '../providers/webhook.js';
 import { challengePage, checkoutPage, resultPage } from './pages.js';
-import { createSessionSchema, refundSchema } from './schemas.js';
+import { choiceSchema, createSessionSchema, refundSchema } from './schemas.js';
 
 export type PaymentsSimOptions = { publicUrl: string; webhookSecret: string; webhookUrl?: string | undefined };
 
@@ -36,6 +36,10 @@ function parseBody<T extends z.ZodType>(schema: T, body: unknown): z.infer<T> {
   return parsed.data;
 }
 
+/** The method chosen on the page, else the one the session was opened with, else card. */
+const chosenMethod = (req: Request, session: Session): Method =>
+  parseBody(choiceSchema, req.body ?? {}).method ?? session.method ?? 'card';
+
 /**
  * Builds the payments simulator: sessions in memory, a hosted payment page and signed webhooks
  * sent to the configured url.
@@ -57,14 +61,13 @@ export function buildApp(options: PaymentsSimOptions): Express {
   const finish = (status: 'paid' | 'failed') =>
     guard(async (req, res) => {
       const session = find(String(req.params.id));
+      const method = chosenMethod(req, session);
       settle(session, status);
-      const { id, amount_cents, currency, method } = session;
-      await notify(status === 'paid' ? 'payment.succeeded' : 'payment.failed', {
-        session_id: id,
-        amount_cents,
-        currency,
-        method,
-      });
+      session.method = method;
+      const { id, amount_cents, currency } = session;
+      const data = { session_id: id, amount_cents, currency, method };
+      if (status === 'paid') await notify('payment.succeeded', data);
+      else await notify('payment.failed', { ...data, reason: 'card_declined' });
       res.type('html').send(resultPage(session, status));
     });
 
@@ -92,6 +95,7 @@ export function buildApp(options: PaymentsSimOptions): Express {
     serviceName: 'payments-sim',
     ping: async () => true,
     routes: (app) => {
+      app.use('/s', express.urlencoded({ extended: false, limit: '1kb' }));
       app.post('/v1/checkout-sessions', (req, res) => {
         const session = createSession(parseBody(createSessionSchema, req.body), options.publicUrl);
         sessions.set(session.id, session);
@@ -119,7 +123,9 @@ export function buildApp(options: PaymentsSimOptions): Express {
       app.post(
         '/s/:id/3ds',
         guard((req, res) => {
-          res.type('html').send(challengePage(find(String(req.params.id))));
+          const session = find(String(req.params.id));
+          const method = chosenMethod(req, session);
+          res.type('html').send(challengePage(session, method));
         }),
       );
       app.post('/s/:id/pay', finish('paid'));

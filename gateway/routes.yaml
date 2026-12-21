@@ -82,6 +82,9 @@ routes:
   - { prefix: /payments/*/refunds, upstream: payments, auth: staff }
   # Shifts: staff with shifts.manage. /shifts covers /shifts/current and /shifts/{id}/close.
   - { prefix: /shifts, upstream: payments, auth: staff }
+  # Online payment: anyone with the order id gets its provider page; the provider webhook is checked by its signature in payments.
+  - { prefix: /orders/*/payment-intent, upstream: payments, auth: pub, exact: true, methods: [POST] }
+  - { prefix: /webhooks/payments, upstream: payments, auth: pub, methods: [POST] }
   # Stock items, suppliers, the shopping list and recipes: staff with stock.adjust or stock.manage.
   - { prefix: /stock, upstream: inventory, auth: staff }
   - { prefix: /suppliers, upstream: inventory, auth: staff }

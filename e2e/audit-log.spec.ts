@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { waitForAuditRow } from './helpers/ops-db.ts';
 import { publishEvent } from './helpers/rabbit.ts';
+import './helpers/close-contexts.ts';
 
 const OPS_URL = process.env.OPS_URL ?? 'http://127.0.0.1:3000';
 

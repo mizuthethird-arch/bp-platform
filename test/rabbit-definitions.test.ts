@@ -77,6 +77,19 @@ describe('rabbitmq/definitions.json', () => {
     }
   });
 
+  it('lets payments own the online payment queue payments.online with its retry and dlq queues', () => {
+    const { configure, write, read } = permissionsOf('payments');
+    for (const name of ['payments.online', 'payments.online.dlq', 'payments.online.retry.10s']) {
+      expect(allows(configure, name)).toBe(true);
+      expect(allows(write, name)).toBe(true);
+      expect(allows(read, name)).toBe(true);
+    }
+    expect(allows(configure, 'payments.onlinex')).toBe(false);
+    for (const service of SERVICES.filter((s) => s !== 'payments')) {
+      expect(allows(configure, `${service}.online`)).toBe(false);
+    }
+  });
+
   it.each(SERVICES)('lets %s publish to bp.events, bp.retry and bp.dlq and read from them to bind', (service) => {
     const { write, read } = permissionsOf(service);
     for (const exchange of ['bp.events', 'bp.retry', 'bp.dlq']) {

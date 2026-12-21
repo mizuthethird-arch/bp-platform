@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-export const METHODS = ['card', 'bizum', 'apple_pay', 'google_pay'] as const;
+export const METHODS = ['card', 'bizum', 'wallet'] as const;
 export type Method = (typeof METHODS)[number];
 
 export type Session = {
@@ -9,7 +9,7 @@ export type Session = {
   status: 'open' | 'paid' | 'failed';
   amount_cents: number;
   currency: 'EUR';
-  method: Method;
+  method: Method | null;
   return_url?: string;
   refunded_cents: number;
 };
@@ -24,7 +24,7 @@ export class DomainError extends Error {
   }
 }
 
-type NewSession = { amount_cents: number; method: Method; return_url?: string | undefined };
+type NewSession = { amount_cents: number; method?: Method | undefined; return_url?: string | undefined };
 
 /** Creates an open session whose hosted page is `<publicUrl>/s/<id>`. */
 export function createSession(input: NewSession, publicUrl: string): Session {
@@ -35,7 +35,7 @@ export function createSession(input: NewSession, publicUrl: string): Session {
     status: 'open',
     amount_cents: input.amount_cents,
     currency: 'EUR',
-    method: input.method,
+    method: input.method ?? null,
     refunded_cents: 0,
   };
   if (input.return_url) session.return_url = input.return_url;

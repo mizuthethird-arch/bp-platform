@@ -156,6 +156,8 @@ describe('gateway/routes.yaml', () => {
       { prefix: '/orders/*/comps', upstream: 'payments', auth: 'staff' },
       { prefix: '/payments/*/refunds', upstream: 'payments', auth: 'staff' },
       { prefix: '/shifts', upstream: 'payments', auth: 'staff' },
+      { prefix: '/orders/*/payment-intent', upstream: 'payments', auth: 'pub', exact: true, methods: ['POST'] },
+      { prefix: '/webhooks/payments', upstream: 'payments', auth: 'pub', methods: ['POST'] },
     ]);
   });
 
