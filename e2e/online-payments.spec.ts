@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { expireOnlinePayment, orderState } from './helpers/ordering-db.ts';
-import { lastFreePickup } from './helpers/pickup.ts';
 import { ensureOpenShift } from './helpers/shift.ts';
 import './helpers/close-contexts.ts';
 
@@ -48,11 +47,10 @@ async function owner(browser: Browser): Promise<Page> {
 async function onlineOrder(page: Page): Promise<{ id: string; total: number; url: string }> {
   const menu = await api(page, 'GET', '/menu');
   const categories = menu.body['categories'] as { items: { is_available: boolean; variants: { id: string }[] }[] }[];
-  const variant = categories.flatMap((category) => category.items).find((item) => item.is_available)?.variants[0]?.id;
-  const pickup = await lastFreePickup((path) => api(page, 'GET', path));
+  const variant = categories.flatMap((category) => category.items).find((item) => item.is_available && item.variants.length > 0)?.variants[0]?.id;
   const placed = await api(page, 'POST', '/orders', {
     items: [{ variant_id: String(variant), qty: 1 }],
-    pickup: String(pickup),
+    pickup: 'asap',
     customer_name: 'Pago online',
     payment_mode: 'online',
   });
