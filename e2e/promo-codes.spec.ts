@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { ensureOpenShift } from './helpers/shift.ts';
+import { keepBarOpen } from './helpers/open-all-day.ts';
 import './helpers/close-contexts.ts';
+
+keepBarOpen();
 
 const PASSWORD = 'Str0ng!Pass#1';
 const OWNER = 'encargado@example.com';
