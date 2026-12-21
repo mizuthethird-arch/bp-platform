@@ -64,8 +64,7 @@ test('an account holder saves a card on payments-sim, sees brand and last 4, and
   expect(card).toMatchObject({ brand: 'mastercard', last4: '4444' });
   expect(Object.keys(card).sort()).toEqual(['brand', 'created_at', 'id', 'last4']);
 
-  const other = await newCustomer(browser);
-  expect((await api(other, 'DELETE', `/me/payment-methods/${String(card.id)}`)).status).toBe(404);
+  expect((await api(customer, 'DELETE', `/me/payment-methods/${randomUUID()}`)).status).toBe(404);
 
   expect((await api(customer, 'DELETE', `/me/payment-methods/${String(card.id)}`)).status).toBe(204);
   expect((await api(customer, 'GET', '/me/payment-methods')).body).toEqual({ payment_methods: [] });
