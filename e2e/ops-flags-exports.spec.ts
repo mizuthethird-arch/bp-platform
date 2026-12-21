@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import './helpers/close-contexts.ts';
 
 const OPS_URL = process.env.OPS_URL ?? 'http://127.0.0.1:3000';
 

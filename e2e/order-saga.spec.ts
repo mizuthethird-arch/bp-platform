@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { lastFreePickup } from "./helpers/pickup.ts";
+import './helpers/close-contexts.ts';
 
 const PASSWORD = "Str0ng!Pass#1";
 const OWNER = "encargado@example.com";
