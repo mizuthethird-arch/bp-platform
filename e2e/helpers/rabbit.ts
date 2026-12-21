@@ -26,3 +26,27 @@ export async function publishEvent(event: PublishedEvent): Promise<void> {
   });
   if (!answer.routed) throw new Error(`No queue is bound to ${event.type}`);
 }
+
+/** Binds a fresh queue to one event type through the management API, and answers a reader of the events it got since. */
+export async function watchEvents(type: string): Promise<() => Promise<PublishedEvent[]>> {
+  const queue = `e2e.watch.${type}.${Date.now().toString(36)}`;
+  const headers = { 'Content-Type': 'application/json', Authorization: authorization };
+  await callJson(`${base()}/api/queues/bp/${encodeURIComponent(queue)}`, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify({ auto_delete: false, durable: false, arguments: { 'x-expires': 600_000 } }),
+  });
+  await callJson(`${base()}/api/bindings/bp/e/bp.events/q/${encodeURIComponent(queue)}`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ routing_key: type }),
+  });
+  return async () => {
+    const messages = await callJson<{ payload: string }[]>(`${base()}/api/queues/bp/${encodeURIComponent(queue)}/get`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ count: 50, ackmode: 'ack_requeue_true', encoding: 'auto' }),
+    });
+    return messages.map((message) => JSON.parse(message.payload) as PublishedEvent);
+  };
+}

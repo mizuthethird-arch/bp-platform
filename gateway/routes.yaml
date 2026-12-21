@@ -13,6 +13,7 @@ upstreams:
   inventory: { url: http://inventory:3000, prefix: /api/v1 }
   notify: { url: http://notify:3000, prefix: /api/v1 }
   fiscal: { url: http://fiscal:3000, prefix: /api/v1 }
+  growth: { url: http://growth:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
@@ -42,6 +43,9 @@ routes:
   - { prefix: /me/email/confirm, upstream: identity, auth: pub, exact: true, methods: [POST] }
   - { prefix: /me/preferences, upstream: customers, auth: customer }
   - { prefix: /me/consents, upstream: customers, auth: customer }
+  # The stamp card of a customer account, and its settings and redeem for staff (growth checks growth.manage and payments.comp).
+  - { prefix: /me/loyalty, upstream: growth, auth: customer, exact: true, methods: [GET] }
+  - { prefix: /loyalty, upstream: growth, auth: staff }
   - { prefix: /me/data-export, upstream: customers, auth: customer, exact: true, methods: [POST] }
   - { prefix: /data-exports, upstream: customers, auth: pub, methods: [GET] }
   - { prefix: /data-requests, upstream: customers, auth: staff }
