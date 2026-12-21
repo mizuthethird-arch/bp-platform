@@ -9,6 +9,7 @@ type Service = {
   healthcheck?: unknown;
   build?: { context: string; target: string };
   environment?: Record<string, string>;
+  mem_limit?: string;
 };
 const { services } = parse(readFileSync('compose.yaml', 'utf8')) as { services: Record<string, Service> };
 
@@ -25,6 +26,23 @@ describe('payments-sim in compose.yaml', () => {
     const environment = services['payments-sim']?.environment;
     expect(environment?.PAYMENTS_SIM_WEBHOOK_SECRET).toBeTruthy();
     expect(environment?.WEBHOOK_URL).toContain('PAYMENTS_SIM_WEBHOOK_URL');
+  });
+
+  it('sends its webhooks to bp-payments by default and stays small', () => {
+    const service = services['payments-sim'];
+    expect(service?.environment?.WEBHOOK_URL).toBe(
+      '${PAYMENTS_SIM_WEBHOOK_URL:-http://payments:3000/api/v1/webhooks/payments/sim}',
+    );
+    expect(service?.mem_limit).toBe('128m');
+  });
+
+  it('gives payments the simulator and ordering the online payment timeout in the env examples', () => {
+    const payments = readFileSync('env/payments.env.example', 'utf8');
+    expect(payments).toContain('PROVIDER_PAYMENTS=mock');
+    expect(payments).toContain('PAYMENTS_SIM_URL=http://payments-sim:4010');
+    expect(payments).toContain('PAYMENTS_SIM_WEBHOOK_SECRET=dev-payments-sim-secret');
+    expect(payments).toContain('PAYMENTS_RETURN_URL=https://public.bp.localhost');
+    expect(readFileSync('env/ordering.env.example', 'utf8')).toContain('ONLINE_PAYMENT_TIMEOUT_SECONDS=900');
   });
 
   it('runs a pinned stripe-mock in the full profile on 12111', () => {
