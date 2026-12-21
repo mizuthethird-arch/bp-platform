@@ -34,7 +34,7 @@ export async function watchEvents(type: string): Promise<() => Promise<Published
   await callJson(`${base()}/api/queues/bp/${encodeURIComponent(queue)}`, {
     method: 'PUT',
     headers,
-    body: JSON.stringify({ auto_delete: false, durable: false, arguments: { 'x-expires': 600_000 } }),
+    body: JSON.stringify({ auto_delete: false, durable: true, arguments: { 'x-expires': 600_000 } }),
   });
   await callJson(`${base()}/api/bindings/bp/e/bp.events/q/${encodeURIComponent(queue)}`, {
     method: 'POST',

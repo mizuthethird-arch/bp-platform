@@ -50,10 +50,10 @@ async function owner(browser: Browser): Promise<Page> {
 async function collectedOrder(customer: Page, staff: Page): Promise<void> {
   const menu = await api(customer, 'GET', '/menu');
   const items = (menu.body['categories'] as { items: { is_available: boolean; variants: { id: string }[] }[] }[]).flatMap((category) => category.items);
-  const variant = items.find((item) => item.is_available)?.variants[0]?.id;
+  const variant = items.find((item) => item.is_available && item.variants.length > 0)?.variants[0]?.id;
   const pickup = await lastFreePickup((path) => api(customer, 'GET', path));
   const placed = await api(customer, 'POST', '/orders', { items: [{ variant_id: variant, qty: 1 }], pickup, customer_name: 'Sellos' });
-  expect(placed.status).toBe(201);
+  expect(placed.status, JSON.stringify(placed.body)).toBe(201);
   for (const to of ['preparing', 'ready', 'collected']) {
     expect((await api(staff, 'POST', `/orders/${String(placed.body['id'])}/status`, { to })).status).toBe(200);
   }
