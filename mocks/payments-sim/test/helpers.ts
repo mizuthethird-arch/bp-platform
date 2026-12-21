@@ -19,7 +19,7 @@ export async function startReceiver() {
     let body = '';
     req.on('data', (chunk) => (body += chunk));
     req.on('end', () => {
-      hooks.push({ signature: String(req.headers.signature), body });
+      hooks.push({ signature: String(req.headers['x-sim-signature']), body });
       res.statusCode = state.status;
       res.end();
     });
@@ -41,10 +41,16 @@ export async function startSim(webhookUrl?: string) {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   const create = async (extra: Record<string, unknown> = {}) => {
-    const response = await post('/v1/checkout-sessions', { amount_cents: 1250, currency: 'EUR', method: 'card', ...extra });
+    const response = await post('/v1/checkout-sessions', { amount_cents: 1250, currency: 'EUR', ...extra });
     return (await response.json()) as { id: string; url: string; status: string };
   };
-  return { base, post, create, get: (path: string) => fetch(`${base}${path}`), close: () => server.close() };
+  const form = (path: string, fields: Record<string, string>) =>
+    fetch(`${base}${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(fields).toString(),
+    });
+  return { base, post, form, create, get: (path: string) => fetch(`${base}${path}`), close: () => server.close() };
 }
 
 export const parts = (signature: string) => {
