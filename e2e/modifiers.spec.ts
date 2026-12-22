@@ -1,0 +1,213 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { closeContexts } from './helpers/close-contexts.ts';
+import { clearTickets, printedTickets, setPrinterState } from './helpers/printer-sim.ts';
+
+test.afterEach(closeContexts);
+
+const PASSWORD = 'Str0ng!Pass#1';
+const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
+
+interface Answer {
+  status: number;
+  body: Record<string, any>;
+}
+
+interface Dish {
+  id: string;
+  name: string;
+  is_available: boolean;
+  variants: { id: string; name: string; price_cents: number }[];
+  modifier_groups: { id: string; name: string; modifiers: { id: string; name: string }[] }[];
+}
+
+interface Carta {
+  owner: Page;
+  dish: Dish;
+  bundle: { id: string; name: string; courses: { options: { id: string; name: string }[] }[] };
+}
+
+/** Calls the API from the page with its cookies, the CSRF token and a fresh Idempotency-Key. */
+function api(page: Page, method: string, path: string, body?: object): Promise<Answer> {
+  return page.evaluate(
+    async ([verb, url, json, idempotency]) => {
+      const csrf = () => document.cookie.match(/__Host-bp_csrf=([^;]+)/)?.[1] ?? '';
+      if (csrf() === '') await fetch('/api/v1/staff/auth/csrf');
+      const response = await fetch(`/api/v1${url}`, {
+        method: verb,
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf(), 'Idempotency-Key': idempotency },
+        body: json || null,
+      });
+      return { status: response.status, body: await response.json().catch(() => ({})) };
+    },
+    [method, path, body ? JSON.stringify(body) : '', randomUUID()] as const,
+  );
+}
+
+async function signedIn(browser: Browser, email: string): Promise<Page> {
+  const page = await (await browser.newContext()).newPage();
+  await page.goto('/api/v1/menu');
+  const login = await api(page, 'POST', '/staff/auth/login', { email, password: PASSWORD, remember_device: false });
+  expect(login.status).toBe(200);
+  return page;
+}
+
+async function menuOf(page: Page): Promise<{ dishes: Dish[]; bundles: Carta['bundle'][] }> {
+  const { body } = await api(page, 'GET', '/menu');
+  const categories = body['categories'] as { items: Dish[] }[];
+  return { dishes: categories.flatMap((category) => category.items), bundles: body['bundles'] };
+}
+
+/** Runs with a sauce on one dish and a combo served all day, and takes both off the carta at the end. */
+async function withChoices(browser: Browser, run: (carta: Carta) => Promise<void>): Promise<void> {
+  const owner = await signedIn(browser, 'encargado@example.com');
+  const plain = (await menuOf(owner)).dishes.find((dish) => dish.is_available && dish.modifier_groups.length === 0);
+  if (plain === undefined) throw new Error('the seeded menu has no available dish');
+  const variant = plain.variants[0]?.id;
+  const sauce = {
+    name: 'Salsa',
+    min_choices: 1,
+    max_choices: 1,
+    modifiers: [
+      { name: 'Dulce', price_delta_cents: 0 },
+      { name: 'Picante', price_delta_cents: 50 },
+    ],
+  };
+  const combo = {
+    name: `Menú ${randomUUID().slice(0, 8)}`,
+    price_cents: 1350,
+    days: EVERY_DAY,
+    starts_at: '00:00',
+    ends_at: '23:59',
+    courses: [{ name: 'Primero', options: [{ variant_id: variant, price_delta_cents: 0 }] }],
+  };
+  const saved = await api(owner, 'PUT', `/products/${plain.id}/modifiers`, { groups: [sauce] });
+  expect(saved.status, JSON.stringify(saved.body)).toBe(200);
+  const created = await api(owner, 'POST', '/bundles', combo);
+  try {
+    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    const { dishes, bundles } = await menuOf(owner);
+    const dish = dishes.find((item) => item.id === plain.id);
+    const bundle = bundles.find((item) => item.name === combo.name);
+    if (dish === undefined || bundle === undefined) throw new Error('the menu has no dish or combo with choices');
+    await run({ owner, dish, bundle });
+  } finally {
+    expect((await api(owner, 'PUT', `/products/${plain.id}/modifiers`, { groups: [] })).status).toBe(200);
+    if (created.status === 201) {
+      const hidden = await api(owner, 'PUT', `/bundles/${created.body['id']}`, { ...combo, is_active: false });
+      expect(hidden.status).toBe(200);
+    }
+  }
+}
+
+const optionId = (dish: Dish, name: string) =>
+  String(dish.modifier_groups[0]?.modifiers.find((modifier) => modifier.name === name)?.id);
+
+test.beforeEach(async () => {
+  test.setTimeout(90_000);
+  await setPrinterState('kitchen', 'online');
+  await clearTickets();
+});
+
+test('the waiter orders a dish with its choice and a combo, and the console and the comanda show them', async ({
+  browser,
+}) => {
+  await withChoices(browser, async ({ owner, dish, bundle }) => {
+    const floor = await signedIn(browser, 'sala@example.com');
+    const opened = await api(floor, 'POST', '/staff/orders', { channel: 'bar' });
+    expect(opened.status, JSON.stringify(opened.body)).toBe(201);
+    const { id, number } = opened.body as { id: string; number: string };
+    const [variant] = dish.variants;
+    const added = await api(floor, 'POST', `/orders/${id}/items`, {
+      items: [
+        { variant_id: variant?.id, qty: 1, note: 'sin sal', modifiers: [optionId(dish, 'Picante')] },
+        { variant_id: bundle.id, qty: 1, modifiers: [bundle.courses[0]?.options[0]?.id] },
+      ],
+    });
+    expect(added.status, JSON.stringify(added.body)).toBe(201);
+    expect(added.body['total_cents']).toBe(Number(variant?.price_cents) + 50 + 1350);
+
+    const kitchen = await signedIn(browser, 'cocina@example.com');
+    await kitchen.goto('/console');
+    await expect(kitchen.getByText('En línea')).toBeVisible();
+    expect((await api(floor, 'POST', `/orders/${id}/send-to-kitchen`)).status).toBe(200);
+    const ticket = kitchen.getByRole('article').filter({ hasText: bundle.name });
+    await expect(ticket.getByText('+ Picante')).toBeVisible({ timeout: 15_000 });
+
+    const comanda = async () =>
+      (await printedTickets('kitchen')).find((printed) => printed.text.split('\n').includes(`Cuenta ${number}`))?.text;
+    await expect.poll(comanda, { timeout: 15_000, intervals: [250] }).toBeDefined();
+    const printed = (await comanda()) ?? '';
+    expect(printed).toMatch(/\+ Picante\n\s+> sin sal/);
+    expect(printed).toContain(bundle.name);
+
+    expect((await api(owner, 'PUT', `/products/${dish.id}/modifiers`, { groups: [] })).status).toBe(200);
+    const open = (await api(floor, 'GET', '/staff/orders')).body['tickets'] as Record<string, any>[];
+    const kept = open.find((item) => item['id'] === id);
+    expect(kept?.['total_cents']).toBe(added.body['total_cents']);
+    expect(kept?.['lines'][0].modifiers).toMatchObject([{ name: 'Picante' }]);
+
+    for (const line of added.body['lines'] as { id: string }[])
+      expect((await api(floor, 'POST', `/orders/${id}/items/${line.id}/served`)).status).toBe(200);
+    expect((await api(floor, 'POST', `/orders/${id}/status`, { to: 'paid' })).status).toBe(200);
+  });
+});
+
+test('an order without its choices, or with an unknown one, is refused', async ({ browser, page }) => {
+  await withChoices(browser, async ({ dish, bundle }) => {
+    await page.goto('/api/v1/menu');
+    const quote = async (variant: string | undefined, modifiers: string[]) => {
+      const items = [{ variant_id: variant, qty: 1, modifiers }];
+      const { status, body } = await api(page, 'POST', '/orders/quote', { items, pickup: 'asap' });
+      return [status, body['error']?.code];
+    };
+    const variant = dish.variants[0]?.id;
+    expect(await quote(variant, [])).toEqual([409, 'modifier_choices']);
+    expect(await quote(variant, [optionId(dish, 'Dulce'), optionId(dish, 'Picante')])).toEqual([409, 'modifier_choices']);
+    expect(await quote(variant, [randomUUID()])).toEqual([409, 'modifier_unavailable']);
+    expect(await quote(bundle.id, [])).toEqual([409, 'modifier_choices']);
+  });
+});
+
+test('the panel lists the groups and the combos, and asks for the choices when taking an order', async ({ browser }) => {
+  await withChoices(browser, async ({ owner, dish, bundle }) => {
+    await owner.goto('/dashboard/carta');
+    await owner.getByRole('tab', { name: 'Modificadores' }).click();
+    await expect(owner.getByRole('button', { name: new RegExp(`^Salsa.*${dish.name}`) })).toBeVisible();
+    await owner.getByRole('tab', { name: 'Menús y combos' }).click();
+    await expect(owner.getByRole('switch', { name: `Activar ${bundle.name}` })).toBeChecked();
+
+    const floor = await signedIn(browser, 'sala@example.com');
+    const opened = await api(floor, 'POST', '/staff/orders', { channel: 'bar' });
+    const number = String(opened.body['number']);
+    await floor.goto('/tomar-pedido');
+    await floor.getByRole('button', { name: `Ver cuenta #${number}` }).click();
+    await floor.getByRole('button', { name: 'Menús y combos' }).click();
+    await floor.getByRole('button', { name: `Añadir ${bundle.name}` }).click();
+    const choices = floor.getByRole('region', { name: `Elige: ${bundle.name}` });
+    const add = choices.getByRole('button', { name: 'Añadir a la cuenta' });
+    await expect(add).toBeDisabled();
+    await choices.getByRole('radio').first().check();
+    await add.click();
+    await expect(choices).toBeHidden();
+    const lines = floor.getByRole('list', { name: 'Líneas de la cuenta' });
+    await expect(lines.getByText(`+ ${bundle.courses[0]?.options[0]?.name}`)).toBeVisible();
+    await floor.getByRole('button', { name: `Quitar ${bundle.name}` }).click();
+    await expect(lines.getByText(bundle.name)).toBeHidden();
+  });
+});
+
+test('a guest and a kitchen account cannot change modifiers or combos', async ({ browser, page }) => {
+  await page.goto('/api/v1/menu');
+  const kitchen = await signedIn(browser, 'cocina@example.com');
+  for (const [method, path] of [
+    ['GET', '/admin/modifier-groups'],
+    ['GET', '/admin/bundles'],
+    ['POST', '/bundles'],
+  ] as const) {
+    const body = method === 'POST' ? {} : undefined;
+    expect((await api(page, method, path, body)).status).toBe(401);
+    expect((await api(kitchen, method, path, body)).status).toBe(403);
+  }
+});

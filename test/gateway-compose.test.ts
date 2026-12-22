@@ -121,6 +121,9 @@ describe('gateway/routes.yaml', () => {
   it.each([
     ['/admin/products', 'staff'],
     ['/admin/daily-features', 'staff'],
+    ['/admin/modifier-groups', 'staff'],
+    ['/admin/bundles', 'staff'],
+    ['/bundles', 'staff'],
     ['/products', 'staff'],
     ['/categories', 'staff'],
     ['/daily-features', 'staff'],
