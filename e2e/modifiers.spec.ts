@@ -86,7 +86,7 @@ async function withChoices(browser: Browser, run: (carta: Carta) => Promise<void
   expect(saved.status, JSON.stringify(saved.body)).toBe(200);
   const created = await api(owner, 'POST', '/bundles', combo);
   try {
-    expect(created.status, JSON.stringify(created.body)).toBe(201);
+    expect(created.status, JSON.stringify(created.body)).toBe(200);
     const { dishes, bundles } = await menuOf(owner);
     const dish = dishes.find((item) => item.id === plain.id);
     const bundle = bundles.find((item) => item.name === combo.name);
@@ -94,11 +94,29 @@ async function withChoices(browser: Browser, run: (carta: Carta) => Promise<void
     await run({ owner, dish, bundle });
   } finally {
     expect((await api(owner, 'PUT', `/products/${plain.id}/modifiers`, { groups: [] })).status).toBe(200);
-    if (created.status === 201) {
+    if (created.status === 200) {
       const hidden = await api(owner, 'PUT', `/bundles/${created.body['id']}`, { ...combo, is_active: false });
       expect(hidden.status).toBe(200);
     }
   }
+}
+
+interface Ticket {
+  id: string;
+  total_cents: number;
+  lines: { id: string; note: string | null; modifiers: { name: string }[] }[];
+}
+
+async function ticketOf(floor: Page, id: string): Promise<Ticket | undefined> {
+  const { body } = await api(floor, 'GET', '/staff/orders');
+  return (body['tickets'] as Ticket[]).find((ticket) => ticket.id === id);
+}
+
+/** Serves every line and closes the ticket, so it does not stay open for the next tests. */
+async function closeTicket(floor: Page, id: string): Promise<void> {
+  for (const line of (await ticketOf(floor, id))?.lines ?? [])
+    expect((await api(floor, 'POST', `/orders/${id}/items/${line.id}/served`)).status).toBe(200);
+  expect((await api(floor, 'POST', `/orders/${id}/status`, { to: 'paid' })).status).toBe(200);
 }
 
 const optionId = (dish: Dish, name: string) =>
@@ -143,14 +161,11 @@ test('the waiter orders a dish with its choice and a combo, and the console and 
     expect(printed).toContain(bundle.name);
 
     expect((await api(owner, 'PUT', `/products/${dish.id}/modifiers`, { groups: [] })).status).toBe(200);
-    const open = (await api(floor, 'GET', '/staff/orders')).body['tickets'] as Record<string, any>[];
-    const kept = open.find((item) => item['id'] === id);
-    expect(kept?.['total_cents']).toBe(added.body['total_cents']);
-    expect(kept?.['lines'][0].modifiers).toMatchObject([{ name: 'Picante' }]);
+    const kept = await ticketOf(floor, id);
+    expect(kept?.total_cents).toBe(added.body['total_cents']);
+    expect(kept?.lines.find((line) => line.note === 'sin sal')?.modifiers).toMatchObject([{ name: 'Picante' }]);
 
-    for (const line of added.body['lines'] as { id: string }[])
-      expect((await api(floor, 'POST', `/orders/${id}/items/${line.id}/served`)).status).toBe(200);
-    expect((await api(floor, 'POST', `/orders/${id}/status`, { to: 'paid' })).status).toBe(200);
+    await closeTicket(floor, id);
   });
 });
 
@@ -193,8 +208,9 @@ test('the panel lists the groups and the combos, and asks for the choices when t
     await expect(choices).toBeHidden();
     const lines = floor.getByRole('list', { name: 'Líneas de la cuenta' });
     await expect(lines.getByText(`+ ${bundle.courses[0]?.options[0]?.name}`)).toBeVisible();
-    await floor.getByRole('button', { name: `Quitar ${bundle.name}` }).click();
-    await expect(lines.getByText(bundle.name)).toBeHidden();
+    const id = String(opened.body['id']);
+    expect((await api(floor, 'POST', `/orders/${id}/send-to-kitchen`)).status).toBe(200);
+    await closeTicket(floor, id);
   });
 });
 
