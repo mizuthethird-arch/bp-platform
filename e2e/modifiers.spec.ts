@@ -1,9 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { closeContexts } from './helpers/close-contexts.ts';
+import { openConsole } from './helpers/console.ts';
+import { keepBarOpen } from './helpers/open-all-day.ts';
 import { clearTickets, printedTickets, setPrinterState } from './helpers/printer-sim.ts';
 
 test.afterEach(closeContexts);
+
+keepBarOpen();
 
 const PASSWORD = 'Str0ng!Pass#1';
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
@@ -159,8 +163,7 @@ test('the waiter orders a dish with its choice and a combo, and the console and 
     expect(added.body['total_cents']).toBe(Number(variant?.price_cents) + 50 + 1350);
 
     const board = await signedIn(browser, 'encargado@example.com');
-    await board.goto('/console');
-    await expect(board.getByText('En línea')).toBeVisible();
+    await openConsole(board);
     expect((await api(floor, 'POST', `/orders/${id}/send-to-kitchen`)).status).toBe(200);
     const ticket = board.getByRole('article').filter({ hasText: bundle.name });
     await expect(ticket.getByText('+ Picante')).toBeVisible({ timeout: 15_000 });
