@@ -138,7 +138,7 @@ The sink keeps everything in memory, so a restart forgets subscriptions and capt
 
 ## Printer simulator
 
-Task: T024. `printer-sim` replaces the ESC/POS receipt printers and starts with `make up`. Each printer is a TCP port that takes the raw bytes a real printer takes. `PRINTERS=bar:9100,kitchen:9101` (in `compose.yaml`) lists the printer names and ports. `PROVIDER_PRINTER=mock` and `PRINTER_HOST=printer-sim` point bp-hardware at it, with port 9100 for the bar and 9101 for the kitchen.
+Task: T024. `printer-sim` replaces the ESC/POS receipt printers and starts with `make up`. Each printer is a TCP port that takes the raw bytes a real printer takes. `PRINTERS=bar:9100,kitchen:9101` (in `compose.yaml`) lists the printer names and ports. The `print-bridge` container prints the comandas of the kitchen on port 9101. It is the program of `bridge/` in bp-hardware that will run in the bar: it asks bp-hardware for the next comanda through the gateway, with the token in `secrets/print_token_kitchen.txt`. `make seed` adds the kitchen printer with that token. The bar printer on port 9100 has no bridge yet.
 
 One connection is one print job: the sink reads the bytes until the client closes the connection. It understands ESC @ (reset), ESC E (bold), ESC a (alignment), ESC d (feed), GS ! (size), GS ( k (QR code) and GS V (cut). Other commands are skipped. Text is read as UTF-8.
 
@@ -156,7 +156,7 @@ Open `https://printer.bp.localhost` to see the last 50 tickets of each printer, 
 | `GET /printers` | `[{ name, state }]` |
 | `POST /printers/<name>/state` | Body `{ "state": "online" }`, `"offline"` or `"paper_out"`. Answers 200 with the printer, 404 for an unknown name and 400 for another state |
 
-A printer that is `offline` drops the connection as soon as it opens and prints nothing. A printer that is `paper_out` answers the status byte `0x72` (paper end) and prints nothing. A hardware test sets the state, prints, expects the failure that raises `print.failed`, and sets `online` again. Tickets already printed are kept. The simulator keeps tickets in memory, so a restart forgets them.
+A printer that is `offline` drops the connection as soon as it opens and prints nothing. A printer that is `paper_out` answers the status byte `0x72` (paper end) and prints nothing. `e2e/print-comanda.spec.ts` sets the state, sends an order, expects the warning on the console, sets `online` again and expects the comanda. Tickets already printed are kept. The simulator keeps tickets in memory, so a restart forgets them.
 
 The image builds from `@barpraza/service-kit` on Verdaccio, like `payments-sim`. Run the tests with `pnpm --dir mocks/printer-sim install` once, then `pnpm --dir mocks/printer-sim test`.
 

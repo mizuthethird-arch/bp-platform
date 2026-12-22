@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { callJson } from '../e2e/helpers/http.ts';
 import { clearMailbox, latestMailTo, readSignInCode } from '../e2e/helpers/mailpit.ts';
-import { printedTickets, clearTickets } from '../e2e/helpers/printer-sim.ts';
+import { printedTickets, clearTickets, setPrinterState } from '../e2e/helpers/printer-sim.ts';
 import { capturedPushes, clearPushes } from '../e2e/helpers/push-sink.ts';
 import { publishEvent } from '../e2e/helpers/rabbit.ts';
 import { clearRequests, requestsReceived } from '../e2e/helpers/wiremock.ts';
@@ -172,6 +172,17 @@ describe('printer-sim helper', () => {
   it('clears the tickets', async () => {
     await clearTickets();
     expect(seen).toEqual(['DELETE /jobs']);
+  });
+
+  it('changes the state of a printer', async () => {
+    let body = '';
+    handler = (req, res) => {
+      req.on('data', (chunk: Buffer) => (body += chunk.toString()));
+      req.on('end', () => json(res, {}));
+    };
+    await setPrinterState('kitchen', 'paper_out');
+    expect(seen).toEqual(['POST /printers/kitchen/state']);
+    expect(JSON.parse(body)).toEqual({ state: 'paper_out' });
   });
 });
 

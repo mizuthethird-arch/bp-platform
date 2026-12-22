@@ -48,9 +48,9 @@ describe('generateSecrets', () => {
     expect(publicJwk).toEqual({ kty: 'EC', crv: 'P-256', x: privateJwk.x, y: privateJwk.y, kid: privateJwk.kid, use: 'sig', alg: 'ES256' });
   });
 
-  it('writes 32-byte MAGIC_LINK_CODE_PEPPER, GATEWAY_INTERNAL_KEY and the scheduler client secret', () => {
+  it('writes 32-byte MAGIC_LINK_CODE_PEPPER, GATEWAY_INTERNAL_KEY, the client secrets and the kitchen print token', () => {
     generateSecrets(root);
-    for (const name of ['magic_link_code_pepper', 'gateway_internal_key', 'service_client_secret_scheduler', 'service_client_secret_ordering', 'service_client_secret_reports', 'service_client_secret_payments', 'service_client_secret_customers', 'service_client_secret_identity', 'service_client_secret_booking']) {
+    for (const name of ['magic_link_code_pepper', 'gateway_internal_key', 'service_client_secret_scheduler', 'service_client_secret_ordering', 'service_client_secret_reports', 'service_client_secret_payments', 'service_client_secret_customers', 'service_client_secret_identity', 'service_client_secret_booking', 'print_token_kitchen']) {
       expect(Buffer.from(read(`secrets/${name}.txt`), 'base64url')).toHaveLength(32);
     }
   });
