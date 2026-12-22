@@ -50,8 +50,8 @@ describe('growth at the gateway', () => {
 
 describe('growth in the e2e workflow', () => {
   it('clones bp-growth, fills Verdaccio for it and starts it', () => {
-    expect(workflow).toContain('bp-fiscal bp-growth bp-booking bp-public-pwa');
-    expect(workflow).toContain('../bp-fiscal ../bp-growth ../bp-booking; do');
-    expect(workflow).toContain('--wait fiscal growth booking');
+    expect(workflow).toContain('bp-fiscal bp-growth bp-booking bp-staffing bp-public-pwa');
+    expect(workflow).toContain('../bp-fiscal ../bp-growth ../bp-booking ../bp-staffing; do');
+    expect(workflow).toContain('--wait fiscal growth booking staffing');
   });
 });
