@@ -1,5 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import './helpers/close-contexts.ts';
+import { closeContexts } from './helpers/close-contexts.ts';
+
+test.afterEach(closeContexts);
 
 const PASSWORD = 'Str0ng!Pass#1';
 /** The panel shows its sign-in animation (about 4 s) before it opens the dashboard. */

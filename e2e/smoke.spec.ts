@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clearMailbox, readSignInCode } from './helpers/mailpit.ts';
-import './helpers/close-contexts.ts';
+import { closeContexts } from './helpers/close-contexts.ts';
+
+test.afterEach(closeContexts);
 
 const OWNER = { email: 'encargado@example.com', password: 'Str0ng!Pass#1' };
 /** The panel shows its sign-in animation (about 4 s) before it opens the dashboard. */

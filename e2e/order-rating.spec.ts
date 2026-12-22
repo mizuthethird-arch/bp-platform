@@ -3,7 +3,9 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { keepBarOpen } from './helpers/open-all-day.ts';
 import { watchEvents } from './helpers/rabbit.ts';
 import { ensureOpenShift } from './helpers/shift.ts';
-import './helpers/close-contexts.ts';
+import { closeContexts } from './helpers/close-contexts.ts';
+
+test.afterEach(closeContexts);
 
 keepBarOpen();
 
