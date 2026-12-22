@@ -81,6 +81,11 @@ describe('gateway/routes.yaml', () => {
     expect(table.routes).toContainEqual({ prefix: '/console/orders', upstream: 'ordering', auth: 'staff', methods: ['GET'] });
   });
 
+  it('lets a signed-in screen read the ready numbers from ordering, with GET on that path only', () => {
+    const display = table.routes.filter((route) => route.prefix.startsWith('/display'));
+    expect(display).toEqual([{ prefix: '/display/ready', upstream: 'ordering', auth: 'staff', exact: true, methods: ['GET'] }]);
+  });
+
   it('sends nothing to the monolith, and keeps it as an upstream to flip back to', () => {
     expect(table.routes.filter((route) => route.upstream === 'legacy')).toEqual([]);
     expect(table.upstreams['legacy']).toEqual({ url: 'http://legacy:3000', prefix: '/api/v1' });

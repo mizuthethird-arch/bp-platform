@@ -71,6 +71,7 @@ routes:
   - { prefix: /exports, upstream: reports, auth: staff }
   - { prefix: /console/stream, upstream: realtime, auth: staff }
   - { prefix: /console/orders, upstream: ordering, auth: staff, methods: [GET] }
+  - { prefix: /display/ready, upstream: ordering, auth: staff, exact: true, methods: [GET] }
   - { prefix: /admin/products, upstream: catalog, auth: staff }
   - { prefix: /admin/daily-features, upstream: catalog, auth: staff }
   # Public dish detail. Only GET is open here; every write under /products stays staff-only.
