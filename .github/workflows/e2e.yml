@@ -28,8 +28,6 @@ jobs:
         with:
           node-version: 22
       - name: Clone the repos the core platform builds from
-        env:
-          BP_READ_TOKEN: ${{ secrets.BP_READ_TOKEN }}
         run: |
           panel=dashboard-frontend-bar-praza-project
           for repo in bp-gateway bp-identity bp-venue bp-realtime bp-catalog bp-ordering bp-ops bp-payments bp-inventory bp-customers bp-content bp-reports bp-notify bp-fiscal bp-growth bp-booking bp-public-pwa dasboard-backend-bar-praza-project $panel; do
@@ -39,13 +37,7 @@ jobs:
               branch="$(cat e2e/panel-branch)"
             fi
             echo "cloning $repo at $branch"
-            if [ "$repo" = bp-booking ]; then
-              GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
-                GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$BP_READ_TOKEN" | base64 -w0)" \
-                git clone --depth 1 --branch "$branch" "$url" "../$repo"
-            else
-              git clone --depth 1 --branch "$branch" "$url" "../$repo"
-            fi
+            git clone --depth 1 --branch "$branch" "$url" "../$repo"
           done
       - name: Generate the secrets
         run: |

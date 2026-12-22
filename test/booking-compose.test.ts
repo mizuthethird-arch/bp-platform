@@ -1,7 +1,4 @@
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
@@ -10,7 +7,7 @@ type Service = {
   depends_on?: Record<string, { condition: string }>;
   healthcheck?: { test: string[] };
 };
-type Step = { run?: string; env?: Record<string, string> };
+type Step = { run?: string };
 
 const { services, secrets } = parse(readFileSync('compose.yaml', 'utf8')) as {
   services: Record<string, Service>;
@@ -87,48 +84,16 @@ describe('booking at the gateway', () => {
   });
 });
 
-/** Runs the clone step with a git that only writes down its arguments and GIT_ variables. */
-function runClone(token: string): { calls: string[]; output: string } {
-  const root = mkdtempSync(join(tmpdir(), 'bp-clone-'));
-  try {
-    mkdirSync(join(root, 'bin'));
-    mkdirSync(join(root, 'work'));
-    writeFileSync(join(root, 'bin/git'), '#!/bin/sh\necho "$* $(env | grep ^GIT_ | tr \'\\n\' \' \')" >> ../calls\n', {
-      mode: 0o755,
-    });
-    const script = steps.find((step) => step.run?.includes('git clone'))?.run ?? '';
-    const result = spawnSync('bash', ['-c', `export PATH="$(cd ../bin && pwd):$PATH"\n${script}`], {
-      cwd: join(root, 'work'),
-      encoding: 'utf8',
-      env: { ...process.env, BP_READ_TOKEN: token },
-    });
-    expect(result.status, result.stderr).toBe(0);
-    return {
-      calls: readFileSync(join(root, 'calls'), 'utf8').trim().split('\n'),
-      output: result.stdout + result.stderr,
-    };
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
 describe('booking in the e2e workflow', () => {
-  it('gives BP_READ_TOKEN to the clone step only', () => {
-    const holders = steps.filter((step) => JSON.stringify(step).includes('secrets.BP_READ_TOKEN'));
-    expect(holders).toHaveLength(1);
-    expect(holders[0]?.run).toContain('git clone');
-    expect(Object.values(holders[0]?.env ?? {})).toContain('${{ secrets.BP_READ_TOKEN }}');
-    expect(workflow.split('secrets.BP_READ_TOKEN')).toHaveLength(2);
+  const run = (text: string) => steps.find((step) => step.run?.includes(text))?.run ?? '';
+
+  it('is cloned, seeded and started with the other services', () => {
+    expect(run('git clone')).toMatch(/for repo in .*\bbp-booking\b/);
+    expect(run('seed-verdaccio.sh')).toMatch(/for dir in .*\.\.\/bp-booking\b/);
+    expect(run('--wait fiscal')).toMatch(/--wait fiscal growth booking /);
   });
 
-  it('clones only bp-booking with the token, the others anonymously, and never prints it', () => {
-    const first = runClone('token-one');
-    const second = runClone('token-two');
-    expect(first.calls.filter((call) => call.includes('bp-booking'))).toHaveLength(1);
-    const withToken = first.calls.filter((call, index) => call !== second.calls[index]);
-    expect(withToken).toHaveLength(1);
-    expect(withToken[0]).toContain('bp-booking');
-    expect(first.output).toBe(second.output);
-    expect(first.output).not.toContain('token-one');
-  }, 60_000);
+  it('needs no token to read the public repos', () => {
+    expect(workflow).not.toContain('BP_READ_TOKEN');
+  });
 });
