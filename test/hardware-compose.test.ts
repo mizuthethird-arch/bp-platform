@@ -58,7 +58,7 @@ describe('print-bridge in compose.yaml', () => {
   it('runs the bridge of bp-hardware in the full profile, with a memory limit', () => {
     expect(bridge?.profiles).toEqual(['full']);
     expect(bridge?.build).toEqual(hardware.build);
-    expect(bridge?.command).toEqual(['pnpm', 'bridge']);
+    expect(bridge?.command).toEqual(['node_modules/.bin/tsx', 'bridge/main.ts']);
     expect(bridge?.mem_limit).toMatch(/^\d+m$/);
   });
 
