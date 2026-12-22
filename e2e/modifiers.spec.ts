@@ -146,11 +146,11 @@ test('the waiter orders a dish with its choice and a combo, and the console and 
     expect(added.status, JSON.stringify(added.body)).toBe(201);
     expect(added.body['total_cents']).toBe(Number(variant?.price_cents) + 50 + 1350);
 
-    const kitchen = await signedIn(browser, 'cocina@example.com');
-    await kitchen.goto('/console');
-    await expect(kitchen.getByText('En línea')).toBeVisible();
+    const board = await signedIn(browser, 'encargado@example.com');
+    await board.goto('/console');
+    await expect(board.getByText('En línea')).toBeVisible();
     expect((await api(floor, 'POST', `/orders/${id}/send-to-kitchen`)).status).toBe(200);
-    const ticket = kitchen.getByRole('article').filter({ hasText: bundle.name });
+    const ticket = board.getByRole('article').filter({ hasText: bundle.name });
     await expect(ticket.getByText('+ Picante')).toBeVisible({ timeout: 15_000 });
 
     const comanda = async () =>
