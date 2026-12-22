@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { lastFreePickup } from './helpers/pickup.ts';
 import { closeContexts } from './helpers/close-contexts.ts';
+import { openConsole } from './helpers/console.ts';
 
 test.afterEach(closeContexts);
 
@@ -113,7 +114,7 @@ test('a move from another device reaches the console without a reload', async ({
 
 test('the paused banner follows venue.status live', async ({ browser }) => {
   const owner = await staff(browser);
-  await owner.goto('/console');
+  await openConsole(owner);
   await expect(owner.getByText('Aceptando pedidos')).toBeVisible();
 
   expect((await api(owner, 'POST', '/venue/pause', { duration: '15m' })).status).toBeLessThan(300);

@@ -79,6 +79,10 @@ routes:
   - { prefix: /display/ready, upstream: ordering, auth: staff, exact: true, methods: [GET] }
   - { prefix: /admin/products, upstream: catalog, auth: staff }
   - { prefix: /admin/daily-features, upstream: catalog, auth: staff }
+  # Modifier groups and combos. The guests read them in /menu.
+  - { prefix: /admin/modifier-groups, upstream: catalog, auth: staff }
+  - { prefix: /admin/bundles, upstream: catalog, auth: staff }
+  - { prefix: /bundles, upstream: catalog, auth: staff }
   # Public dish detail. Only GET is open here; every write under /products stays staff-only.
   - { prefix: /products, upstream: catalog, auth: pub, methods: [GET] }
   - { prefix: /products, upstream: catalog, auth: staff }
