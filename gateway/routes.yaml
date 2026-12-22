@@ -15,6 +15,7 @@ upstreams:
   fiscal: { url: http://fiscal:3000, prefix: /api/v1 }
   growth: { url: http://growth:3000, prefix: /api/v1 }
   booking: { url: http://booking:3000, prefix: /api/v1 }
+  staffing: { url: http://staffing:3000, prefix: /api/v1 }
   hardware: { url: http://hardware:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
@@ -37,6 +38,7 @@ routes:
   - { prefix: /qr/*, upstream: booking, auth: pub, exact: true, methods: [GET] }
   - { prefix: /qr/*/orders, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /demo-codes, upstream: venue, auth: staff }
+  - { prefix: /timeclock, upstream: staffing, auth: staff }
   - { prefix: /printers, upstream: hardware, auth: staff }
   # The print bridge calls these two with the token of its printer, which hardware checks. stream: /next waits up to 25 s.
   - { prefix: /print-jobs/next, upstream: hardware, auth: pub, exact: true, methods: [GET], stream: true }
