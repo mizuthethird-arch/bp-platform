@@ -154,8 +154,10 @@ for (const [state, warning] of [
   });
 }
 
-test('nobody takes a print job without the token of a printer', async ({ request }) => {
-  const next = '/api/v1/print-jobs/next';
-  expect((await request.get(next)).status()).toBe(401);
-  expect((await request.get(next, { headers: { authorization: `Bearer ${'a'.repeat(43)}` } })).status()).toBe(401);
+test('nobody takes a print job without the token of a printer', async ({ page }) => {
+  await page.goto('/api/v1/menu');
+  const takeJob = (headers: Record<string, string>) =>
+    page.evaluate(async (sent) => (await fetch('/api/v1/print-jobs/next', { headers: sent })).status, headers);
+  expect(await takeJob({})).toBe(401);
+  expect(await takeJob({ authorization: `Bearer ${'a'.repeat(43)}` })).toBe(401);
 });
