@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import './helpers/close-contexts.ts';
+import { closeContexts } from './helpers/close-contexts.ts';
+
+test.afterEach(closeContexts);
 
 const PAGES = [
   ['/privacidad', 'Política de privacidad'],

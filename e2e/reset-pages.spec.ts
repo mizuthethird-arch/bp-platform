@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import './helpers/close-contexts.ts';
+import { closeContexts } from './helpers/close-contexts.ts';
+
+test.afterEach(closeContexts);
 
 test('the staff reset link opens the panel and the customer one the public site', async ({ page }) => {
   await page.goto('/auth/reset#token=abc');
