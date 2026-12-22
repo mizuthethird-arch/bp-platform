@@ -30,7 +30,7 @@ jobs:
       - name: Clone the repos the core platform builds from
         run: |
           panel=dashboard-frontend-bar-praza-project
-          for repo in bp-gateway bp-identity bp-venue bp-realtime bp-catalog bp-ordering bp-ops bp-payments bp-inventory bp-customers bp-content bp-reports bp-notify bp-fiscal bp-growth bp-public-pwa dasboard-backend-bar-praza-project $panel; do
+          for repo in bp-gateway bp-identity bp-venue bp-realtime bp-catalog bp-ordering bp-ops bp-payments bp-inventory bp-customers bp-content bp-reports bp-notify bp-fiscal bp-growth bp-booking bp-public-pwa dasboard-backend-bar-praza-project $panel; do
             url="https://github.com/mizuthethird-arch/$repo.git"
             branch=dev
             if [ "$repo" = "$panel" ] && [ -f e2e/panel-branch ] && git ls-remote --exit-code --heads "$url" "$(cat e2e/panel-branch)" > /dev/null; then
@@ -50,12 +50,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           export NPM_TOKEN="$(sed -n 's/^NPM_TOKEN=//p' .env)"
-          for dir in . mocks/payments-sim mocks/push-sink mocks/printer-sim ../bp-gateway ../bp-identity ../bp-venue ../bp-realtime ../bp-catalog ../bp-ordering ../bp-ops ../bp-payments ../bp-inventory ../bp-customers ../bp-content ../bp-reports ../bp-notify ../bp-fiscal ../bp-growth; do
+          for dir in . mocks/payments-sim mocks/push-sink mocks/printer-sim ../bp-gateway ../bp-identity ../bp-venue ../bp-realtime ../bp-catalog ../bp-ordering ../bp-ops ../bp-payments ../bp-inventory ../bp-customers ../bp-content ../bp-reports ../bp-notify ../bp-fiscal ../bp-growth ../bp-booking; do
             sh scripts/ci/seed-verdaccio.sh "$dir"
           done
       - run: make up
-      - name: Start fiscal with the AEAT mock, and growth, which the core profile leaves out
-        run: docker compose --profile core --profile full up -d --build --wait fiscal growth || { docker compose --profile core --profile full logs --no-color --tail 80 fiscal fiscal-migrate growth growth-migrate rabbitmq; exit 1; }
+      - name: Start fiscal with the AEAT mock, growth and booking, which the core profile leaves out
+        run: docker compose --profile core --profile full up -d --build --wait fiscal growth booking || { docker compose --profile core --profile full logs --no-color --tail 80 fiscal fiscal-migrate growth growth-migrate booking booking-migrate rabbitmq; exit 1; }
       - run: make seed
       - name: Build and start the public site from the seeded menu
         run: make public-build

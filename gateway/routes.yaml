@@ -14,6 +14,7 @@ upstreams:
   notify: { url: http://notify:3000, prefix: /api/v1 }
   fiscal: { url: http://fiscal:3000, prefix: /api/v1 }
   growth: { url: http://growth:3000, prefix: /api/v1 }
+  booking: { url: http://booking:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
@@ -30,6 +31,10 @@ routes:
   - { prefix: /venue/faqs, upstream: venue, auth: staff }
   - { prefix: /venue/faqs, upstream: venue, auth: pub, exact: true, methods: [GET] }
   - { prefix: /tables, upstream: venue, auth: staff }
+  # Table QR codes: staff create or rotate them, anyone reads one or orders from it. The token is the key.
+  - { prefix: /tables/*/qr, upstream: booking, auth: staff, exact: true, methods: [POST] }
+  - { prefix: /qr/*, upstream: booking, auth: pub, exact: true, methods: [GET] }
+  - { prefix: /qr/*/orders, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /demo-codes, upstream: venue, auth: staff }
   - { prefix: /orders, upstream: ordering, auth: staff }
   # Guests read their order with X-Tracking-Token; ordering checks staff itself for the list and without a token.
