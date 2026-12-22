@@ -15,6 +15,7 @@ upstreams:
   fiscal: { url: http://fiscal:3000, prefix: /api/v1 }
   growth: { url: http://growth:3000, prefix: /api/v1 }
   booking: { url: http://booking:3000, prefix: /api/v1 }
+  staffing: { url: http://staffing:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
@@ -36,6 +37,7 @@ routes:
   - { prefix: /qr/*, upstream: booking, auth: pub, exact: true, methods: [GET] }
   - { prefix: /qr/*/orders, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /demo-codes, upstream: venue, auth: staff }
+  - { prefix: /timeclock, upstream: staffing, auth: staff }
   - { prefix: /orders, upstream: ordering, auth: staff }
   # Guests read their order with X-Tracking-Token; ordering checks staff itself for the list and without a token.
 # stream: the tracking events (GET /orders/{id}/events) stay open past the upstream timeout.
