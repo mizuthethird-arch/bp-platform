@@ -59,6 +59,14 @@ async function menuOf(page: Page): Promise<{ dishes: Dish[]; bundles: Carta['bun
   return { dishes: categories.flatMap((category) => category.items), bundles: body['bundles'] };
 }
 
+/** Ordering copies the carta from the product.updated events, so a new choice takes a moment to be accepted. */
+async function orderingKnows(browser: Browser, items: object[]): Promise<void> {
+  const guest = await (await browser.newContext()).newPage();
+  await guest.goto('/api/v1/menu');
+  const quote = async () => (await api(guest, 'POST', '/orders/quote', { items, pickup: 'asap' })).status;
+  await expect.poll(quote, { timeout: 15_000 }).toBe(200);
+}
+
 /** Runs with a sauce on one dish and a combo served all day, and takes both off the carta at the end. */
 async function withChoices(browser: Browser, run: (carta: Carta) => Promise<void>): Promise<void> {
   const owner = await signedIn(browser, 'encargado@example.com');
@@ -91,6 +99,10 @@ async function withChoices(browser: Browser, run: (carta: Carta) => Promise<void
     const dish = dishes.find((item) => item.id === plain.id);
     const bundle = bundles.find((item) => item.name === combo.name);
     if (dish === undefined || bundle === undefined) throw new Error('the menu has no dish or combo with choices');
+    await orderingKnows(browser, [
+      { variant_id: variant, qty: 1, modifiers: [optionId(dish, 'Dulce')] },
+      { variant_id: bundle.id, qty: 1, modifiers: [bundle.courses[0]?.options[0]?.id] },
+    ]);
     await run({ owner, dish, bundle });
   } finally {
     expect((await api(owner, 'PUT', `/products/${plain.id}/modifiers`, { groups: [] })).status).toBe(200);
