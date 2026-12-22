@@ -1381,7 +1381,7 @@ services:
       PRINTER_HOST: printer-sim
       PRINTER_PORT: 9101
       PRINT_TOKEN_FILE: /run/secrets/print_token_kitchen
-    command: ["pnpm", "bridge"]
+    command: ["node_modules/.bin/tsx", "bridge/main.ts"]
     secrets:
       - print_token_kitchen
     depends_on:
