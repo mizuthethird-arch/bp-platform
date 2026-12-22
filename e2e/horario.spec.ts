@@ -1,5 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import './helpers/close-contexts.ts';
+import { closeContexts } from './helpers/close-contexts.ts';
+
+test.afterEach(closeContexts);
 
 const PASSWORD = 'Str0ng!Pass#1';
 const PAGE = '/dashboard/horario';

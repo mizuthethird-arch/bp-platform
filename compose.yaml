@@ -1350,6 +1350,7 @@ services:
       - source: db_migrator_password_hardware
         target: db_migrator_password
       - gateway_internal_key
+      - print_token_kitchen
     depends_on:
       hardware-migrate:
         condition: service_completed_successfully
@@ -1357,6 +1358,38 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  print-bridge:
+    profiles: [full]
+    build:
+      context: ../bp-hardware
+      target: dev
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
+      network: ${BUILD_NETWORK:-default}
+    environment:
+      HARDWARE_URL: http://gateway:3000/api/v1
+      PRINTER_HOST: printer-sim
+      PRINTER_PORT: 9101
+      PRINT_TOKEN_FILE: /run/secrets/print_token_kitchen
+    command: ["pnpm", "bridge"]
+    secrets:
+      - print_token_kitchen
+    depends_on:
+      hardware:
+        condition: service_healthy
+      printer-sim:
+        condition: service_healthy
+    mem_limit: 192m
     restart: unless-stopped
 
   channels-migrate:
@@ -1588,6 +1621,8 @@ secrets:
     file: ./secrets/service_client_secret_booking.txt
   service_client_secret_staffing:
     file: ./secrets/service_client_secret_staffing.txt
+  print_token_kitchen:
+    file: ./secrets/print_token_kitchen.txt
   service_client_secret_identity:
     file: ./secrets/service_client_secret_identity.txt
   vapid_public_key:

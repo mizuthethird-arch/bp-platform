@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import './helpers/close-contexts.ts';
+import { closeContexts } from './helpers/close-contexts.ts';
+
+test.afterEach(closeContexts);
 
 const OPS_URL = process.env.OPS_URL ?? 'http://127.0.0.1:3000';
 
