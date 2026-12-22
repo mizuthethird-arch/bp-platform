@@ -54,6 +54,9 @@ routes:
   # Promo codes: staff create them, the public check prices a code on a basket.
   - { prefix: /promotions, upstream: growth, auth: staff }
   - { prefix: /orders/quote/promo, upstream: growth, auth: pub, exact: true, methods: [POST] }
+  # Ratings: the customer rates a collected order with its tracking token; staff with reports.view read them.
+  - { prefix: /orders/*/feedback, upstream: growth, auth: pub, exact: true, methods: [POST] }
+  - { prefix: /feedback, upstream: growth, auth: staff }
   - { prefix: /orders, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /orders/quote, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /pickup-slots, upstream: ordering, auth: pub, methods: [GET] }
