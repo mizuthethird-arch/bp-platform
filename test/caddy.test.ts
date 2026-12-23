@@ -91,7 +91,7 @@ describe('invoice photos on the host of the panel', () => {
     'go from %s to the bucket with the host their signature was made for',
     (host) => {
       expect(siteBlock(host)).toMatch(
-        /handle \/bp-invoices\/\* \{\s+reverse_proxy seaweedfs:8333 \{\s+header_up Host media\.bp\.localhost\s+\}\s+\}/,
+        /handle \/bp-invoices\/\* \{\s+reverse_proxy seaweedfs:8333 \{\s+header_up Host media\.bp\.localhost\s+header_up X-Forwarded-Host media\.bp\.localhost\s+\}\s+\}/,
       );
     },
   );

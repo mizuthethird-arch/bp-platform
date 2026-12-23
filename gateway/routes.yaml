@@ -20,6 +20,7 @@ upstreams:
   intel: { url: http://intel:3000, prefix: /api/v1 }
   procurement: { url: http://procurement:3000, prefix: /api/v1 }
   ops: { url: http://ops:3000, prefix: /api/v1 }
+  channels: { url: http://channels:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
@@ -161,3 +162,22 @@ routes:
   - { prefix: /invoices, upstream: fiscal, auth: staff }
   - { prefix: /z-reports, upstream: fiscal, auth: staff }
   - { prefix: /accounting, upstream: fiscal, auth: staff }
+  # Delivery platforms, WhatsApp chats, API keys and outgoing webhooks: channels checks integrations.manage and orders.view.
+  - { prefix: /channels, upstream: channels, auth: staff }
+  - { prefix: /external-orders, upstream: channels, auth: staff, exact: true, methods: [GET] }
+  - { prefix: /integrations, upstream: channels, auth: staff, exact: true, methods: [GET] }
+  - { prefix: /whatsapp/threads, upstream: channels, auth: staff }
+  - { prefix: /api-keys, upstream: channels, auth: staff }
+  - { prefix: /webhook-subscriptions, upstream: channels, auth: staff }
+  - { prefix: /webhook-deliveries, upstream: channels, auth: staff }
+  # Public API: channels checks the X-Api-Key and its scope.
+  - { prefix: /public/orders, upstream: channels, auth: pub, exact: true, methods: [GET] }
+  # Webhooks of the providers: open, because each service checks the signature.
+  - { prefix: /webhooks/aggregators/*, upstream: channels, auth: pub, exact: true, methods: [POST] }
+  - { prefix: /webhooks/whatsapp, upstream: notify, auth: pub, exact: true, methods: [GET, POST] }
+  - { prefix: /webhooks/sms, upstream: notify, auth: pub, exact: true, methods: [POST] }
+  # Hours in Google Business: venue checks integrations.manage.
+  - { prefix: /integrations/google-business, upstream: venue, auth: staff }
+  # Google review requests (growth.manage) and Instagram posts (content.manage).
+  - { prefix: /review-requests/send, upstream: growth, auth: staff, exact: true, methods: [POST] }
+  - { prefix: /social/posts, upstream: content, auth: staff }

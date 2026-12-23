@@ -185,12 +185,14 @@ describe('gateway/routes.yaml', () => {
     ]);
   });
 
-  it('sends the Web Push routes to notify, public because notify checks the order token or the session, and the alert rules to notify for signed-in staff', () => {
+  it('sends the Web Push routes to notify, public because notify checks the order token or the session, the alert rules for signed-in staff and the webhooks notify checks by signature', () => {
     expect(table.upstreams['notify']).toEqual({ url: 'http://notify:3000', prefix: '/api/v1' });
     expect(table.routes.filter((route) => route.upstream === 'notify')).toEqual([
       { prefix: '/push/vapid-key', upstream: 'notify', auth: 'pub', exact: true, methods: ['GET'] },
       { prefix: '/push/subscriptions', upstream: 'notify', auth: 'pub', methods: ['POST', 'DELETE'] },
       { prefix: '/alert-rules', upstream: 'notify', auth: 'staff', exact: true, methods: ['GET', 'PUT'] },
+      { prefix: '/webhooks/whatsapp', upstream: 'notify', auth: 'pub', exact: true, methods: ['GET', 'POST'] },
+      { prefix: '/webhooks/sms', upstream: 'notify', auth: 'pub', exact: true, methods: ['POST'] },
     ]);
   });
 
@@ -204,7 +206,7 @@ describe('gateway/routes.yaml', () => {
 
   it('names the other service upstreams with the /v1 prefix', () => {
     for (const [name, upstream] of Object.entries(table.upstreams)) {
-      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content', 'customers', 'reports', 'payments', 'inventory', 'notify', 'fiscal', 'growth', 'booking', 'staffing', 'hardware', 'intel', 'procurement', 'ops'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
+      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content', 'customers', 'reports', 'payments', 'inventory', 'notify', 'fiscal', 'growth', 'booking', 'staffing', 'hardware', 'intel', 'procurement', 'ops', 'channels'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
     }
   });
 });
