@@ -43,6 +43,7 @@ https://bp.localhost {
 	handle /bp-invoices/* {
 		reverse_proxy seaweedfs:8333 {
 			header_up Host media.bp.localhost
+			header_up X-Forwarded-Host media.bp.localhost
 		}
 	}
 
@@ -132,6 +133,7 @@ https://{$LAN_HOST:bar.bp.invalid} {
 	handle /bp-invoices/* {
 		reverse_proxy seaweedfs:8333 {
 			header_up Host media.bp.localhost
+			header_up X-Forwarded-Host media.bp.localhost
 		}
 	}
 
