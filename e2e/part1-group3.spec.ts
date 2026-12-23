@@ -293,7 +293,7 @@ test('T227, T228 and T232: the owner creates a promo code and opens the reviews 
   await form.getByLabel('Valor (%)').fill('10');
   await form.getByRole('button', { name: 'Crear código' }).click();
   await expect(owner.getByRole('row', { name: new RegExp(`${code} .*Activo`) })).toBeVisible();
-  await owner.goto('/crecimiento/opiniones');
+  await owner.goto('/opiniones');
   await expect(owner.getByRole('heading', { level: 1, name: 'Opiniones' })).toBeVisible();
   await owner.goto('/ajustes/impresoras');
   await expect(owner.getByRole('region', { name: 'Impresoras' }).getByRole('table')).toBeVisible();

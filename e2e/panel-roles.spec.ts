@@ -35,7 +35,7 @@ const NEEDS: Record<string, string[]> = {
   '/ajustes/impresoras': ['hardware.manage'],
   '/cocina': ['orders.view'],
   '/crecimiento/promos': ['growth.manage'],
-  '/crecimiento/opiniones': ['reports.view'],
+  '/opiniones': ['reports.view'],
 };
 const ALL_PAGES = Object.keys(NEEDS);
 

@@ -29,7 +29,7 @@ Sign in to `https://bp.localhost` as the owner, `encargado@example.com`. The flo
 | 6   | Weekly rota and the calendar of each person                                         | Turnos, "Cuadrante"; "Mi jornada" |
 | 7   | Tip pools shared by hours or in equal parts                                         | Turnos, "Propinas"                |
 | 8   | Promo codes                                                                         | Crecimiento, "Códigos promo"      |
-| 9   | Reviews of customers                                                                | Crecimiento, "Opiniones"          |
+| 9   | Reviews of customers                                                                | Menu, "Opiniones"                 |
 | 10  | Printers and their state                                                            | Hardware                          |
 
 ## Test the second factor
