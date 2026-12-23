@@ -34,6 +34,7 @@ existing() {
 }
 
 save_logs() {
+  mkdir -p e2e/artifacts
   # shellcheck disable=SC2086
   docker compose $ALL_PROFILES logs --no-color --tail 500 > e2e/artifacts/service-logs.log || true
 }
@@ -41,7 +42,7 @@ save_logs() {
 up() {
   run bash scripts/secrets.sh
   # shellcheck disable=SC2086
-  run docker compose $1 up -d --build --wait $INFRA $(existing $2) ${3:-}
+  run docker compose $1 up -d --build --wait $INFRA $(existing $2) ${3:-} || { save_logs; fail "A container did not start. Its log is in e2e/artifacts/service-logs.log"; }
   # shellcheck disable=SC2086
   run docker compose $1 up seaweedfs-init
 }

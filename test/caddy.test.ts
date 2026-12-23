@@ -94,6 +94,6 @@ describe('the original photo, which may carry location data', () => {
   });
 
   it('cannot be read from the upload host, which only takes uploads', () => {
-    expect(caddyfile).toMatch(/@read method GET HEAD\s+respond @read 404/);
+    expect(caddyfile).toMatch(/@read \{\s+method GET HEAD\s+not path \/bp-invoices\/\*\s+\}\s+respond @read 404/);
   });
 });

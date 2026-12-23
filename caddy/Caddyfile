@@ -9,7 +9,7 @@ https://bp.localhost {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
-		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Permissions-Policy "camera=(self), microphone=(), geolocation=()"
 	}
 
 	@static expression "{$PANEL_MODE}" == "static"
@@ -95,7 +95,7 @@ https://{$LAN_HOST:bar.bp.invalid} {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
-		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Permissions-Policy "camera=(self), microphone=(), geolocation=()"
 	}
 
 	handle /api/v1/orders/*/events {
@@ -149,7 +149,10 @@ https://media.bp.localhost {
 	@preflight method OPTIONS
 	respond @preflight 204
 
-	@read method GET HEAD
+	@read {
+		method GET HEAD
+		not path /bp-invoices/*
+	}
 	respond @read 404
 
 	reverse_proxy seaweedfs:8333 {

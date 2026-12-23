@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { SERVICES, generateSecrets } from '../scripts/gen-secrets.ts';
 
-type Service = { ports?: string[]; volumes?: string[]; secrets?: string[] };
+type Service = { environment?: Record<string, string>; ports?: string[]; volumes?: string[]; secrets?: string[] };
 const compose = parse(readFileSync('compose.yaml', 'utf8')) as { services: Record<string, Service> };
 const lgtm = compose.services.lgtm as Service;
 
@@ -16,6 +16,10 @@ const exprs = (board: Dashboard) => board.panels.flatMap((panel) => (panel.targe
 const titles = (board: Dashboard) => board.panels.map((panel) => panel.title);
 
 describe('lgtm container', () => {
+  it('writes the warnings of Grafana to its log, so a failed start can be explained', () => {
+    expect(lgtm.environment).toEqual({ ENABLE_LOGS_GRAFANA: 'true', GF_LOG_LEVEL: 'warn' });
+  });
+
   it('publishes Grafana on 127.0.0.1:3001 and keeps the OTLP ports', () => {
     expect(lgtm.ports).toEqual(['127.0.0.1:3001:3000', '127.0.0.1:4317:4317', '127.0.0.1:4318:4318']);
   });

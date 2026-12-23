@@ -231,6 +231,9 @@ services:
 
   lgtm:
     image: grafana/otel-lgtm:0.11.0
+    environment:
+      ENABLE_LOGS_GRAFANA: "true"
+      GF_LOG_LEVEL: warn
     ports:
       - "127.0.0.1:3001:3000"
       - "127.0.0.1:4317:4317"
@@ -465,6 +468,8 @@ services:
       - service_client_secret_customers
       - service_client_secret_booking
       - service_client_secret_staffing
+      - service_client_secret_intel
+      - service_client_secret_procurement
       - service_client_secret_identity
     depends_on:
       caddy:
@@ -1495,6 +1500,7 @@ services:
       - source: db_migrator_password_intel
         target: db_migrator_password
       - gateway_internal_key
+      - service_client_secret_intel
     depends_on:
       intel-migrate:
         condition: service_completed_successfully
@@ -1502,6 +1508,14 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
     restart: unless-stopped
 
   procurement-migrate:
@@ -1542,6 +1556,7 @@ services:
       - source: db_migrator_password_procurement
         target: db_migrator_password
       - gateway_internal_key
+      - service_client_secret_procurement
     depends_on:
       procurement-migrate:
         condition: service_completed_successfully
@@ -1549,6 +1564,14 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
     restart: unless-stopped
 
   e2e:
@@ -1562,6 +1585,7 @@ services:
       PANEL_MODE: ${PANEL_MODE:-dev}
       MAILPIT_URL: http://mailpit:8025
       WIREMOCK_URL: http://wiremock:8080
+      CLICKHOUSE_URL: http://clickhouse:8123
       S3_URL: http://seaweedfs:8333
       PUSH_SINK_URL: http://push-sink:4030
       PRINTER_SIM_URL: http://printer-sim:4020
@@ -1640,6 +1664,10 @@ secrets:
     file: ./secrets/service_client_secret_booking.txt
   service_client_secret_staffing:
     file: ./secrets/service_client_secret_staffing.txt
+  service_client_secret_intel:
+    file: ./secrets/service_client_secret_intel.txt
+  service_client_secret_procurement:
+    file: ./secrets/service_client_secret_procurement.txt
   print_token_kitchen:
     file: ./secrets/print_token_kitchen.txt
   service_client_secret_identity:

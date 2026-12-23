@@ -26,7 +26,7 @@ test.describe('the login page at https://bp.localhost', () => {
     expect(headers['strict-transport-security']).toBe('max-age=31536000; includeSubDomains');
     expect(headers['x-content-type-options']).toBe('nosniff');
     expect(headers['referrer-policy']).toBe('no-referrer');
-    expect(headers['permissions-policy']).toBe('camera=(), microphone=(), geolocation=()');
+    expect(headers['permissions-policy']).toBe('camera=(self), microphone=(), geolocation=()');
     if (process.env.PANEL_MODE === 'static') expect(headers['content-security-policy']).toBe(CSP);
   });
 });

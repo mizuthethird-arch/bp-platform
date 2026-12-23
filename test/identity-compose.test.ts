@@ -28,6 +28,8 @@ describe('identity in compose.yaml', () => {
     expect(sources).toContain('service_client_secret_payments');
     expect(sources).toContain('service_client_secret_booking');
     expect(sources).toContain('service_client_secret_staffing');
+    expect(sources).toContain('service_client_secret_intel');
+    expect(sources).toContain('service_client_secret_procurement');
   });
 
   it('waits for Mailpit and Valkey and is healthy only when /readyz answers', () => {
@@ -53,7 +55,7 @@ describe('one issuer for every token', () => {
 
 describe('env/identity.env.example', () => {
   it.each([
-    'SERVICE_CLIENT_SCOPES=scheduler=jobs.run fiscal.verify,ordering=venue.rules promotions.evaluate qr.resolve venue.tables,reports=exports.write orders.history payments.history,payments=orders.total,customers=customers.orders customers.read,identity=customers.erase,booking=venue.tables,staffing=staff.read staff.pin',
+    'SERVICE_CLIENT_SCOPES=scheduler=jobs.run fiscal.verify,ordering=venue.rules promotions.evaluate qr.resolve venue.tables,reports=exports.write orders.history payments.history,payments=orders.total,customers=customers.orders customers.read,identity=customers.erase,booking=venue.tables,staffing=staff.read staff.pin,intel=sales.read events.draft texts.write flags.read,procurement=recipes.read messages.send flags.read',
     'VALKEY_URL=redis://valkey:6379',
     'CSRF_ALLOWED_ORIGINS=https://bp.localhost,https://public.bp.localhost',
     'COOKIE_NAME_PREFIX=__Host-',
