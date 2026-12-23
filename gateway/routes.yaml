@@ -175,7 +175,7 @@ routes:
   # Webhooks of the providers: open, because each service checks the signature.
   - { prefix: /webhooks/aggregators/*, upstream: channels, auth: pub, exact: true, methods: [POST] }
   - { prefix: /webhooks/whatsapp, upstream: notify, auth: pub, exact: true, methods: [GET, POST] }
-  - { prefix: /webhooks/sms, upstream: notify, auth: pub, exact: true, methods: [POST] }
+  - { prefix: /webhooks/sms/*, upstream: notify, auth: pub, exact: true, methods: [POST] }
   # Hours in Google Business: venue checks integrations.manage.
   - { prefix: /integrations/google-business, upstream: venue, auth: staff }
   # Google review requests (growth.manage) and Instagram posts (content.manage).

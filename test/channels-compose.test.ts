@@ -53,7 +53,7 @@ describe('the channels group at the gateway', () => {
       '/public/orders',
       '/webhooks/aggregators/*',
       '/webhooks/payments',
-      '/webhooks/sms',
+      '/webhooks/sms/*',
       '/webhooks/whatsapp',
     ]);
   });
