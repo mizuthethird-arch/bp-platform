@@ -5,6 +5,7 @@ import { closeContexts } from './helpers/close-contexts.ts';
 import { clearMailbox, latestMailTo } from './helpers/mailpit.ts';
 import { notificationStatus } from './helpers/notify-db.ts';
 import { keepBarOpen } from './helpers/open-all-day.ts';
+import { signInSharedCustomer } from './helpers/shared-customer.ts';
 import { ensureOpenShift } from './helpers/shift.ts';
 import { clearRequests, requestsReceived } from './helpers/wiremock.ts';
 
@@ -289,8 +290,7 @@ test('five stars from a customer who accepts messages send one mail with the Goo
   const staff = await owner(browser);
   const page = await visitor(browser);
   const email = `resena-${randomUUID().slice(0, 8)}@example.com`;
-  const account = { email, password: PASSWORD, display_name: 'Antía', consents: { terms: true } };
-  expect((await api(page, 'POST', '/auth/register', account)).status).toBe(201);
+  await signInSharedCustomer((method, path, body) => api(page, method, path, body));
   const consent = { kind: 'marketing', granted: true, policy_version: '2026-12', source: 'pwa' };
   expect((await api(page, 'POST', '/me/consents', consent)).status).toBe(201);
 
@@ -311,6 +311,7 @@ test('five stars from a customer who accepts messages send one mail with the Goo
 
 test('a scheduled post reaches Instagram at its time', async ({ browser }) => {
   const staff = await owner(browser);
+  await staff.goto('/console');
   const ticket = await api(staff, 'POST', '/media/uploads', { content_type: 'image/png', bytes: 70 });
   const uploaded = await staff.evaluate(
     async ([target, data]) => {
