@@ -68,7 +68,7 @@ describe.each(['intel', 'procurement'])('%s on the platform', (name) => {
 
 describe('what intel and procurement may do in other services', () => {
   it('gives each one only the scopes it needs', () => {
-    expect(scopes).toContain('intel=sales.read events.draft texts.write flags.read');
+    expect(scopes).toContain('intel=sales.read events.draft texts.write flags.read recipes.read');
     expect(scopes).toContain('procurement=recipes.read messages.send flags.read');
   });
 
@@ -80,6 +80,7 @@ describe('what intel and procurement may do in other services', () => {
     ]) {
       expect(envOf('intel')).toContain(line);
     }
+    expect(envOf('intel')).toContain('INVENTORY_URL=http://inventory:3000');
     expect(envOf('procurement')).toContain('OCR_URL=http://wiremock:8080/ocr');
   });
 });
