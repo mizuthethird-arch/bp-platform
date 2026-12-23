@@ -6,6 +6,7 @@ export interface ReceivedRequest {
   method: string;
   url: string;
   body: string;
+  headers: Record<string, string>;
 }
 
 interface Journal {
