@@ -75,7 +75,7 @@ describe('https://bp.localhost in the Caddyfile', () => {
     ['Strict-Transport-Security', '"max-age=31536000; includeSubDomains"'],
     ['X-Content-Type-Options', 'nosniff'],
     ['Referrer-Policy', 'no-referrer'],
-    ['Permissions-Policy', '"camera=(), microphone=(), geolocation=()"'],
+    ['Permissions-Policy', '"camera=(self), microphone=(), geolocation=()"'],
   ])('sends the %s header', (name, value) => {
     expect(site).toContain(`${name} ${value}`);
   });
