@@ -37,16 +37,16 @@ Sign in to `https://bp.localhost` as the owner, `encargado@example.com`. What th
 
 ## Test the delivery platforms
 
-1. Open Canales, "Delivery", and press "Conectar Glovo". Write `praza-1` as the restaurant, `glovo-key-of-the-test` as the key, 30 as the commission and 10 as the extra, and save. The card says "Conectado".
+1. Open Canales, "Delivery", and press "Conectar Glovo". Write `praza-1` as the restaurant, `dev-integration-key` as the key, 30 as the commission and 10 as the extra, and save. The card says "Conectado".
 2. Press "Sincronizar carta". It says how many products were sent, and names the dishes that need a choice, which are left out.
 3. Send an order as Glovo does:
 
    ```powershell
-   docker compose -p bp-platform --profile e2e run --rm --no-deps e2e node scripts/run-simulate.ts glovo praza-1 glovo-key-of-the-test
+   bash scripts/platform.sh simulate-aggregator glovo
    ```
 
    It answers `200`. In a few seconds the order is in Consola as Glovo, and in "Bandeja de pedidos de delivery".
-4. Send another with a wrong key, for example `another-key-of-someone`. It answers `401` and nothing enters.
+4. Send another with a wrong key: `bash scripts/platform.sh simulate-aggregator glovo praza-1 another-key`. It answers `401` and nothing enters.
 5. Start preparing the order and mark it as ready. WireMock has a `PUT` to `/aggregators/glovo/stores/praza-1/orders/.../status`.
 6. In Carta, mark a dish as sold out. In less than 30 seconds WireMock has a `PATCH` to `/menu/items/...` with `false`. Put it back on sale.
 7. Press "Pausar" and send an order. The list says "Rechazado · canal en pausa". Press "Reanudar".
@@ -121,7 +121,7 @@ and write, for example for the SMS:
 UPDATE feature_flags SET enabled = 0 WHERE feature_flags.key = 'channels.sms';
 ```
 
-It takes up to 30 seconds. Use `enabled = 1` to turn it on again.
+It takes up to 30 seconds, and up to a minute in the panel. Use `enabled = 1` to turn it on again.
 
 ## Decisions to know
 

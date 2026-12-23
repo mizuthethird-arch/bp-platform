@@ -69,4 +69,9 @@ describe('the channels group at the gateway', () => {
   ])('sends %s to %s for signed-in staff', (prefix, upstream) => {
     expect(routes).toContainEqual({ prefix, upstream, auth: 'staff' });
   });
+
+  it('gives the panel the flags that hide a feature', () => {
+    const flags = { prefix: '/feature-flags', upstream: 'ops', auth: 'staff', exact: true, methods: ['GET'] };
+    expect(routes).toContainEqual(flags);
+  });
 });

@@ -63,6 +63,7 @@ routes:
   - { prefix: /approvals, upstream: ops, auth: staff }
   # The audit log: ops checks audit.view.
   - { prefix: /audit-log, upstream: ops, auth: staff, exact: true, methods: [GET] }
+  - { prefix: /feature-flags, upstream: ops, auth: staff, exact: true, methods: [GET] }
   - { prefix: /printers, upstream: hardware, auth: staff }
   # The print bridge calls these two with the token of its printer, which hardware checks. stream: /next waits up to 25 s.
   - { prefix: /print-jobs/next, upstream: hardware, auth: pub, exact: true, methods: [GET], stream: true }

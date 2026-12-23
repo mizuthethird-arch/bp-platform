@@ -91,6 +91,10 @@ case "$target" in
     [ -n "$service" ] && [ -n "${3:-}" ] || fail "usage: make hook p=<provider> e=<event> (set HOOK_URL to the receiver)"
     run node scripts/run-hook.ts "$service" "$3"
     ;;
+  simulate-aggregator)
+    [ -n "$service" ] || fail "usage: make simulate-aggregator p=<glovo|uber_eats|just_eat> [s=<store id>] [k=<key typed in Canales>]"
+    run docker compose --profile e2e run --rm --no-deps e2e node scripts/run-simulate.ts "$service" "${3:-praza-1}" "${4:-dev-integration-key}"
+    ;;
   trust-ca) trust_ca ;;
   export-ca) export_ca ;;
   public-build) run docker compose --profile core up -d --force-recreate --wait public-site ;;
@@ -112,5 +116,5 @@ case "$target" in
       exit 1
     fi
     ;;
-  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | test-platform | public-build | seed | e2e" ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e" ;;
 esac

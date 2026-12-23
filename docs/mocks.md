@@ -97,6 +97,7 @@ The signature scheme is one common scheme for the whole stack. Each vendor signs
 
 ```bash
 docker compose --profile e2e run --rm --no-deps e2e node scripts/run-simulate.ts glovo <store id> <key typed in Canales>
+bash scripts/platform.sh simulate-aggregator glovo
 docker compose --profile e2e run --rm --no-deps e2e node scripts/run-simulate.ts whatsapp 34600111222 "Ola"
 ```
 
