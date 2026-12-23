@@ -77,12 +77,14 @@ test('the nightly forecast uses the weather and the match, and drafts the match 
   expect(await runJob('intel', 'weather-sync')).toMatchObject({ status: 'ok' });
   expect(await runJob('intel', 'forecast')).toMatchObject({ day: madridDay(1), weather_used: true, fixtures: 'ok' });
 
-  await expect
-    .poll(async () => (await api(page, 'GET', '/reports/forecast')).body, { timeout: 15_000 })
-    .toMatchObject({ day: madridDay(1), matches: ['Celta - Deportivo'] });
-  const { body: forecast } = await api(page, 'GET', '/reports/forecast');
+  const reported = async () => (await api(page, 'GET', '/reports/forecast')).body;
+  const portions = async () =>
+    (await reported()).items.find((item: { variant_id: string }) => item.variant_id === variantId);
+  await expect.poll(portions, { timeout: 15_000 }).toBeTruthy();
+  const forecast = await reported();
+  expect(forecast).toMatchObject({ day: madridDay(1), matches: ['Celta - Deportivo'] });
   const wet = forecast.weather.rain_probability >= 60;
-  expect(forecast.items).toContainEqual({ variant_id: variantId, name: 'Pulpo da previsión', qty: wet ? 111 : 130 });
+  expect(await portions()).toMatchObject({ name: 'Pulpo da previsión', qty: wet ? 111 : 130 });
 
   const drafts = async () =>
     (await api(page, 'GET', '/content/events')).body.items.filter(
