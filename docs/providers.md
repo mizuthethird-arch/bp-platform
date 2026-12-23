@@ -41,10 +41,10 @@ One row per mock id from the blueprint (`DETAIL.mocks`). "Dev task" is the Part 
 | aggregators | bp-channels | aggregator client, path set in T250 | `PROVIDER_AGGREGATORS` | WireMock `mocks/wiremock/aggregators` | Glovo, Uber Eats and Just Eat partner APIs (T352) | T250 | T352 |
 | google-business | bp-venue (dev), bp-growth (P20) | `GoogleBusiness`, path set in T241 | `PROVIDER_GOOGLE_BUSINESS` | WireMock `mocks/wiremock/google-business` | Google Business Profile API (T353) | T241 | T353 |
 | instagram | bp-content (dev), bp-growth (P20) | `InstagramGraph`, path set in T258 | `PROVIDER_INSTAGRAM` | WireMock `mocks/wiremock/instagram` | Instagram Graph API (T354) | T258 | T354 |
-| weather | bp-intel | `Weather`, path set in T252 | `PROVIDER_WEATHER` | WireMock `mocks/wiremock/weather` | AEMET OpenData (T355) | T252 | T355 |
-| fixtures | bp-intel | `Fixtures`, path set in T252 | `PROVIDER_FIXTURES` | WireMock `mocks/wiremock/fixtures` | To choose in T356; blueprint names none | T252 | T356 |
-| ocr | bp-procurement | `Ocr`, path set in T255 | `PROVIDER_OCR` | WireMock `mocks/wiremock/ocr` | To choose in T357; blueprint names none | T255 | T357 |
-| claude-api | bp-intel | `LlmClient`, path set in T253 | `PROVIDER_CLAUDE_API` | WireMock `mocks/wiremock/claude-api` | Anthropic Claude API (T358) | T253 | T358 |
+| weather | bp-intel | `WeatherProvider`, `src/ports/providers.ts` | `PROVIDER_WEATHER` | WireMock `mocks/wiremock/weather` | AEMET OpenData (T355) | T252 | T355 |
+| fixtures | bp-intel | `FixturesProvider`, `src/ports/providers.ts` | `PROVIDER_FIXTURES` | WireMock `mocks/wiremock/fixtures` | To choose in T356; blueprint names none | T252 | T356 |
+| ocr | bp-procurement | `Ocr`, `src/ports/invoice-files.ts` | `PROVIDER_OCR` | WireMock `mocks/wiremock/ocr` | To choose in T357; blueprint names none | T255 | T357 |
+| claude-api | bp-intel | `LlmClient`, `src/ports/providers.ts` | `PROVIDER_CLAUDE_API` | WireMock `mocks/wiremock/claude-api` | Anthropic Claude API (T358) | T253 | T358 |
 | payments-sim | bp-payments | payment provider port, path set in T222 | `PROVIDER_PAYMENTS` | payments-sim | Stripe or Redsys, decided in ADR 0103 (T346) | T222 (T023) | T346, T347 |
 | stripe-mock | bp-payments | same port as payments-sim | `PROVIDER_PAYMENTS` | stripe/stripe-mock | Stripe (only if Stripe is picked) | T222 (T023) | T346, T347 |
 | webpush | bp-notify | `PushSender`, path set in T212 | `PROVIDER_WEBPUSH` | push-sink (local VAPID keys) | Real push services with production VAPID keys (T348) | T212 (T024) | T348 |

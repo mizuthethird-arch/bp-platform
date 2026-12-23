@@ -17,6 +17,8 @@ upstreams:
   booking: { url: http://booking:3000, prefix: /api/v1 }
   staffing: { url: http://staffing:3000, prefix: /api/v1 }
   hardware: { url: http://hardware:3000, prefix: /api/v1 }
+  intel: { url: http://intel:3000, prefix: /api/v1 }
+  procurement: { url: http://procurement:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
@@ -40,6 +42,12 @@ routes:
   - { prefix: /qr/*/orders, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /demo-codes, upstream: venue, auth: staff }
   - { prefix: /timeclock, upstream: staffing, auth: staff }
+  # Text drafts and the followed teams of the forecast. The forecast itself is a report.
+  - { prefix: /ai/drafts, upstream: intel, auth: staff }
+  - { prefix: /fixture-feeds, upstream: intel, auth: staff }
+  - { prefix: /supplier-prices, upstream: procurement, auth: staff }
+  - { prefix: /purchase-orders, upstream: procurement, auth: staff }
+  - { prefix: /supplier-invoices, upstream: procurement, auth: staff }
   - { prefix: /printers, upstream: hardware, auth: staff }
   # The print bridge calls these two with the token of its printer, which hardware checks. stream: /next waits up to 25 s.
   - { prefix: /print-jobs/next, upstream: hardware, auth: pub, exact: true, methods: [GET], stream: true }
