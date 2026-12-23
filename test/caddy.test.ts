@@ -86,6 +86,21 @@ describe('dish photos through Caddy', () => {
   );
 });
 
+describe('invoice photos on the host of the panel', () => {
+  it.each(['https://bp.localhost', 'https://{$LAN_HOST:bar.bp.invalid}'])(
+    'go from %s to the bucket with the host their signature was made for',
+    (host) => {
+      expect(siteBlock(host)).toMatch(
+        /handle \/bp-invoices\/\* \{\s+reverse_proxy seaweedfs:8333 \{\s+header_up Host media\.bp\.localhost\s+\}\s+\}/,
+      );
+    },
+  );
+
+  it('are not on the public site', () => {
+    expect(siteBlock('https://public.bp.localhost')).not.toContain('bp-invoices');
+  });
+});
+
 describe('the original photo, which may carry location data', () => {
   const caddyfile = readFileSync('caddy/Caddyfile', 'utf8');
 

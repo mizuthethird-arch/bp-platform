@@ -45,6 +45,7 @@ routes:
   - { prefix: /timeclock, upstream: staffing, auth: staff }
   # Text drafts and the followed teams of the forecast. The forecast itself is a report.
   - { prefix: /ai/drafts, upstream: intel, auth: staff }
+  - { prefix: /forecast, upstream: intel, auth: staff }
   - { prefix: /fixture-feeds, upstream: intel, auth: staff }
   - { prefix: /supplier-prices, upstream: procurement, auth: staff }
   - { prefix: /purchase-orders, upstream: procurement, auth: staff }
