@@ -86,6 +86,12 @@ test('the nightly forecast uses the weather and the match, and drafts the match 
   const wet = forecast.weather.rain_probability >= 60;
   expect(await portions()).toMatchObject({ name: 'Pulpo da previsión', qty: wet ? 111 : 130 });
 
+  const week = await api(page, 'GET', '/forecast');
+  expect(week).toMatchObject({ status: 200, body: { day: madridDay(1) } });
+  expect(week.body.week).toHaveLength(7);
+  const dish = week.body.items.find((item: { variant_id: string }) => item.variant_id === variantId);
+  expect(dish.high_qty).toBeGreaterThanOrEqual(dish.qty);
+
   const drafts = async () =>
     (await api(page, 'GET', '/content/events')).body.items.filter(
       (event: { title: string; status: string }) => event.title === 'Celta - Deportivo' && event.status === 'draft',
@@ -113,6 +119,13 @@ test('a translation draft reaches the carta only after the owner accepts it', as
   expect(accepted).toMatchObject({ status: 200, body: { status: 'accepted', text } });
   expect((await lastDish(page)).translations.gl.description).toBe(text);
   expect((await api(page, 'POST', `/ai/drafts/${draft.body.id}/accept`, { text })).status).toBe(409);
+
+  const other = await api(page, 'POST', '/ai/drafts', { kind: 'caption', product_id: dish.id, tone: 'formal' });
+  const rejected = await api(page, 'POST', `/ai/drafts/${other.body.id}/reject`, { reason: 'muy largo' });
+  expect(rejected).toMatchObject({ status: 200, body: { status: 'rejected', reject_reason: 'muy largo' } });
+  const history = (await api(page, 'GET', '/ai/drafts')).body.items;
+  const statusOf = (id: string) => history.find((row: { id: string }) => row.id === id).status;
+  expect([statusOf(draft.body.id), statusOf(other.body.id)]).toEqual(['accepted', 'rejected']);
 });
 
 test('a new supplier price changes the margin of the dish, and a dish without a recipe has no margin', async ({ browser }) => {
@@ -188,6 +201,7 @@ test('an invoice photo becomes a draft, and confirming it saves the price', asyn
   const { itemId } = await newSupply(page, `Polbo ${Date.now()}`, 'facturas@example.test');
   const ticket = await api(page, 'POST', '/supplier-invoices', { content_type: 'image/png', bytes: 70 });
   expect(ticket.status).toBe(201);
+  expect(ticket.body.upload_url).toMatch(/^\/bp-invoices\//);
   const invoice = `/supplier-invoices/${ticket.body.id}`;
   expect((await api(page, 'POST', `${invoice}/read`)).status).toBe(422);
   const put = await page.evaluate(
@@ -212,6 +226,7 @@ test('an invoice photo becomes a draft, and confirming it saves the price', asyn
   const body = { supplier_name, invoice_number, issue_date, total_cents, lines: [checked] };
   expect((await api(page, 'POST', `${invoice}/confirm`, body)).body.status).toBe('confirmed');
   expect((await api(page, 'POST', `${invoice}/confirm`, body)).status).toBe(409);
+  expect((await api(page, 'POST', `${invoice}/reject`)).status).toBe(409);
   const prices = await api(page, 'GET', '/supplier-prices');
   const price = prices.body.items.find((row: { stock_item_id: string }) => row.stock_item_id === itemId);
   expect(price).toMatchObject({ price_cents: unit_price_cents, pack_quantity_milli: 1_000_000 });
@@ -231,7 +246,7 @@ test('a scanned barcode finds its item, and one with a wrong digit is refused', 
 
 test('floor staff cannot see prices, orders to suppliers, invoices or drafts, and a write needs the CSRF token', async ({ browser }) => {
   const floor = await signedIn(browser, 'sala@example.com');
-  for (const path of ['/supplier-prices', '/supplier-invoices', '/fixture-feeds', '/reports/forecast']) {
+  for (const path of ['/supplier-prices', '/supplier-invoices', '/fixture-feeds', '/reports/forecast', '/forecast', '/ai/drafts']) {
     expect((await api(floor, 'GET', path)).status).toBe(403);
   }
   expect((await api(floor, 'POST', '/ai/drafts', { kind: 'description', product_id: randomUUID() })).status).toBe(403);

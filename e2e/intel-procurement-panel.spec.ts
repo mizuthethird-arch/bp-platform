@@ -36,23 +36,33 @@ async function newSupply(page: Page, name: string) {
   expect((await post(page, '/stock/items', item)).status).toBe(201);
 }
 
-test('the owner orders, receives and prices an item in Compras', async ({ browser }) => {
+test('the owner orders, sends, receives and prices an item in Compras', async ({ browser }) => {
   test.setTimeout(60_000);
   const page = await openPanel(browser, 'encargado@example.com', '/compras');
   const name = `Ameixa ${Date.now()}`;
   await newSupply(page, name);
-  await page.reload();
 
-  await page.getByRole('button', { name: `Crear pedido a Lonxa ${name}` }).click();
-  const order = page.getByRole('region', { name: `Lonxa ${name}` });
-  await order.getByRole('button', { name: 'Enviar por correo' }).click();
-  await expect(order.getByText('Pedido enviado por correo.')).toBeVisible();
-  await order.getByRole('button', { name: 'Recibir mercancía' }).click();
-  await order.getByLabel(`Ha llegado de ${name} (kg)`).fill('4');
-  await order.getByRole('button', { name: 'Guardar lo recibido' }).click();
-  await expect(order.getByText('Llegó más de lo pedido')).toBeVisible();
+  await page.getByRole('button', { name: 'Crear desde lista de la compra' }).click();
+  await page.getByLabel('Proveedor').selectOption(`Lonxa ${name}`);
+  await page.getByRole('button', { name: 'Crear borrador' }).click();
+  await expect(page.getByText('Borrador creado')).toBeVisible();
+  const order = page.getByRole('row', { name: new RegExp(name) });
+  await expect(order.getByText('Borrador')).toBeVisible();
 
-  await page.getByRole('tab', { name: 'Precios' }).click();
+  await order.getByRole('button', { name: /^Enviar PC-/ }).click();
+  await expect(page.getByRole('region', { name: 'Mensaje al proveedor' })).toContainText(name);
+  await page.getByLabel('Canal').selectOption('Email');
+  await page.getByRole('button', { name: 'Enviar pedido' }).click();
+  await expect(order.getByText('Enviado · Email')).toBeVisible();
+
+  await order.getByRole('button', { name: /^Recibir PC-/ }).click();
+  await page.getByLabel(`Recibido de ${name} (kg)`).fill('4');
+  await page.getByRole('button', { name: 'Confirmar recepción' }).click();
+  await expect(order.getByText('Recibido con diferencias')).toBeVisible();
+  await order.getByRole('button', { name: /^Ver PC-/ }).click();
+  await expect(page.getByText('Llegó más de lo pedido')).toBeVisible();
+
+  await page.goto('/compras/precios');
   await page.getByLabel(`Precio de ${name} (€)`).fill('12,50');
   await page.getByRole('button', { name: `Guardar precio de ${name}` }).click();
   await expect(page.getByText(`Precio de ${name} guardado.`)).toBeVisible();
@@ -61,33 +71,52 @@ test('the owner orders, receives and prices an item in Compras', async ({ browse
   await expect(page.getByRole('row', { name: new RegExp(name) }).getByText('4 kg')).toBeVisible();
 });
 
-test('the owner confirms an invoice read from a photo', async ({ browser }) => {
-  const page = await openPanel(browser, 'encargado@example.com', '/compras');
-  await page.getByRole('tab', { name: 'Facturas' }).click();
-  await page
-    .getByLabel('Foto o PDF de una factura')
-    .setInputFiles({ name: 'factura.png', mimeType: 'image/png', buffer: Buffer.from(PNG, 'base64') });
+test('the owner checks an invoice beside its photo, accepts it and rejects another', async ({ browser }) => {
+  const page = await openPanel(browser, 'encargado@example.com', '/compras/facturas');
+  const upload = () =>
+    page
+      .getByLabel('Subir factura')
+      .setInputFiles({ name: 'factura.png', mimeType: 'image/png', buffer: Buffer.from(PNG, 'base64') });
   const form = page.getByRole('form', { name: 'Factura de proveedor' });
-  await expect(form.getByLabel('Proveedor')).toHaveValue('Proveedor Dev SL');
-  await expect(form.getByLabel('Total (€)')).toHaveValue('121,00');
-  await form.getByLabel('Número de factura').fill(`E2E-${Date.now()}`);
-  await form.getByRole('button', { name: 'Confirmar factura' }).click();
+
+  await upload();
+  await expect(form.getByLabel('Proveedor', { exact: true })).toHaveValue('Proveedor Dev SL');
+  await expect(form.getByLabel('Total', { exact: true })).toHaveValue('121,00');
+  const photo = page.getByRole('img', { name: 'Foto de la factura' });
+  await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await form.getByLabel('Nº factura').fill(`E2E-${Date.now()}`);
+  await form.getByRole('button', { name: 'Aceptar y contabilizar' }).click();
   await expect(form).toBeHidden();
-  await expect(page.getByText('Confirmada').first()).toBeVisible();
+  const inbox = page.getByRole('region', { name: 'Bandeja' });
+  await expect(inbox.getByText('Aceptada').first()).toBeVisible();
+
+  await upload();
+  await form.getByRole('button', { name: 'Rechazar' }).click();
+  await expect(form).toBeHidden();
+  await expect(inbox.getByText('Rechazada').first()).toBeVisible();
 });
 
-test('the owner reads the margins and the prep list of tomorrow', async ({ browser }) => {
+test('the owner follows a team, reads the forecast of the week and the margins', async ({ browser }) => {
+  test.setTimeout(60_000);
   const page = await openPanel(browser, 'encargado@example.com', '/informes/prevision');
-  await page.getByLabel('Un equipo por línea').fill('Celta');
-  await page.getByRole('button', { name: 'Guardar equipos' }).click();
-  await expect(page.getByText('Equipos guardados.')).toBeVisible();
+  await page.getByRole('button', { name: 'Equipos que seguir' }).click();
+  const teams = page.getByRole('form', { name: 'Calendario de fútbol' });
+  await expect(teams).toBeVisible();
+  if ((await teams.getByRole('button', { name: 'Quitar Celta' }).count()) === 0) {
+    await teams.getByLabel('Añadir equipo').fill('Celta');
+    await teams.getByRole('button', { name: 'Añadir', exact: true }).click();
+  }
+  await teams.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Equipos guardados')).toBeVisible();
+
   await runJob('intel', 'weather-sync');
-  await runJob('intel', 'forecast');
-  await expect(async () => {
-    await page.reload();
-    await expect(page.getByText('Partido: Celta - Deportivo')).toBeVisible({ timeout: 2_000 });
-  }).toPass({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Recalcular' }).click();
+  await expect(page.getByText('Previsión recalculada.')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Partido: Celta - Deportivo')).toBeVisible();
   await expect(page.getByText(/^Lluvia \d+ %/)).toBeVisible();
+  const week = page.getByRole('region', { name: /^Raciones previstas · semana \d+$/ });
+  await expect(week.getByRole('listitem')).toHaveCount(7);
+  await expect(page.getByRole('region', { name: /^Lista de preparación · mañana/ })).toBeVisible();
 
   await runJob('procurement', 'cost-refresh');
   await expect(async () => {
@@ -96,15 +125,21 @@ test('the owner reads the margins and the prep list of tomorrow', async ({ brows
   }).toPass({ timeout: 20_000 });
 });
 
-test('a proposed text waits for the owner in the dish editor', async ({ browser }) => {
+test('a proposed text waits for the owner in the assistant', async ({ browser }) => {
   const page = await openPanel(browser, 'encargado@example.com', '/dashboard/carta');
   await page.getByRole('table').getByRole('button', { name: /^Editar / }).first().click();
-  const card = page.getByRole('region', { name: 'Textos propuestos' });
-  await card.getByLabel('Qué texto').selectOption('Nota de preparación');
-  await card.getByRole('button', { name: 'Proponer texto' }).click();
-  await expect(card.getByLabel('Texto propuesto')).not.toHaveValue('');
-  await card.getByRole('button', { name: 'Descartar texto' }).click();
-  await expect(card.getByLabel('Texto propuesto')).toBeHidden();
+  await page.getByRole('link', { name: 'Abrir el Asistente IA' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Asistente IA' })).toBeVisible();
+  await page.getByLabel('Qué necesitas').selectOption('Nota de preparación');
+  await page.getByRole('button', { name: 'Generar borrador' }).click();
+  const draft = page.getByRole('region', { name: /^Nota de preparación · / }).first();
+  await draft.getByRole('button', { name: 'Rechazar' }).click();
+  const reason = `muy largo ${Date.now()}`;
+  await draft.getByLabel('Motivo (opcional)').fill(reason);
+  await draft.getByRole('button', { name: 'Rechazar texto' }).click();
+  await expect(page.getByText(`Rechazado · ${reason}`)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(`Rechazado · ${reason}`)).toBeVisible();
 });
 
 test('a wrong barcode is refused in Stock, and a waiter has no access to Compras', async ({ browser }) => {
