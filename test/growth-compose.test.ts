@@ -36,7 +36,7 @@ describe('growth at the gateway', () => {
     expect(table.upstreams['growth']).toEqual({ url: 'http://growth:3000', prefix: '/api/v1' });
   });
 
-  it('sends the stamp card, the loyalty routes, the promo code routes and the ratings to growth', () => {
+  it('sends the stamp card, the loyalty routes, the promo code routes, the ratings and the review requests to growth', () => {
     expect(table.routes.filter((route) => route.upstream === 'growth')).toEqual([
       { prefix: '/me/loyalty', upstream: 'growth', auth: 'customer', exact: true, methods: ['GET'] },
       { prefix: '/loyalty', upstream: 'growth', auth: 'staff' },
@@ -44,6 +44,7 @@ describe('growth at the gateway', () => {
       { prefix: '/orders/quote/promo', upstream: 'growth', auth: 'pub', exact: true, methods: ['POST'] },
       { prefix: '/orders/*/feedback', upstream: 'growth', auth: 'pub', exact: true, methods: ['POST'] },
       { prefix: '/feedback', upstream: 'growth', auth: 'staff' },
+      { prefix: '/review-requests/send', upstream: 'growth', auth: 'staff', exact: true, methods: ['POST'] },
     ]);
   });
 });

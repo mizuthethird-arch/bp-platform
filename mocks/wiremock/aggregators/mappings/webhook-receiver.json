@@ -1,0 +1,17 @@
+{
+  "name": "Address of a shop that takes the outgoing webhooks",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/aggregators/webhook-receiver"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "ok": true
+    }
+  }
+}
