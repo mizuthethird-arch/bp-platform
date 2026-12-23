@@ -19,18 +19,18 @@ Sign in to `https://bp.localhost` as the owner, `encargado@example.com`. The flo
 
 ## What works
 
-| #   | Feature                                                                               | Where in the panel                    |
-| --- | ------------------------------------------------------------------------------------- | ------------------------------------- |
-| 1   | Authenticator app as a second step of the password sign-in, with ten recovery codes   | Personal, "Seguridad y accesos"       |
-| 2   | Passkeys: add, sign in without a password, remove                                     | Personal, "Seguridad y accesos"       |
-| 3   | Ask to cancel an order or to comp a bill, and approve it with a PIN                   | An order, the bill, "Auditoría"       |
-| 4   | Alerts by sound or phone push, their delay, and quiet hours                           | Notificaciones                        |
-| 5   | Stations, which dishes go to each one, and the queue of each station                  | Hardware, "Pantalla de cocina"        |
-| 6   | Weekly rota and the calendar of each person                                           | Turnos, "Cuadrante"; "Mi jornada"     |
-| 7   | Tip pools shared by hours or in equal parts                                           | Turnos, "Propinas"                    |
-| 8   | Promo codes                                                                           | Crecimiento, "Códigos promo"          |
-| 9   | Reviews of customers                                                                  | Crecimiento, "Opiniones"              |
-| 10  | Printers and their state                                                              | Hardware                              |
+| #   | Feature                                                                             | Where in the panel                |
+| --- | ----------------------------------------------------------------------------------- | --------------------------------- |
+| 1   | Authenticator app as a second step of the password sign-in, with ten recovery codes | Personal, "Seguridad y accesos"   |
+| 2   | Passkeys: add, sign in without a password, remove                                   | Personal, "Seguridad y accesos"   |
+| 3   | Ask to cancel an order or to comp a bill, and approve it with a PIN                 | An order, the bill, "Auditoría"   |
+| 4   | Alerts by sound or phone push, their delay, and quiet hours                         | Notificaciones                    |
+| 5   | Stations, which dishes go to each one, and the queue of each station                | Hardware, "Pantalla de cocina"    |
+| 6   | Weekly rota and the calendar of each person                                         | Turnos, "Cuadrante"; "Mi jornada" |
+| 7   | Tip pools shared by hours or in equal parts                                         | Turnos, "Propinas"                |
+| 8   | Promo codes                                                                         | Crecimiento, "Códigos promo"      |
+| 9   | Reviews of customers                                                                | Crecimiento, "Opiniones"          |
+| 10  | Printers and their state                                                            | Hardware                          |
 
 ## Test the second factor
 
