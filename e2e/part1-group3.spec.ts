@@ -56,6 +56,12 @@ async function signedIn(browser: Browser, email: string): Promise<Page> {
   return page;
 }
 
+const download = (page: Page, url: string) =>
+  page.evaluate(async (address) => {
+    const response = await fetch(address, { cache: 'no-store', credentials: 'omit' });
+    return { status: response.status, type: response.headers.get('content-type'), text: await response.text() };
+  }, url);
+
 const codeOf = (answer: Answer) => [answer.status, answer.body['error']?.['code']];
 const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 
@@ -101,11 +107,11 @@ test('T261: a published rota reaches the person and their calendar, and overlapp
   expect((mine['shifts'] as { starts_at: string }[]).map((item) => item.starts_at)).toContain(shift.starts_at);
   const { url } = await done(floor, 201, 'POST', '/me/rota/calendar');
   const phone = await visitor(browser);
-  const feed = await phone.request.get(String(url), { ignoreHTTPSErrors: true });
-  expect(feed.headers()['content-type']).toContain('text/calendar');
-  expect(await feed.text()).toContain(`DTSTART:${week.replaceAll('-', '')}T100000Z`);
+  const feed = await download(phone, String(url));
+  expect(feed.type).toContain('text/calendar');
+  expect(feed.text).toContain(`DTSTART:${week.replaceAll('-', '')}T100000Z`);
   await done(floor, 201, 'POST', '/me/rota/calendar');
-  expect((await phone.request.get(String(url), { ignoreHTTPSErrors: true })).status()).toBe(404);
+  expect((await download(phone, String(url))).status).toBe(404);
 
   await owner.goto('/turnos/cuadrante');
   await owner.getByRole('button', { name: 'Semana siguiente' }).click();
@@ -124,7 +130,7 @@ test('T261: a tip pool is shared to the cent and cannot change once it is closed
 
 test('T236: the authenticator app is asked at the sign-in, and a recovery code works once', async ({ browser }) => {
   test.setTimeout(120_000);
-  const page = await signedIn(browser, KITCHEN);
+  const page = await signedIn(browser, OWNER);
   await page.goto('/ajustes/seguridad');
   await page.getByRole('button', { name: 'Activar verificación en dos pasos' }).click();
   const secret = (await page.locator('code').innerText()).replaceAll(' ', '');
@@ -133,7 +139,7 @@ test('T236: the authenticator app is asked at the sign-in, and a recovery code w
   const codes = await page.getByRole('listitem').filter({ hasText: /^[0-9A-Z]{4,5}-?[0-9A-Z]{4,5}$/ }).allInnerTexts();
   expect(codes).toHaveLength(10);
 
-  const login = { email: KITCHEN, password: PASSWORD, remember_device: false };
+  const login = { email: OWNER, password: PASSWORD, remember_device: false };
   const other = await visitor(browser);
   try {
     expect(codeOf(await api(other, 'POST', '/staff/auth/login', login))).toEqual([401, 'mfa_required']);
@@ -143,7 +149,7 @@ test('T236: the authenticator app is asked at the sign-in, and a recovery code w
 
     await again.goto('/login');
     await again.getByRole('button', { name: 'Continuar con correo' }).click();
-    await again.locator('input[name="email"]').fill(KITCHEN);
+    await again.locator('input[name="email"]').fill(OWNER);
     await again.locator('input[name="password"]').fill(PASSWORD);
     await again.locator('input[name="password"]').press('Enter');
     await expect(again.getByRole('heading', { name: 'Verificación en dos pasos' })).toBeVisible();
@@ -159,7 +165,7 @@ test('T236: the authenticator app is asked at the sign-in, and a recovery code w
 
 test('T236: a passkey signs in without a password until it is removed', async ({ browser }) => {
   test.setTimeout(60_000);
-  const page = await signedIn(browser, KITCHEN);
+  const page = await signedIn(browser, OWNER);
   const device = await page.context().newCDPSession(page);
   await device.send('WebAuthn.enable');
   await device.send('WebAuthn.addVirtualAuthenticator', {
@@ -167,9 +173,9 @@ test('T236: a passkey signs in without a password until it is removed', async ({
   });
   await page.goto('/ajustes/seguridad');
   await page.getByRole('button', { name: 'Añadir llave de acceso' }).click();
-  await page.getByLabel('Nombre de la llave').fill('Tablet cocina');
+  await page.getByLabel('Nombre de la llave').fill('Tablet e2e');
   await page.getByRole('button', { name: 'Crear llave' }).click();
-  await expect(page.getByRole('cell', { name: 'Tablet cocina', exact: true })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Tablet e2e', exact: true })).toBeVisible();
 
   await done(page, 204, 'POST', '/staff/auth/logout');
   await page.goto('/login');
@@ -177,7 +183,7 @@ test('T236: a passkey signs in without a password until it is removed', async ({
   await expect(page).not.toHaveURL(/login/, { timeout: 20_000 });
 
   await page.goto('/ajustes/seguridad');
-  await page.getByRole('button', { name: 'Quitar Tablet cocina' }).click();
+  await page.getByRole('button', { name: 'Quitar Tablet e2e' }).click();
   await page.getByRole('button', { name: 'Quitar llave' }).click();
   await expect(page.getByText('Todavía no tienes llaves de acceso.')).toBeVisible();
 });
@@ -218,7 +224,7 @@ test('T238: the owner turns on the low-stock push and the phone gets it', async 
   const crossMinimum = async () => {
     const item = await done(owner, 201, 'POST', '/stock/items', { name: `Mejillón ${randomUUID().slice(0, 6)}`, unit: 'g', min_level_milli: 2_000_000 });
     await done(owner, 201, 'POST', '/stock/movements', { stock_item_id: item['id'], kind: 'in', quantity_milli: 3_000_000 });
-    await done(owner, 201, 'POST', '/stock/movements', { stock_item_id: item['id'], kind: 'waste', quantity_milli: 2_000_000, reason: 'Caducado' });
+    await done(owner, 201, 'POST', '/stock/movements', { stock_item_id: item['id'], kind: 'waste', quantity_milli: 2_000_000, note: 'Caducado' });
   };
   try {
     await owner.goto('/ajustes/alertas');

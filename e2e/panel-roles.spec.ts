@@ -30,7 +30,7 @@ const NEEDS: Record<string, string[]> = {
   '/tomar-pedido': ['orders.take'],
   '/turnos/cuadrante': ['schedule.manage'],
   '/turnos/propinas': ['schedule.manage'],
-  '/ajustes/seguridad': [],
+  '/ajustes/seguridad': ['staff.manage', 'settings.manage'],
   '/ajustes/alertas': ['settings.manage'],
   '/ajustes/impresoras': ['hardware.manage'],
   '/cocina': ['orders.view'],

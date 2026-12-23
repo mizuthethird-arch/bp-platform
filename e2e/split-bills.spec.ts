@@ -222,7 +222,7 @@ test('the console charges an order in parts: split, charge each part, bill settl
   await expect(dialog).toHaveCount(0);
 });
 
-test('the console gives an invitación only to the owner', async ({ browser }) => {
+test('the owner gives an invitación on the console, and the floor has to ask for it', async ({ browser }) => {
   const customer = await guest(browser);
   const name = `Cortesia ${randomUUID().slice(0, 6)}`;
   await placeOrder(customer, name, 2);
@@ -232,7 +232,10 @@ test('the console gives an invitación only to the owner', async ({ browser }) =
   const salaCard = sala.getByRole('article').filter({ hasText: name });
   await salaCard.getByRole('button', { name: /^Cobrar/ }).click();
   await expect(sala.getByRole('button', { name: 'Dividir la cuenta' })).toBeVisible();
-  await expect(sala.getByRole('button', { name: 'Invitación o descuento' })).toHaveCount(0);
+  await sala.getByRole('button', { name: 'Invitación o descuento' }).click();
+  await expect(sala.getByRole('button', { name: 'Pedir aprobación' })).toBeVisible();
+  await expect(sala.getByRole('button', { name: 'Aplicar invitación' })).toHaveCount(0);
+  await sala.getByRole('button', { name: 'Volver' }).click();
   await sala.getByRole('button', { name: 'Cerrar', exact: true }).click();
 
   const owner = await staff(browser, OWNER);
