@@ -112,6 +112,8 @@ export function generateSecrets(root: string): void {
   secret('service_client_secret_staffing', () => randomBase64Url(32));
   secret('service_client_secret_intel', () => randomBase64Url(32));
   secret('service_client_secret_procurement', () => randomBase64Url(32));
+  secret('service_client_secret_ops', () => randomBase64Url(32));
+  secret('mfa_secret_key', () => randomBase64Url(32));
   secret('service_client_secret_identity', () => randomBase64Url(32));
   secret('print_token_kitchen', () => randomBase64Url(32));
 

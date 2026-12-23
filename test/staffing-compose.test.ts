@@ -44,6 +44,7 @@ describe('staffing in compose.yaml', () => {
     'JWKS_URL=http://identity:3000/.well-known/jwks.json',
     'JWT_ISSUER=https://identity.barpraza.test',
     'CSRF_ALLOWED_ORIGINS=https://bp.localhost',
+    'PANEL_URL=https://bp.localhost',
   ])('sets %s', (line) => {
     expect(envOf('staffing')).toContain(line);
   });
@@ -57,7 +58,8 @@ describe('staffing in compose.yaml', () => {
   it('may only read the staff and check a PIN at identity', () => {
     const scopes = envOf('identity').find((line) => line.startsWith('SERVICE_CLIENT_SCOPES='))?.replace('SERVICE_CLIENT_SCOPES=', '').split(',') ?? [];
     expect(scopes.filter((client) => client.startsWith('staffing='))).toEqual(['staffing=staff.read staff.pin']);
-    expect(scopes.filter((client) => /staff\.(read|pin)/.test(client))).toHaveLength(1);
+    const readers = scopes.filter((client) => /staff\.(read|pin)/.test(client)).map((client) => client.split('=')[0]);
+    expect(readers).toEqual(['staffing', 'ops']);
   });
 });
 
@@ -66,8 +68,15 @@ describe('staffing at the gateway', () => {
     expect(table.upstreams['staffing']).toEqual({ url: 'http://staffing:3000', prefix: '/api/v1' });
   });
 
-  it('opens the time clock to signed-in staff only', () => {
-    expect(table.routes.filter((route) => route.upstream === 'staffing')).toEqual([{ prefix: '/timeclock', upstream: 'staffing', auth: 'staff' }]);
+  it('opens the time clock, the rota and the tips to signed-in staff, and only a calendar feed to anyone', () => {
+    expect(table.routes.filter((route) => route.upstream === 'staffing')).toEqual([
+      { prefix: '/timeclock', upstream: 'staffing', auth: 'staff' },
+      { prefix: '/rota', upstream: 'staffing', auth: 'staff', exact: true },
+      { prefix: '/rota/calendar/*', upstream: 'staffing', auth: 'pub', exact: true, methods: ['GET'] },
+      { prefix: '/me/rota', upstream: 'staffing', auth: 'staff' },
+      { prefix: '/me/tips', upstream: 'staffing', auth: 'staff', exact: true, methods: ['GET'] },
+      { prefix: '/tips', upstream: 'staffing', auth: 'staff' },
+    ]);
   });
 
   it('never routes an internal path', () => {

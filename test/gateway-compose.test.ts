@@ -190,7 +190,7 @@ describe('gateway/routes.yaml', () => {
     expect(table.routes.filter((route) => route.upstream === 'notify')).toEqual([
       { prefix: '/push/vapid-key', upstream: 'notify', auth: 'pub', exact: true, methods: ['GET'] },
       { prefix: '/push/subscriptions', upstream: 'notify', auth: 'pub', methods: ['POST', 'DELETE'] },
-      { prefix: '/alert-rules', upstream: 'notify', auth: 'staff', methods: ['GET'] },
+      { prefix: '/alert-rules', upstream: 'notify', auth: 'staff', exact: true, methods: ['GET', 'PUT'] },
     ]);
   });
 
@@ -204,7 +204,7 @@ describe('gateway/routes.yaml', () => {
 
   it('names the other service upstreams with the /v1 prefix', () => {
     for (const [name, upstream] of Object.entries(table.upstreams)) {
-      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content', 'customers', 'reports', 'payments', 'inventory', 'notify', 'fiscal', 'growth', 'booking', 'staffing', 'hardware', 'intel', 'procurement'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
+      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content', 'customers', 'reports', 'payments', 'inventory', 'notify', 'fiscal', 'growth', 'booking', 'staffing', 'hardware', 'intel', 'procurement', 'ops'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
     }
   });
 });

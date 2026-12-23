@@ -50,7 +50,7 @@ describe('generateSecrets', () => {
 
   it('writes 32-byte MAGIC_LINK_CODE_PEPPER, GATEWAY_INTERNAL_KEY, the client secrets and the kitchen print token', () => {
     generateSecrets(root);
-    for (const name of ['magic_link_code_pepper', 'gateway_internal_key', 'service_client_secret_scheduler', 'service_client_secret_ordering', 'service_client_secret_reports', 'service_client_secret_payments', 'service_client_secret_customers', 'service_client_secret_identity', 'service_client_secret_booking', 'service_client_secret_staffing', 'service_client_secret_intel', 'service_client_secret_procurement', 'print_token_kitchen']) {
+    for (const name of ['magic_link_code_pepper', 'gateway_internal_key', 'service_client_secret_scheduler', 'service_client_secret_ordering', 'service_client_secret_reports', 'service_client_secret_payments', 'service_client_secret_customers', 'service_client_secret_identity', 'service_client_secret_booking', 'service_client_secret_staffing', 'service_client_secret_intel', 'service_client_secret_procurement', 'service_client_secret_ops', 'mfa_secret_key', 'print_token_kitchen']) {
       expect(Buffer.from(read(`secrets/${name}.txt`), 'base64url')).toHaveLength(32);
     }
   });

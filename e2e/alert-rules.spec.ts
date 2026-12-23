@@ -52,8 +52,10 @@ test('the owner reads the default alert rules and anyone else is refused', async
   const read = await api(staff, 'GET', '/alert-rules');
   expect(read.status).toBe(200);
   const rules = read.body['rules'] as { event: string; channel: string; threshold_min: number; enabled: boolean }[];
-  expect(rules.map((rule) => `${rule.event}/${rule.channel}`).sort()).toEqual(['order.created/sound', 'order.late/sound', 'stock.low/push']);
-  expect(rules.find((rule) => rule.event === 'order.late')).toMatchObject({ threshold_min: 10, enabled: true });
+  expect(rules.map((rule) => `${rule.event}/${rule.channel}`).sort()).toEqual(
+    ['customer.erasure_requested', 'order.created', 'order.late', 'print.failed', 'stock.low'].flatMap((event) => [`${event}/push`, `${event}/sound`]),
+  );
+  expect(rules.find((rule) => rule.event === 'order.late' && rule.channel === 'sound')).toMatchObject({ threshold_min: 10, enabled: true });
 
   const anonymous = await (await browser.newContext()).newPage();
   await anonymous.goto('/api/v1/menu');
