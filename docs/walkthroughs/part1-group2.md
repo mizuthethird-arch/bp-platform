@@ -48,12 +48,12 @@ Prices, sold-out dishes, allergens, prices by time and opening hours do not need
 
 ## Test the prices by time
 
-1. Sign in to `https://bp.localhost` as the owner, open Carta and then "Precios por horario".
-2. Create a rule for one dish: 50 percent, every day, all day, for the web. The preview shows the new price. Save.
+1. Sign in to `https://bp.localhost` as the owner, open "Carta y productos" and then "Precios por horario".
+2. Press "Nueva regla": type "Porcentaje de descuento", value 50, one dish, "Todos los días", "Solo app" and "Todo el día". The preview shows the new price. Press "Crear regla". The rule says "Activa ahora".
 3. Open `/carta` on the public page. The dish shows the normal price struck through and the new one. A tab that was already open changes when you go back to it.
 4. Add the dish and open `/pedir`. The total uses the new price. Place the order: the panel shows the same total.
-5. Create an order at the bar for the same dish. It has the normal price, because the rule is only for the web.
-6. Pause the rule. The struck price leaves the public page and the next order has the normal price.
+5. Create an order at the bar for the same dish. It has the normal price, because the rule is only for the app and the web.
+6. Turn the switch of the rule off. It says "Pausada". The struck price leaves the public page and the next order has the normal price.
 7. Try a rule that ends before it starts, or of 101 percent. It cannot be saved.
 8. Sign in as a kitchen account. "Precios por horario" is not available.
 
