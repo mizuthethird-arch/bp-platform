@@ -48,7 +48,7 @@ The second step is asked only after the password. The PIN, the mail link and Goo
 2. Sign out and press "Entrar con llave de acceso".
 3. Remove the passkey. It no longer signs in.
 
-A passkey needs `https://bp.localhost` or another address with a valid certificate.
+A passkey works only on the address that `PANEL_URL` gives to identity. That is `https://bp.localhost`, or the phone address when the demo runs with it.
 
 ## Test an approval
 
