@@ -6,7 +6,7 @@ const caddyfile = readFileSync('caddy/Caddyfile', 'utf8');
 const makefile = readFileSync('Makefile', 'utf8');
 const gitignore = readFileSync('.gitignore', 'utf8');
 
-const PUBLIC_PATHS = ['/carta*', '/hoy*', '/visitanos*', '/agenda*', '/historia*', '/pedir*', '/pedido', '/pedido/*', '/cuenta*', '/entrar*', '/restablecer*', '/privacidad*', '/aviso-legal*', '/cookies*', '/gl', '/gl/*', '/p/*'];
+const PUBLIC_PATHS = ['/carta*', '/hoy*', '/visitanos*', '/agenda*', '/historia*', '/pedir*', '/pedido', '/pedido/*', '/cuenta*', '/entrar*', '/restablecer*', '/privacidad*', '/aviso-legal*', '/cookies*', '/gl', '/gl/*', '/en', '/en/*', '/pt', '/pt/*', '/p/*'];
 const siteBlock = (host: string) => caddyfile.split(/^(?=https:\/\/)/m).find((part) => part.startsWith(host + ' {')) ?? '';
 
 describe('caddy/Caddyfile', () => {

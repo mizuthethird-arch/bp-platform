@@ -6,7 +6,12 @@ test.afterEach(closeContexts);
 const PASSWORD = 'Str0ng!Pass#1';
 const PANEL = 'https://bp.localhost';
 const PUBLIC = 'https://public.bp.localhost';
-const PAGES = ['/', '/carta', '/hoy', '/visitanos', '/gl/', '/gl/carta', '/gl/hoy', '/gl/visitanos'];
+const PAGES = [
+  '/', '/carta', '/hoy', '/visitanos',
+  '/gl/', '/gl/carta', '/gl/hoy', '/gl/visitanos',
+  '/en/', '/en/carta', '/en/hoy', '/en/visitanos',
+  '/pt/', '/pt/carta', '/pt/hoy', '/pt/visitanos',
+];
 
 test.use({ baseURL: PUBLIC });
 
@@ -22,7 +27,7 @@ async function owner(browser: Browser): Promise<Page> {
   return page;
 }
 
-test('the eight pages come prerendered, with a CSP and no cookie', async ({ browser }) => {
+test('every page comes prerendered, with a CSP and no cookie', async ({ browser }) => {
   const context = await browser.newContext();
   const page = await context.newPage();
   const problems: string[] = [];
@@ -40,11 +45,13 @@ test('the eight pages come prerendered, with a CSP and no cookie', async ({ brow
   expect(problems).toEqual([]);
 });
 
-test('the Galician copy is in Galician and each page names the other language', async ({ page }) => {
+test('the Galician copy is in Galician and each page names the other languages', async ({ page }) => {
   await page.goto('/gl/carta');
   await expect(page.locator('html')).toHaveAttribute('lang', 'gl');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('A carta');
   await expect(page.locator('link[hreflang="es"]')).toHaveAttribute('href', `${PUBLIC}/carta`);
+  await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', `${PUBLIC}/en/carta`);
+  await expect(page.locator('link[hreflang="pt"]')).toHaveAttribute('href', `${PUBLIC}/pt/carta`);
 });
 
 test('the cart button hydrates and the panel, console and login stay on the panel', async ({ page }) => {
