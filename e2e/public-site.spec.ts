@@ -93,7 +93,7 @@ test('the carta shows prices, allergens with names, tabs and the demo banner', a
   await expect(page.locator('.cat-tabs a').first()).toBeVisible();
   await expect(page.locator('.dish-allergens').first()).toContainText(/Alérgenos/);
   await expect(page.locator('.status-banners .banner').first()).toContainText('CARTA DE PRUEBA');
-  await expect(page.locator('.sheet').first()).toBeVisible();
+  await expect(page.locator('details.sheet').first()).toBeVisible();
 });
 
 test('the search finds a dish without accents and says so when there is none', async ({ page }) => {

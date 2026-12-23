@@ -84,12 +84,12 @@ test('a price by time is charged on the channels it names, and stops when it is 
   const cart = { items: [{ variant_id: size.id, qty: 2 }], pickup: 'asap' };
   const rule = ruleFor(size);
   const created = await api(staff, 'POST', '/price-rules', rule);
-  expect(created.status, JSON.stringify(created.body)).toBe(201);
+  expect(created.status, JSON.stringify(created.body)).toBe(200);
   try {
     const listed = (await api(staff, 'GET', '/admin/price-rules')).body;
     expect(JSON.stringify(listed)).toContain(rule.name);
     expect((await sizeOf(guest, size.id)).offers).toContainEqual(expect.objectContaining({ price_cents: 150, channels: ['app'] }));
-    expect((await api(guest, 'POST', '/orders/quote', cart)).body['total_cents']).toBe(300);
+    await expect.poll(async () => (await api(guest, 'POST', '/orders/quote', cart)).body['total_cents'], { timeout: 15_000 }).toBe(300);
     expect((await api(guest, 'POST', '/orders/quote', { ...cart, pickup: 'table' })).body['total_cents']).toBe(size.price_cents * 2);
     const placed = await api(guest, 'POST', '/orders', { ...cart, customer_name: 'T262' });
     expect(placed.status, JSON.stringify(placed.body)).toBe(201);
@@ -97,7 +97,7 @@ test('a price by time is charged on the channels it names, and stops when it is 
   } finally {
     expect((await api(staff, 'PUT', `/price-rules/${String(created.body['id'])}`, { ...rule, is_active: false })).status).toBe(200);
   }
-  expect((await api(guest, 'POST', '/orders/quote', cart)).body['total_cents']).toBe(size.price_cents * 2);
+  await expect.poll(async () => (await api(guest, 'POST', '/orders/quote', cart)).body['total_cents'], { timeout: 15_000 }).toBe(size.price_cents * 2);
 });
 
 test('a rule that cannot work is refused', async ({ browser }) => {

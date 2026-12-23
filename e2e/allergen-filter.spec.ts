@@ -19,7 +19,7 @@ for (const path of ['/carta', '/gl/carta', '/en/carta', '/pt/carta']) {
     await expect(withMolluscs.first()).toBeHidden();
     await expect(page.locator('.carta-list [data-dish]:not([hidden])')).toHaveCount(all - excluded);
     await page.reload();
-    await expect(page.locator('.chip.ex')).toHaveCount(1);
+    await expect(page.locator('.chip-remove')).toHaveCount(1);
     await expect(withMolluscs.first()).toBeHidden();
     await page.locator('.chip-remove').click();
     await expect(withMolluscs.first()).toBeVisible();
