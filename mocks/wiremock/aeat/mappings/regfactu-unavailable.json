@@ -1,0 +1,20 @@
+{
+  "name": "AEAT down, for the invoice S-9003",
+  "priority": 2,
+  "request": {
+    "method": "POST",
+    "urlPath": "/aeat/wlpl/TIKE-CONT/ws/SistemaFacturacion/VerifactuSOAP",
+    "bodyPatterns": [
+      {
+        "contains": ">S-9003<"
+      }
+    ]
+  },
+  "response": {
+    "status": 503,
+    "headers": {
+      "Content-Type": "text/html"
+    },
+    "body": "<html><body>503 Service Unavailable</body></html>"
+  }
+}

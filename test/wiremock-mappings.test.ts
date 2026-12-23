@@ -35,5 +35,8 @@ describe('mocks/wiremock', () => {
     const bodies = readdirSync('mocks/wiremock/aeat/__files').map((file) => readFileSync(`mocks/wiremock/aeat/__files/${file}`, 'utf8'));
     expect(bodies.some((body) => body.includes('RespuestaRegFactuSistemaFacturacion') && body.includes('<sfR:EstadoEnvio>Correcto</sfR:EstadoEnvio>'))).toBe(true);
     expect(bodies.some((body) => body.includes('<faultcode>env:Client</faultcode>'))).toBe(true);
+    for (const state of ['Correcto', 'AceptadoConErrores', 'Incorrecto']) {
+      expect(bodies.some((body) => body.includes(`<sfR:EstadoRegistro>${state}</sfR:EstadoRegistro>`)), state).toBe(true);
+    }
   });
 });

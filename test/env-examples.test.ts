@@ -47,9 +47,9 @@ describe('env/<service>.env.example', () => {
     expect(variables(service)).toContain(`DB_NAME=${service}`);
   });
 
-  it.each(SERVICES)('%s sets every PROVIDER_ switch to mock', (service) => {
+  it.each(SERVICES)('%s sets every PROVIDER_ switch to mock, or accounting to a file of our own', (service) => {
     for (const line of variables(service).filter((l) => l.startsWith('PROVIDER_'))) {
-      expect(line.endsWith('=mock')).toBe(true);
+      expect(line.endsWith('=mock') || line === 'PROVIDER_ACCOUNTING=file').toBe(true);
     }
   });
 

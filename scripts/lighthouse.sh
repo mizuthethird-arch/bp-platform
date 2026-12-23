@@ -8,7 +8,7 @@ docker run --rm --memory 2g --network bp-platform_default -v "$(pwd)/scripts:/sc
   node:22-bookworm-slim@sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da sh -c '
     apt-get update -qq && apt-get install -y -qq --no-install-recommends chromium >/dev/null
     npm install --global lighthouse@12.8.2 >/dev/null 2>&1
-    for page in "" carta hoy visitanos gl/ gl/carta; do
+    for page in "" carta hoy visitanos agenda historia gl/ gl/carta gl/agenda gl/historia; do
       name="$(echo "${page:-inicio}" | tr "/" "-")"
       lighthouse "http://public-site/$page" --chrome-flags="--headless --no-sandbox" --only-categories=performance,seo,accessibility,best-practices --output=json --output-path="/out/$name.json" --quiet
     done
