@@ -136,12 +136,13 @@ test('T236: the authenticator app is asked at the sign-in, and a recovery code w
   const secret = (await page.locator('code').innerText()).replaceAll(' ', '');
   await page.getByLabel('Código de 6 cifras').fill(totpOf(secret));
   await page.getByRole('button', { name: 'Activar verificación' }).click();
-  const codes = await page.getByRole('listitem').filter({ hasText: /^[0-9A-Z]{4,5}-?[0-9A-Z]{4,5}$/ }).allInnerTexts();
-  expect(codes).toHaveLength(10);
-
+  const list = page.getByRole('listitem').filter({ hasText: /^[0-9A-Z]{4,5}-?[0-9A-Z]{4,5}$/ });
   const login = { email: OWNER, password: PASSWORD, remember_device: false };
-  const other = await visitor(browser);
+  let codes: string[] = [];
   try {
+    await expect(list).toHaveCount(10);
+    codes = await list.allInnerTexts();
+    const other = await visitor(browser);
     expect(codeOf(await api(other, 'POST', '/staff/auth/login', login))).toEqual([401, 'mfa_required']);
     await done(other, 200, 'POST', '/staff/auth/login', { ...login, recovery_code: codes[0] });
     const again = await visitor(browser);
@@ -158,7 +159,7 @@ test('T236: the authenticator app is asked at the sign-in, and a recovery code w
     await again.getByRole('button', { name: 'Entrar', exact: true }).click();
     await expect(again).not.toHaveURL(/login/, { timeout: 20_000 });
   } finally {
-    await done(page, 204, 'POST', '/me/mfa/totp/disable', { recovery_code: codes[2] });
+    await done(page, 204, 'POST', '/me/mfa/totp/disable', codes[2] ? { recovery_code: codes[2] } : { code: totpOf(secret, 1) });
   }
   await done(await visitor(browser), 200, 'POST', '/staff/auth/login', login);
 });
