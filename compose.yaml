@@ -471,6 +471,11 @@ services:
       - service_client_secret_intel
       - service_client_secret_procurement
       - service_client_secret_ops
+      - service_client_secret_channels
+      - service_client_secret_notify
+      - service_client_secret_venue
+      - service_client_secret_growth
+      - service_client_secret_content
       - mfa_secret_key
       - service_client_secret_identity
     depends_on:
@@ -532,6 +537,7 @@ services:
       - source: db_migrator_password_venue
         target: db_migrator_password
       - gateway_internal_key
+      - service_client_secret_venue
     depends_on:
       venue-migrate:
         condition: service_completed_successfully
@@ -842,6 +848,10 @@ services:
       - source: db_migrator_password_notify
         target: db_migrator_password
       - gateway_internal_key
+      - service_client_secret_notify
+      - whatsapp_app_secret
+      - whatsapp_verify_token
+      - sms_auth_token
       - vapid_public_key
       - vapid_private_key
     depends_on:
@@ -949,6 +959,7 @@ services:
       - source: db_migrator_password_content
         target: db_migrator_password
       - gateway_internal_key
+      - service_client_secret_content
     depends_on:
       content-migrate:
         condition: service_completed_successfully
@@ -1209,6 +1220,7 @@ services:
       - source: db_migrator_password_growth
         target: db_migrator_password
       - gateway_internal_key
+      - service_client_secret_growth
     depends_on:
       growth-migrate:
         condition: service_completed_successfully
@@ -1456,6 +1468,8 @@ services:
       - source: db_migrator_password_channels
         target: db_migrator_password
       - gateway_internal_key
+      - service_client_secret_channels
+      - channels_encryption_key
     depends_on:
       channels-migrate:
         condition: service_completed_successfully
@@ -1463,6 +1477,14 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
     restart: unless-stopped
 
   intel-migrate:
@@ -1673,6 +1695,24 @@ secrets:
     file: ./secrets/service_client_secret_procurement.txt
   service_client_secret_ops:
     file: ./secrets/service_client_secret_ops.txt
+  service_client_secret_channels:
+    file: ./secrets/service_client_secret_channels.txt
+  service_client_secret_notify:
+    file: ./secrets/service_client_secret_notify.txt
+  service_client_secret_venue:
+    file: ./secrets/service_client_secret_venue.txt
+  service_client_secret_growth:
+    file: ./secrets/service_client_secret_growth.txt
+  service_client_secret_content:
+    file: ./secrets/service_client_secret_content.txt
+  whatsapp_app_secret:
+    file: ./secrets/whatsapp_app_secret.txt
+  whatsapp_verify_token:
+    file: ./secrets/whatsapp_verify_token.txt
+  sms_auth_token:
+    file: ./secrets/sms_auth_token.txt
+  channels_encryption_key:
+    file: ./secrets/channels_encryption_key.txt
   mfa_secret_key:
     file: ./secrets/mfa_secret_key.txt
   print_token_kitchen:

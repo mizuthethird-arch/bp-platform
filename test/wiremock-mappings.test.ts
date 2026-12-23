@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { WIREMOCK_PROVIDERS } from './mock-providers.ts';
 
-type Mapping = { request: { method: string; url?: string; urlPath?: string; urlPattern?: string }; response: { status: number } };
+type Mapping = { request: { method: string; url?: string; urlPath?: string; urlPattern?: string; urlPathPattern?: string }; response: { status: number } };
 
 function mappingsOf(provider: string): { file: string; mapping: Mapping }[] {
   const dir = `mocks/wiremock/${provider}/mappings`;
@@ -19,7 +19,7 @@ describe('mocks/wiremock', () => {
     expect(found.some(({ mapping }) => mapping.response.status < 400)).toBe(true);
     expect(found.some(({ mapping }) => mapping.response.status >= 400)).toBe(true);
     for (const { file, mapping } of found) {
-      const path = mapping.request.url ?? mapping.request.urlPath ?? mapping.request.urlPattern ?? '';
+      const path = mapping.request.url ?? mapping.request.urlPath ?? mapping.request.urlPattern ?? mapping.request.urlPathPattern ?? '';
       expect(path.startsWith(`/${provider}/`), file).toBe(true);
     }
   });
