@@ -1,6 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { closeContexts } from './helpers/close-contexts.ts';
 import { keepBarOpen } from './helpers/open-all-day.ts';
+
+test.afterEach(closeContexts);
 
 const PUBLIC = 'https://public.bp.localhost';
 const PAGES = ['/', '/carta', '/hoy', '/agenda', '/historia', '/visitanos', '/pedir', '/entrar', '/privacidad'];

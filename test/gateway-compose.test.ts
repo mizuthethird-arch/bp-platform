@@ -97,6 +97,7 @@ describe('gateway/routes.yaml', () => {
     expect(open).toEqual([
       { prefix: '/venue', upstream: 'venue', auth: 'pub', exact: true, methods: ['GET'] },
       { prefix: '/venue/public-status', upstream: 'venue', auth: 'pub', exact: true, methods: ['GET'] },
+      { prefix: '/venue/public-hours', upstream: 'venue', auth: 'pub', exact: true, methods: ['GET'] },
       { prefix: '/venue/faqs', upstream: 'venue', auth: 'pub', exact: true, methods: ['GET'] },
     ]);
   });
@@ -124,6 +125,8 @@ describe('gateway/routes.yaml', () => {
     ['/admin/modifier-groups', 'staff'],
     ['/admin/bundles', 'staff'],
     ['/bundles', 'staff'],
+    ['/admin/price-rules', 'staff'],
+    ['/price-rules', 'staff'],
     ['/products', 'staff'],
     ['/categories', 'staff'],
     ['/daily-features', 'staff'],
