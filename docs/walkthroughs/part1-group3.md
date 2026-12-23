@@ -59,7 +59,7 @@ A passkey works only on the address that `PANEL_URL` gives to identity. That is 
 5. Ask again and wait 10 minutes. The request has expired.
 6. "Auditoría" shows who asked and who approved.
 
-A ticket opened by the staff cannot be cancelled. Its lines are removed one by one, as before.
+A ticket opened by the staff cannot be cancelled whole. Only orders that are new, preparing or ready can. The order says so instead of showing the button, and the API refuses the request with 409 `action_refused`. In "Tomar pedido" you can remove the lines that are not in the kitchen yet.
 
 ## Test the phone alerts
 
@@ -67,7 +67,9 @@ A ticket opened by the staff cannot be cancelled. Its lines are removed one by o
 2. Turn on the alerts of this device in the same browser.
 3. In Stock, take out more of an item than its minimum allows.
 4. The push is at `http://127.0.0.1:4030/captured`.
-5. Set quiet hours that include now and repeat. No push arrives.
+5. Set quiet hours that include now and repeat with a new item. No push arrives.
+
+Use a new item each time. An item sends one alert when it falls below its minimum, and no other until it goes above it again.
 
 ## Test the kitchen stations
 
@@ -93,7 +95,17 @@ Only tickets sent to the kitchen by the staff appear here. Orders from the web s
 
 ## Not included
 
+- Voiding a line that is already in the kitchen from the panel. The API can do it.
 - Alerts by SMS, and changing which roles get an alert.
 - Tips by points, a draft of the rota, and editing a promo code.
 - History of the print queue and a test print.
 - The review of the extended screens with the owner (T245), and the answer of the gestoría about the working-time record (T231).
+
+## Test data on the demo
+
+These entries on the demo come from the checks of 23 December 2026. They are invented:
+
+- Orders 33 ("Prueba aprobaciones"), 34 ("Prueba estaciones") and 35 ("Prueba cancelar"). Order 34 is still open.
+- Clock entries of Iago Pena for 22 and 23 December, with their corrections.
+- A closed tip pool of 10,01 € for 22 December.
+- Archived stock items: "Prueba alertas", "Prueba silencio 1" and "Prueba silencio 2".
