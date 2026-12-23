@@ -96,9 +96,9 @@ test('the owner reads the margins and the prep list of tomorrow', async ({ brows
   }).toPass({ timeout: 20_000 });
 });
 
-test('a proposed translation waits for the owner in the dish editor', async ({ browser }) => {
+test('a proposed text waits for the owner in the dish editor', async ({ browser }) => {
   const page = await openPanel(browser, 'encargado@example.com', '/dashboard/carta');
-  await page.getByRole('button', { name: /^Editar / }).first().click();
+  await page.getByRole('table').getByRole('button', { name: /^Editar / }).first().click();
   const card = page.getByRole('region', { name: 'Textos propuestos' });
   await card.getByLabel('Qué texto').selectOption('Nota de preparación');
   await card.getByRole('button', { name: 'Proponer texto' }).click();
@@ -114,6 +114,5 @@ test('a wrong barcode is refused in Stock, and a waiter has no access to Compras
   await expect(page.getByText('El código de barras no es válido.')).toBeVisible();
 
   const floor = await openPanel(browser, 'sala@example.com', '/compras');
-  await expect(floor.getByRole('heading', { level: 1, name: 'Compras' })).toBeVisible();
-  await expect(floor.getByRole('tab', { name: 'Precios' })).toHaveCount(0);
+  await expect(floor.getByRole('heading', { level: 1, name: 'Sin acceso' })).toBeVisible();
 });

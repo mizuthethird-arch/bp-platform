@@ -68,7 +68,7 @@ Sign in to `https://bp.localhost` as the owner, `encargado@example.com`.
 4. Press "Recibir mercancía", write less than what was ordered and save. The order says "Recibido en parte" and the stock went up.
 5. Receive more than what was left, with a new price. The line says "Llegó más de lo pedido" and "Precio distinto".
 6. Try to receive `0` or a word. It is refused.
-7. Sign in as `sala@example.com`. Compras has no prices and no invoices.
+7. Sign in as `sala@example.com`. Compras is not in the menu, and `https://bp.localhost/compras` says "Sin acceso".
 
 ## Test an invoice
 
