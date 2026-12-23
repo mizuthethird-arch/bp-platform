@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
 type Service = {
+  user?: string;
   secrets?: (string | { source: string; target?: string })[];
   depends_on?: Record<string, { condition: string }>;
   healthcheck?: { test: string[] };
@@ -12,6 +13,12 @@ const identity = services['identity'] as Service;
 const sources = (identity.secrets ?? []).map((secret) => (typeof secret === 'string' ? secret : secret.source));
 const env = (name: string) => readFileSync(`env/${name}.env.example`, 'utf8').split('\n');
 const ISSUER = 'JWT_ISSUER=https://identity.barpraza.test';
+
+describe('the scheduler in compose.yaml', () => {
+  it('runs as root, the only user that can read the generated secrets', () => {
+    expect(services['scheduler']?.user).toBe('root');
+  });
+});
 
 describe('identity in compose.yaml', () => {
   it('gets the scheduler client secret for service tokens', () => {

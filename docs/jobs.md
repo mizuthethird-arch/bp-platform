@@ -18,3 +18,9 @@ Run the job by hand:
 ```bash
 docker compose exec scheduler node /app/scripts/run-close-business-day.ts
 ```
+
+Check the chain of the invoices (needs fiscal running):
+
+```bash
+docker compose exec scheduler node /app/scripts/run-verify-chain.ts
+```
