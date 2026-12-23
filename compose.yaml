@@ -470,6 +470,8 @@ services:
       - service_client_secret_staffing
       - service_client_secret_intel
       - service_client_secret_procurement
+      - service_client_secret_ops
+      - mfa_secret_key
       - service_client_secret_identity
     depends_on:
       caddy:
@@ -1002,6 +1004,7 @@ services:
       - source: db_migrator_password_ops
         target: db_migrator_password
       - gateway_internal_key
+      - service_client_secret_ops
     depends_on:
       ops-migrate:
         condition: service_completed_successfully
@@ -1668,6 +1671,10 @@ secrets:
     file: ./secrets/service_client_secret_intel.txt
   service_client_secret_procurement:
     file: ./secrets/service_client_secret_procurement.txt
+  service_client_secret_ops:
+    file: ./secrets/service_client_secret_ops.txt
+  mfa_secret_key:
+    file: ./secrets/mfa_secret_key.txt
   print_token_kitchen:
     file: ./secrets/print_token_kitchen.txt
   service_client_secret_identity:

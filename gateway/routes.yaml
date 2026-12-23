@@ -19,6 +19,7 @@ upstreams:
   hardware: { url: http://hardware:3000, prefix: /api/v1 }
   intel: { url: http://intel:3000, prefix: /api/v1 }
   procurement: { url: http://procurement:3000, prefix: /api/v1 }
+  ops: { url: http://ops:3000, prefix: /api/v1 }
 routes:
   - { prefix: /staff/auth, upstream: identity, auth: pub }
   - { prefix: /staff/auth/me, upstream: identity, auth: staff }
@@ -48,6 +49,18 @@ routes:
   - { prefix: /supplier-prices, upstream: procurement, auth: staff }
   - { prefix: /purchase-orders, upstream: procurement, auth: staff }
   - { prefix: /supplier-invoices, upstream: procurement, auth: staff }
+  # Rota and tips: staffing checks schedule.manage. Each person reads their own under /me. The secret in the address opens a calendar feed.
+  - { prefix: /rota, upstream: staffing, auth: staff, exact: true }
+  - { prefix: /rota/calendar/*, upstream: staffing, auth: pub, exact: true, methods: [GET] }
+  - { prefix: /me/rota, upstream: staffing, auth: staff }
+  - { prefix: /me/tips, upstream: staffing, auth: staff, exact: true, methods: [GET] }
+  - { prefix: /tips, upstream: staffing, auth: staff }
+  # Kitchen stations: hardware checks who sees the tickets and who changes the stations.
+  - { prefix: /stations, upstream: hardware, auth: staff }
+  # Cancels and comps that wait for a manager.
+  - { prefix: /approvals, upstream: ops, auth: staff }
+  # The audit log: ops checks audit.view.
+  - { prefix: /audit-log, upstream: ops, auth: staff, exact: true, methods: [GET] }
   - { prefix: /printers, upstream: hardware, auth: staff }
   # The print bridge calls these two with the token of its printer, which hardware checks. stream: /next waits up to 25 s.
   - { prefix: /print-jobs/next, upstream: hardware, auth: pub, exact: true, methods: [GET], stream: true }
@@ -61,6 +74,9 @@ routes:
   - { prefix: /auth, upstream: identity, auth: pub }
   - { prefix: /me, upstream: identity, auth: customer, exact: true }
   - { prefix: /me/sessions, upstream: identity, auth: customer }
+  # The authenticator app and the passkeys of a staff member.
+  - { prefix: /me/mfa, upstream: identity, auth: staff }
+  - { prefix: /me/passkeys, upstream: identity, auth: staff }
   - { prefix: /me/email/confirm, upstream: identity, auth: pub, exact: true, methods: [POST] }
   - { prefix: /me/preferences, upstream: customers, auth: customer }
   - { prefix: /me/consents, upstream: customers, auth: customer }
@@ -137,8 +153,8 @@ routes:
   # Web Push: the key and unsubscribe are public; subscribe checks the order token, customer or staff session in notify.
   - { prefix: /push/vapid-key, upstream: notify, auth: pub, exact: true, methods: [GET] }
   - { prefix: /push/subscriptions, upstream: notify, auth: pub, methods: [POST, DELETE] }
-  # Alert rules: staff only; notify checks settings.manage.
-  - { prefix: /alert-rules, upstream: notify, auth: staff, methods: [GET] }
+  # Alert rules: staff only; notify checks orders.view to read them and settings.manage to change them.
+  - { prefix: /alert-rules, upstream: notify, auth: staff, exact: true, methods: [GET, PUT] }
   # Invoices, Veri*factu records, Z reports and accounting exports: staff only; fiscal checks payments.collect, fiscal.manage and shifts.manage. * stands for the order id.
   - { prefix: /orders/*/invoice, upstream: fiscal, auth: staff }
   - { prefix: /invoices, upstream: fiscal, auth: staff }

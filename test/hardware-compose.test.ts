@@ -93,8 +93,9 @@ describe('hardware at the gateway', () => {
     expect(table.upstreams['hardware']).toEqual({ url: 'http://hardware:3000', prefix: '/api/v1' });
   });
 
-  it('keeps the printers for staff and opens only the two routes of the bridge, which hardware checks by token', () => {
+  it('keeps the printers and the stations for staff and opens only the two routes of the bridge, which hardware checks by token', () => {
     expect(table.routes.filter((route) => route.upstream === 'hardware')).toEqual([
+      { prefix: '/stations', upstream: 'hardware', auth: 'staff' },
       { prefix: '/printers', upstream: 'hardware', auth: 'staff' },
       { prefix: '/print-jobs/next', upstream: 'hardware', auth: 'pub', exact: true, methods: ['GET'], stream: true },
       { prefix: '/print-jobs/*/ack', upstream: 'hardware', auth: 'pub', exact: true, methods: ['POST'] },
