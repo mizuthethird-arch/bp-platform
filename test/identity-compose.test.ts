@@ -57,7 +57,7 @@ describe('one issuer for every token', () => {
 
 describe('env/identity.env.example', () => {
   it.each([
-    'SERVICE_CLIENT_SCOPES=scheduler=jobs.run fiscal.verify,ordering=venue.rules promotions.evaluate qr.resolve venue.tables,reports=exports.write orders.history payments.history,payments=orders.total,customers=customers.orders customers.read,identity=customers.erase,booking=venue.tables,staffing=staff.read staff.pin,intel=sales.read events.draft texts.write flags.read,procurement=recipes.read messages.send flags.read,ops=staff.read staff.pin orders.total orders.cancel payments.comp',
+    'SERVICE_CLIENT_SCOPES=scheduler=jobs.run fiscal.verify,ordering=venue.rules promotions.evaluate qr.resolve venue.tables,reports=exports.write orders.history payments.history,payments=orders.total,customers=customers.orders customers.read,identity=customers.erase,booking=venue.tables,staffing=staff.read staff.pin,intel=sales.read events.draft texts.write flags.read recipes.read,procurement=recipes.read messages.send flags.read,ops=staff.read staff.pin orders.total orders.cancel payments.comp',
     'VALKEY_URL=redis://valkey:6379',
     'CSRF_ALLOWED_ORIGINS=https://bp.localhost,https://public.bp.localhost',
     'COOKIE_NAME_PREFIX=__Host-',

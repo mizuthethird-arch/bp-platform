@@ -40,6 +40,12 @@ https://bp.localhost {
 		reverse_proxy seaweedfs:8333
 	}
 
+	handle /bp-invoices/* {
+		reverse_proxy seaweedfs:8333 {
+			header_up Host media.bp.localhost
+		}
+	}
+
 	@public {
 		path /carta* /hoy* /visitanos* /agenda* /historia* /pedir* /pedido /pedido/* /cuenta* /entrar* /restablecer* /privacidad* /aviso-legal* /cookies* /gl /gl/* /en /en/* /pt /pt/* /p/*
 		not header Upgrade websocket
@@ -121,6 +127,12 @@ https://{$LAN_HOST:bar.bp.invalid} {
 	handle_path /media/* {
 		rewrite * /bp-media{uri}
 		reverse_proxy seaweedfs:8333
+	}
+
+	handle /bp-invoices/* {
+		reverse_proxy seaweedfs:8333 {
+			header_up Host media.bp.localhost
+		}
 	}
 
 	@public {
