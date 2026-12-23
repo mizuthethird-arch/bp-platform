@@ -61,7 +61,7 @@ e2e reads what a service sent with `GET http://127.0.0.1:8081/__admin/requests` 
 
 | Provider | Shape | Source |
 | --- | --- | --- |
-| aeat | `RegFactuSistemaFacturacion` answer and SOAP fault, POST on `/aeat/wlpl/TIKE-CONT/ws/SistemaFacturacion/VerifactuSOAP` | The AEAT files `SistemaFacturacion.wsdl` and `RespuestaSuministro.xsd` and `SuministroInformacion.xsd` (tikeV1.0 folder on `www2.agenciatributaria.gob.es`), plus the SOAPFault example in "Veri*Factu Descripción SWeb" 1.0.3. The element names, namespaces and enumerations are copied. The error uses code 4104 from that example |
+| aeat | `RegFactuSistemaFacturacion` answer and SOAP fault, POST on `/aeat/wlpl/TIKE-CONT/ws/SistemaFacturacion/VerifactuSOAP` | The AEAT files `SistemaFacturacion.wsdl` and `RespuestaSuministro.xsd` and `SuministroInformacion.xsd` (tikeV1.0 folder on `www2.agenciatributaria.gob.es`), plus the SOAPFault example in "Veri*Factu Descripción SWeb" 1.0.3. The element names, namespaces and enumerations are copied. The error uses code 4104 from that example. The invoice `S-9001` is accepted with errors, `S-9002` is rejected and `S-9003` gets a 503 |
 | sms-whatsapp | Twilio Messages and the error 21211; WhatsApp Cloud API send and the error 131030 | Twilio and Meta public API documentation |
 | google-business | Business Profile v4 `reviews` list and the standard Google error | Google public API documentation |
 | instagram | Graph API `media` and `media_publish`, error code 100 | Meta public API documentation |

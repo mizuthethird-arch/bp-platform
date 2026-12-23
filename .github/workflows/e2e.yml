@@ -60,6 +60,8 @@ jobs:
       - name: Build and start the public site from the seeded menu
         run: make public-build
       - run: make e2e
+      - name: Check the chain of the invoices the tests issued
+        run: docker compose exec -T scheduler node scripts/run-verify-chain.ts
       - name: Lighthouse on the public site
         run: bash scripts/lighthouse.sh
       - uses: pnpm/action-setup@v4

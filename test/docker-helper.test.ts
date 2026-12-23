@@ -37,7 +37,7 @@ describe('restartContainer', () => {
 
   it('fails with the status when the container is unknown', async () => {
     await listen(404, []);
-    await expect(restartContainer('nope')).rejects.toThrow('restart nope answered 404');
+    await expect(restartContainer('nope')).rejects.toThrow('restart?t=2 nope answered 404');
   });
 
   it('fails when the socket cannot be reached', async () => {

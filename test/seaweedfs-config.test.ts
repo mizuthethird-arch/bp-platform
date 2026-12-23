@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 type Identity = { name: string; credentials: { accessKey: string; secretKey: string }[]; actions: string[] };
 const config = JSON.parse(readFileSync('seaweedfs/s3.json', 'utf8')) as { identities: Identity[] };
 const services = config.identities.filter((identity) => identity.name !== 'anonymous');
-const S3_SERVICES = ['catalog', 'content', 'reports', 'fiscal', 'procurement', 'ops'];
+const S3_SERVICES = ['catalog', 'content', 'reports', 'fiscal', 'procurement', 'ops', 'customers'];
 
 describe('seaweedfs/s3.json', () => {
   it('has one identity per service that uses object storage', () => {

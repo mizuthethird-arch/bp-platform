@@ -1,0 +1,20 @@
+{
+  "name": "AEAT record rejected, for the invoice S-9002",
+  "priority": 2,
+  "request": {
+    "method": "POST",
+    "urlPath": "/aeat/wlpl/TIKE-CONT/ws/SistemaFacturacion/VerifactuSOAP",
+    "bodyPatterns": [
+      {
+        "contains": ">S-9002<"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "text/xml; charset=utf-8"
+    },
+    "bodyFileName": "aeat/regfactu-rejected.xml"
+  }
+}

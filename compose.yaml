@@ -1111,6 +1111,19 @@ services:
         condition: service_healthy
     restart: "no"
 
+  fiscal-grants:
+    profiles: [full]
+    image: mysql:8.4
+    entrypoint: ["sh", "/opt/fiscal-grants.sh"]
+    volumes:
+      - ./scripts/fiscal-grants.sh:/opt/fiscal-grants.sh:ro
+    secrets:
+      - mysql_root_password
+    depends_on:
+      fiscal-migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
   fiscal:
     profiles: [full]
     build:
@@ -1131,6 +1144,10 @@ services:
     depends_on:
       fiscal-migrate:
         condition: service_completed_successfully
+      fiscal-grants:
+        condition: service_completed_successfully
+      seaweedfs:
+        condition: service_healthy
       mysql:
         condition: service_healthy
       rabbitmq:
@@ -1544,6 +1561,7 @@ services:
       PANEL_MODE: ${PANEL_MODE:-dev}
       MAILPIT_URL: http://mailpit:8025
       WIREMOCK_URL: http://wiremock:8080
+      S3_URL: http://seaweedfs:8333
       PUSH_SINK_URL: http://push-sink:4030
       PRINTER_SIM_URL: http://printer-sim:4020
       RABBITMQ_API_URL: http://rabbitmq:15672

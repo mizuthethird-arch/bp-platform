@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { get } from 'node:http';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { lastFreePickup } from './helpers/pickup.ts';
 import { ensureOpenShift } from './helpers/shift.ts';
@@ -67,6 +68,19 @@ async function collectedAndPaid(browser: Browser, owner: Page, sala: Page): Prom
     expect((await api(owner, 'POST', `/orders/${id}/status`, { to })).status).toBe(200);
   }
   return id;
+}
+
+/** Opens a signed link. In the e2e container the bucket answers on its compose name, with the Host the link was signed for. */
+function downloadFrom(link: string): Promise<{ status: number; text: string }> {
+  const signed = new URL(link);
+  const target = new URL(signed.pathname + signed.search, process.env.S3_URL ?? signed.origin);
+  return new Promise((resolve, reject) => {
+    get(target, { headers: { Host: signed.host } }, (response) => {
+      const chunks: Buffer[] = [];
+      response.on('data', (chunk: Buffer) => chunks.push(chunk));
+      response.on('end', () => resolve({ status: response.statusCode ?? 0, text: Buffer.concat(chunks).toString('latin1') }));
+    }).on('error', reject);
+  });
 }
 
 test.beforeEach(async ({ browser }) => {
@@ -160,6 +174,10 @@ test('closing the shift lets the owner generate its Z report once, and a visitor
   expect((await api(owner, 'POST', '/z-reports', { scope: 'shift', shift_id: shift.id })).body['error']['code']).toBe('period_not_closed');
   expect((await api(owner, 'POST', `/shifts/${String(shift.id)}/close`, { counted_cash_cents: shift.expected_cash_cents })).status).toBe(200);
 
+  const closedTwice = await api(owner, 'POST', `/shifts/${String(shift.id)}/close`, { counted_cash_cents: 0 });
+  expect(closedTwice.status).toBe(409);
+  expect(closedTwice.body['error']['code']).toBe('shift_closed');
+
   expect((await api(await guest(browser), 'POST', '/z-reports', { scope: 'shift', shift_id: shift.id })).status).toBe(401);
   await expect.poll(async () => (await api(owner, 'POST', '/z-reports', { scope: 'shift', shift_id: shift.id })).status).toBe(200);
   const report = (await api(owner, 'POST', '/z-reports', { scope: 'shift', shift_id: shift.id })).body;
@@ -175,24 +193,35 @@ test('closing the shift lets the owner generate its Z report once, and a visitor
   expect((await api(owner, 'POST', '/z-reports', { scope: 'week' })).status).toBe(422);
 });
 
-test('the owner exports a period to an accounting system, the mock can refuse it, and the same period is never sent twice', async ({ browser }) => {
-  await clearRequests();
+test('the owner downloads a period as a CSV or an A3 file through a signed link, and the same period is written once', async ({ browser }) => {
   const owner = await staff(browser, OWNER);
   const sala = await staff(browser, SALA);
-  const day = `20${String(10 + Math.floor(Math.random() * 10))}-0${String(1 + Math.floor(Math.random() * 9))}-1${String(Math.floor(Math.random() * 10))}`;
-  const period = { target: 'holded', from: day, to: day };
+  const id = await collectedAndPaid(browser, owner, sala);
+  await expect.poll(async () => (await api(sala, 'POST', `/orders/${id}/invoice`, { kind: 'simplified' })).status).toBe(200);
+  const invoice = (await api(sala, 'POST', `/orders/${id}/invoice`, { kind: 'simplified' })).body;
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' });
+  const from = new Date(Date.parse(today) - Math.floor(Math.random() * 300 + 2) * 86_400_000).toISOString().slice(0, 10);
+  const period = { target: 'csv', from, to: today };
 
   expect((await api(sala, 'POST', '/accounting/exports', period)).status).toBe(403);
   const sent = await api(owner, 'POST', '/accounting/exports', period);
   expect(sent.status).toBe(200);
-  expect(sent.body).toMatchObject({ target: 'holded', from: day, to: day, status: 'sent', invoice_count: 0, total_cents: 0 });
-  const again = await api(owner, 'POST', '/accounting/exports', period);
-  expect(again.body['id']).toBe(sent.body['id']);
-  const received = (await requestsReceived('accounting')).filter((request) => request.url === '/accounting/holded' && request.body.includes(day));
-  expect(received).toHaveLength(1);
+  expect(sent.body).toMatchObject({ ...period, status: 'sent' });
+  expect((await api(owner, 'POST', '/accounting/exports', period)).body['id']).toBe(sent.body['id']);
 
-  const refused = await api(owner, 'POST', '/accounting/exports', { target: 'a3', from: '1999-01-01', to: '1999-01-31' });
-  expect(refused.body).toMatchObject({ target: 'a3', status: 'failed' });
-  expect((await api(owner, 'POST', '/accounting/exports', { target: 'sage', from: day, to: day })).status).toBe(422);
-  expect((await api(owner, 'POST', '/accounting/exports', { target: 'a3', from: day, to: '2099-01-01' })).status).toBe(422);
+  const link = String(sent.body['download_url']);
+  expect(new URL(link).searchParams.get('X-Amz-Expires')).toBe('86400');
+  const file = await downloadFrom(link);
+  expect(file.status).toBe(200);
+  expect(file.text).toContain('fecha;numero;tipo;');
+  expect(file.text).toContain(`;S-${String(invoice['number'])};simplified;`);
+  expect((await downloadFrom(link.replace(/X-Amz-Signature=\w{4}/, 'X-Amz-Signature=0000'))).status).toBe(403);
+
+  const a3 = await api(owner, 'POST', '/accounting/exports', { ...period, target: 'a3' });
+  const lines = (await downloadFrom(String(a3.body['download_url']))).text.split('\r\n').slice(0, -1);
+  expect(lines.length).toBeGreaterThan(1);
+  expect(lines.every((line) => line.length === 254)).toBe(true);
+
+  expect((await api(owner, 'POST', '/accounting/exports', { target: 'sage', from, to: today })).status).toBe(422);
+  expect((await api(owner, 'POST', '/accounting/exports', { target: 'a3', from, to: '2099-01-01' })).status).toBe(422);
 });
