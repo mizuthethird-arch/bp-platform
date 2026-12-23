@@ -1018,6 +1018,7 @@ services:
     build:
       context: .
       dockerfile: scheduler/Dockerfile
+    user: root
     environment:
       TZ: Europe/Madrid
       IDENTITY_URL: http://identity:3000
