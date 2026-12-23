@@ -231,6 +231,9 @@ services:
 
   lgtm:
     image: grafana/otel-lgtm:0.11.0
+    environment:
+      ENABLE_LOGS_GRAFANA: "true"
+      GF_LOG_LEVEL: warn
     ports:
       - "127.0.0.1:3001:3000"
       - "127.0.0.1:4317:4317"
