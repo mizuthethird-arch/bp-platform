@@ -74,7 +74,7 @@ const api = async (method, path, body) => {
 7. Check the chain:
 
    ```powershell
-   docker compose -p bp-platform exec scheduler node scripts/run-verify-chain.ts
+   docker compose -p bp-platform run --rm --no-deps scheduler node scripts/run-verify-chain.ts
    ```
 
    It prints `"valid":true` and the number of records.
