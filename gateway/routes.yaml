@@ -30,6 +30,7 @@ routes:
   - { prefix: /venue, upstream: venue, auth: staff }
   - { prefix: /venue, upstream: venue, auth: pub, exact: true, methods: [GET] }
   - { prefix: /venue/public-status, upstream: venue, auth: pub, exact: true, methods: [GET] }
+  - { prefix: /venue/public-hours, upstream: venue, auth: pub, exact: true, methods: [GET] }
   - { prefix: /venue/faqs, upstream: venue, auth: staff }
   - { prefix: /venue/faqs, upstream: venue, auth: pub, exact: true, methods: [GET] }
   - { prefix: /tables, upstream: venue, auth: staff }
@@ -83,6 +84,9 @@ routes:
   - { prefix: /admin/modifier-groups, upstream: catalog, auth: staff }
   - { prefix: /admin/bundles, upstream: catalog, auth: staff }
   - { prefix: /bundles, upstream: catalog, auth: staff }
+  # Prices by time. The guests read the offers of each size in /menu.
+  - { prefix: /admin/price-rules, upstream: catalog, auth: staff }
+  - { prefix: /price-rules, upstream: catalog, auth: staff }
   # Public dish detail. Only GET is open here; every write under /products stays staff-only.
   - { prefix: /products, upstream: catalog, auth: pub, methods: [GET] }
   - { prefix: /products, upstream: catalog, auth: staff }

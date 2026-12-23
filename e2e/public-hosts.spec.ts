@@ -8,6 +8,7 @@ const PUBLIC = 'https://public.bp.localhost';
 const ROUTES = [
   '/', '/carta', '/hoy', '/visitanos', '/agenda', '/historia', '/entrar', '/cuenta', '/restablecer', '/privacidad', '/aviso-legal', '/cookies',
   '/gl/', '/gl/carta', '/gl/hoy', '/gl/visitanos', '/gl/agenda', '/gl/historia',
+  '/en/', '/en/carta', '/en/visitanos', '/pt/', '/pt/carta', '/pt/visitanos',
 ];
 const REDIRECTED = ROUTES.filter((route) => route !== '/');
 

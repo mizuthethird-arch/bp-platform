@@ -35,8 +35,8 @@ describe('the public site in compose.yaml', () => {
 });
 
 describe('Caddy routes the public pages and leaves the panel alone', () => {
-  it('sends the pages, the Galician copies and the site assets to the public site on the LAN host', () => {
-    expect(lan).toMatch(/@public \{\s*path \/ \/carta\* \/hoy\* \/visitanos\* \/agenda\* \/historia\* \/pedir\* \/pedido \/pedido\/\* \/cuenta\* \/entrar\* \/restablecer\* \/privacidad\* \/aviso-legal\* \/cookies\* \/gl \/gl\/\* \/p\/\*/);
+  it('sends the pages, their copies in the other languages and the site assets to the public site on the LAN host', () => {
+    expect(lan).toMatch(/@public \{\s*path \/ \/carta\* \/hoy\* \/visitanos\* \/agenda\* \/historia\* \/pedir\* \/pedido \/pedido\/\* \/cuenta\* \/entrar\* \/restablecer\* \/privacidad\* \/aviso-legal\* \/cookies\* \/gl \/gl\/\* \/en \/en\/\* \/pt \/pt\/\* \/p\/\*/);
     expect(lan).toContain('reverse_proxy public-site:80');
   });
 

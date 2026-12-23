@@ -6,7 +6,7 @@ test.afterEach(closeContexts);
 const PASSWORD = 'Str0ng!Pass#1';
 const PANEL = 'https://bp.localhost';
 const PUBLIC = 'https://public.bp.localhost';
-const PAGES = ['/', '/carta', '/hoy', '/visitanos', '/gl/', '/gl/carta', '/gl/hoy', '/gl/visitanos'];
+const PAGES = ['/', '/carta', '/hoy', '/visitanos', '/gl/', '/gl/carta', '/gl/hoy', '/gl/visitanos', '/en/', '/en/carta', '/pt/', '/pt/carta'];
 
 test.use({ baseURL: PUBLIC });
 
@@ -22,7 +22,7 @@ async function owner(browser: Browser): Promise<Page> {
   return page;
 }
 
-test('the eight pages come prerendered, with a CSP and no cookie', async ({ browser }) => {
+test('the pages come prerendered, with a CSP and no cookie', async ({ browser }) => {
   const context = await browser.newContext();
   const page = await context.newPage();
   const problems: string[] = [];
@@ -93,7 +93,7 @@ test('the carta shows prices, allergens with names, tabs and the demo banner', a
   await expect(page.locator('.cat-tabs a').first()).toBeVisible();
   await expect(page.locator('.dish-allergens').first()).toContainText(/Alérgenos/);
   await expect(page.locator('.status-banners .banner').first()).toContainText('CARTA DE PRUEBA');
-  await expect(page.locator('.sheet').first()).toBeVisible();
+  await expect(page.locator('details.sheet').first()).toBeVisible();
 });
 
 test('the search finds a dish without accents and says so when there is none', async ({ page }) => {
