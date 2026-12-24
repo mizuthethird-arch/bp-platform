@@ -63,7 +63,8 @@ test('the owner uploads an event image, uses it in an event and the public agend
 
   const ticket = await api(page, 'POST', '/media/uploads', { content_type: 'image/png', bytes: 70 });
   expect(ticket.status).toBe(200);
-  expect(ticket.body.upload_url).toContain('https://media.bp.localhost/');
+  expect(ticket.body.upload_url).toMatch(/^\/bp-media\//);
+  expect((await read(page, ticket.body.upload_url)).type).not.toContain('image');
   expect(await putTo(page, ticket.body.upload_url, PNG)).toBe(200);
 
   const image = await api(page, 'POST', `/media/uploads/${ticket.body.media_id}/confirm`);

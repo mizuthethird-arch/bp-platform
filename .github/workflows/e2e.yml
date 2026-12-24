@@ -6,6 +6,10 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
+    inputs:
+      venue_id:
+        description: Start the stack as this venue and run only the smoke specs
+        default: ''
 
 permissions:
   contents: read
@@ -43,6 +47,16 @@ jobs:
         run: |
           make secrets
           sudo chmod -R a+rX secrets mysql/init
+      - name: Start as another venue
+        if: inputs.venue_id
+        env:
+          OTHER_VENUE: ${{ inputs.venue_id }}
+        run: |
+          echo "$OTHER_VENUE" | grep -Eqx '[0-9a-f-]{36}'
+          for file in env/*.env; do
+            sed -i '/^VENUE_ID=/d' "$file"
+            echo "VENUE_ID=$OTHER_VENUE" >> "$file"
+          done
       - name: Let the whole suite share one client address
         run: sed -i 's/^RATE_LIMIT_PER_MINUTE=.*/RATE_LIMIT_PER_MINUTE=3000/' env/gateway.env
       - name: Fill Verdaccio with the @barpraza packages
@@ -60,7 +74,12 @@ jobs:
       - name: Build and start the public site from the seeded menu
         run: make public-build
       - run: make e2e
+        if: ${{ !inputs.venue_id }}
+      - name: Smoke specs of the other venue
+        if: inputs.venue_id
+        run: docker compose --profile core --profile e2e run --rm --build e2e sh e2e/run.sh smoke carta.spec public-site orders.spec
       - name: Check the chain of the invoices the tests issued
+        if: ${{ !inputs.venue_id }}
         run: docker compose run --rm --no-deps -T scheduler node scripts/run-verify-chain.ts
       - name: Show the load of the machine before Lighthouse
         run: |
@@ -68,14 +87,17 @@ jobs:
           uptime
           docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}'
       - name: Lighthouse on the public site
+        if: ${{ !inputs.venue_id }}
         run: bash scripts/lighthouse.sh
       - uses: pnpm/action-setup@v4
       - name: Stop RabbitMQ under the catalog
+        if: ${{ !inputs.venue_id }}
         run: |
           echo "127.0.0.1 verdaccio" | sudo tee -a /etc/hosts
           pnpm install --frozen-lockfile
           pnpm exec vitest run --config vitest.platform.config.ts catalog-outage
       - name: Run the order saga against the platform
+        if: ${{ !inputs.venue_id }}
         run: pnpm exec vitest run --config vitest.platform.config.ts order-saga
       - uses: actions/upload-artifact@v4
         if: always()

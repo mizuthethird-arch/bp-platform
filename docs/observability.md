@@ -41,6 +41,8 @@ Provisioned from `grafana/dashboards`, in the folder **Bar Praza**:
 | Services | Request rate, error rate (5xx) and p95 latency per route, filtered by service |
 | RabbitMQ | Queue depth, DLQ messages (`*.dlq`) and consumer lag |
 | MySQL | Connections, queries per second and slow queries |
+| Funnel | Steps of the public web, from the page view to the order, per hour and language |
+| Errors by service | 5xx answers per service, browser errors per app, and every error line with its trace |
 
 To change one, edit it in Grafana, export the JSON and replace the file in `grafana/dashboards`.
 
@@ -49,3 +51,9 @@ To change one, edit it in Grafana, export the JSON and replace the file in `graf
 - `grafana/otelcol-config.yaml` replaces the collector config of the image. It keeps OTLP in and adds two receivers: the RabbitMQ Prometheus plugin on `rabbitmq:15692` (per-queue metrics) and the MySQL receiver.
 - The MySQL receiver signs in as `otel_monitor`, a read-only user that `make secrets` creates in `mysql/init/01-databases.sql` with the secret `db_password_monitor`. MySQL runs that file only on an empty volume, so on an existing stack run `make reset` (it deletes the data) or create the user by hand with the three lines at the end of that file.
 - The monolith, the gateway and the services do not need to know about any of this: they only need the OTLP endpoint.
+
+## Page counter and browser errors
+
+The public web sends the steps of the visit to `POST /api/v1/analytics/events` and its errors to `POST /api/v1/analytics/errors`. `bp-reports` counts them (`bp_app_events_total`, `bp_app_errors_total`), keeps the steps in `analytics.app_events` in ClickHouse and writes each error to its log.
+
+The browser sends no cookie and keeps no identifier for this, and the service stores no IP address, so it needs no consent banner. The same person can count twice.
