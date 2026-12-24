@@ -72,7 +72,7 @@ async function openTv(browser: Browser, owner: Page): Promise<Tv> {
   const page = await (await browser.newContext()).newPage();
   const frames: string[] = [];
   page.on('websocket', (socket) => socket.on('framereceived', ({ payload }) => frames.push(payload.toString())));
-  const stream = page.waitForEvent('websocket');
+  const stream = page.waitForEvent('websocket', (socket) => socket.url().includes('/console/stream'));
   await page.goto(`/pair#code=${String(issued.body['code'])}`);
   await expect(page).toHaveURL(/\/display$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Recogida' })).toBeVisible();

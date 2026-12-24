@@ -9,7 +9,7 @@ const createConnection = vi.fn();
 
 vi.mock('mysql2/promise', () => ({ createConnection }));
 
-const { ageOrder } = await import('../e2e/helpers/notify-db.ts');
+const { ageOrder, notificationStatus } = await import('../e2e/helpers/notify-db.ts');
 
 beforeEach(() => {
   query.mockReset();
@@ -66,5 +66,19 @@ describe('ageOrder', () => {
       process.chdir(previous);
     }
     expect(createConnection).toHaveBeenCalledWith(expect.objectContaining({ host: '127.0.0.1', password: 'local-secret' }));
+  });
+});
+
+describe('notificationStatus', () => {
+  it('answers the state of one notification and closes the connection', async () => {
+    query.mockResolvedValue([[{ status: 'delivered' }]]);
+    expect(await notificationStatus('n-1')).toBe('delivered');
+    expect(query.mock.calls[0]?.[1]).toEqual(['n-1']);
+    expect(end).toHaveBeenCalledOnce();
+  });
+
+  it('answers undefined for a notification that does not exist', async () => {
+    query.mockResolvedValue([[]]);
+    expect(await notificationStatus('missing')).toBeUndefined();
   });
 });

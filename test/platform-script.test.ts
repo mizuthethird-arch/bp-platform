@@ -166,6 +166,22 @@ describe('Makefile', () => {
   });
 });
 
+describe('scripts/platform.sh simulate-aggregator', () => {
+  it('sends an order of the platform, with the store and key of the walkthrough unless others are given', () => {
+    const run = 'node scripts/run-simulate.ts';
+    expect(platform('simulate-aggregator', 'glovo').out).toContain(`${run} glovo praza-1 dev-integration-key`);
+    expect(platform('simulate-aggregator', 'uber_eats', 'store-2', 'key-2').out).toContain(`${run} uber_eats store-2 key-2`);
+  });
+
+  it('needs a platform', () => {
+    expect(platform('simulate-aggregator').status).toBe(1);
+  });
+
+  it('has a target in the Makefile', () => {
+    expect(readFileSync('Makefile', 'utf8')).toContain('bash scripts/platform.sh simulate-aggregator $(p) $(s) $(k)');
+  });
+});
+
 describe('scripts/platform.sh hook', () => {
   it('runs the hook simulator with the provider and event', () => {
     const { out } = platform('hook', 'aggregators', 'uber-eats-order');

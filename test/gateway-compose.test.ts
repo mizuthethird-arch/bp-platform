@@ -192,7 +192,7 @@ describe('gateway/routes.yaml', () => {
       { prefix: '/push/subscriptions', upstream: 'notify', auth: 'pub', methods: ['POST', 'DELETE'] },
       { prefix: '/alert-rules', upstream: 'notify', auth: 'staff', exact: true, methods: ['GET', 'PUT'] },
       { prefix: '/webhooks/whatsapp', upstream: 'notify', auth: 'pub', exact: true, methods: ['GET', 'POST'] },
-      { prefix: '/webhooks/sms', upstream: 'notify', auth: 'pub', exact: true, methods: ['POST'] },
+      { prefix: '/webhooks/sms/*', upstream: 'notify', auth: 'pub', exact: true, methods: ['POST'] },
     ]);
   });
 
