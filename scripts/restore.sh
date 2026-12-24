@@ -16,8 +16,9 @@ fail() {
   exit 1
 }
 
-without_position() {
-  grep -v '^-- CHANGE REPLICATION SOURCE'
+# Leaves out the position in the binary log and the CHARACTER SET that MySQL repeats next to the COLLATE of a loaded column.
+comparable() {
+  grep -v '^-- CHANGE REPLICATION SOURCE' | sed -E '/^  `/s/ CHARACTER SET [a-z0-9]+//'
 }
 
 [ -f "$folder/sizes.txt" ] || fail "there is no backup in $folder"
@@ -31,8 +32,8 @@ done
 
 for database in $databases; do
   gunzip -c "$folder/$database.sql.gz" | in_mysql mysql -uroot "$database"
-  saved="$(gunzip -c "$folder/$database.sql.gz" | without_position | sha256sum)"
-  loaded="$(in_mysql mysqldump -uroot --single-transaction --routines --triggers --events --source-data=2 --skip-dump-date "$database" | without_position | sha256sum)"
+  saved="$(gunzip -c "$folder/$database.sql.gz" | comparable | sha256sum)"
+  loaded="$(in_mysql mysqldump -uroot --single-transaction --routines --triggers --events --source-data=2 --skip-dump-date "$database" | comparable | sha256sum)"
   [ "$saved" = "$loaded" ] || fail "$database is not equal to its backup"
 done
 

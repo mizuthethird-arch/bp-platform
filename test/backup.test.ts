@@ -14,7 +14,7 @@ case "$*" in
   *"FLUSH BINARY LOGS"*) exit 0 ;;
   *"SHOW BINARY LOGS"*) printf 'binlog.000001\\t10\\tNo\\nbinlog.000002\\t10\\tNo\\n' ;;
   *" cat "*) echo changes ;;
-  *) for database; do :; done; cat > "$FAKE_DB/$database.sql"; [ -z "\${FAKE_LOSS:-}" ] || echo lost >> "$FAKE_DB/$database.sql" ;;
+  *) for database; do :; done; cat > "$FAKE_DB/$database.sql"; [ -z "\${FAKE_LOSS:-}" ] || echo lost >> "$FAKE_DB/$database.sql"; [ -z "\${FAKE_CHARSET:-}" ] || sed -i 's/ COLLATE/ CHARACTER SET utf8mb4 COLLATE/' "$FAKE_DB/$database.sql" ;;
 esac
 `;
 const dump = (rows: string) => `CREATE TABLE \`t\` (id INT);\n-- CHANGE REPLICATION SOURCE TO SOURCE_LOG_POS=1;\n${rows}\n-- Dump completed\n`;
@@ -97,6 +97,12 @@ describe('scripts/restore.sh', () => {
     expect(status).toBe(0);
     expect(out).toContain('Restored 2 databases');
     expect(readFileSync(join(dir, 'db', 'ops.sql'), 'utf8')).toBe(dump('INSERT 1'));
+  });
+
+  it('accepts the CHARACTER SET that MySQL writes next to the COLLATE of a loaded column', () => {
+    database('ops', 'CREATE TABLE `t` (\n  `id` char(36) COLLATE utf8mb4_unicode_ci\n);\n-- Dump completed\n');
+    run('backup');
+    expect(run('restore', { FAKE_CHARSET: '1' }).status).toBe(0);
   });
 
   it('refuses a volume that has tables, and touches nothing', () => {
