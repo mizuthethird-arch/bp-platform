@@ -79,7 +79,7 @@ services:
       retries: 20
 
   clickhouse:
-    image: clickhouse/clickhouse-server:25.8
+    image: clickhouse/clickhouse-server:26.8
     environment:
       CLICKHOUSE_USER: reports
       CLICKHOUSE_PASSWORD: reports

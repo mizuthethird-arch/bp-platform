@@ -87,4 +87,3 @@ Test all of this at 390 px and at 1440 px wide.
 
 - The English and Portuguese texts, the legal pages first (`/en/privacidad`, `/en/aviso-legal`, `/en/cookies` and the same under `/pt/`), are drafts. A person must review them before the site is public.
 - The allergens of the real menu must be confirmed by the owner.
-- The panel has no screens for promo codes and reviews; they work through the API.

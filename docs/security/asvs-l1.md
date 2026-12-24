@@ -1,6 +1,6 @@
 # Security check against OWASP ASVS level 1 (T274)
 
-Checked on `dev` on 2026-12-24. No high finding is open in our own code or images. The points that stay open are in the last table.
+Checked on `dev` on 2026-12-24, and the outside images again on 2026-12-25. No high finding is open in our own code or images. The points that stay open are in the last table.
 
 ## What runs by itself
 
@@ -42,6 +42,7 @@ All of them run in `.github/workflows/system.yml`.
 | --- | --- | --- |
 | mysql2 3.24.6 (CVE-2026-139877) in the gateway and the mocks | High | 3.25.0 |
 | Old outside images with critical findings | High | Newest versions |
+| ClickHouse 25.8, without updates since August | High | 26.8, which has no high finding and keeps the data of 25.8 |
 | Service database users could change and drop tables | Medium | Rows only |
 | The Google sign-in did not send the page to come back to, so Google would refuse it. The new version of the test provider showed it | Medium | `GOOGLE_REDIRECT_URI` is set |
 | Two HSTS headers on the API | Low | Caddy sends one |
@@ -52,7 +53,8 @@ All of them run in `.github/workflows/system.yml`.
 
 | Point | Severity | Task |
 | --- | --- | --- |
-| Outside images wait for a fix of their makers | Medium | Look again on 2027-02-01, or when `make scan` fails |
+| 11 outside images wait for a fix of their makers | Medium | Look again on 2027-02-01, or when `make scan` fails |
+| `grafana/k6:2.4.0` has high findings and `make scan` does not look at it. It is the newest version and only runs the load test | Low | Look again on 2027-02-01 |
 | Follow-ups of the identity review | Medium | T049-F1 to T049-F8 in [identity-review.md](identity-review.md) |
 | One RabbitMQ user per service, with rights only for its own events | Medium | Part 2, see [T139-money-paths-review.md](T139-money-paths-review.md) |
 | The rate limit counts per address, so everybody on the Wi-Fi of the bar shares it | Low | Before opening to the public |
