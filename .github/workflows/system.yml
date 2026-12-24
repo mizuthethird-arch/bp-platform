@@ -63,6 +63,26 @@ jobs:
       - name: Record how long it took
         run: echo "From losing the data to a green smoke run $(( $(date +%s) - $(cat "$RUNNER_TEMP/lost") )) s" | tee -a "$GITHUB_STEP_SUMMARY"
 
+  alerts:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+        with:
+          token: ${{ github.token }}
+      - uses: pnpm/action-setup@v4
+      - run: make up-full
+      - run: make seed
+      - run: echo "127.0.0.1 verdaccio" | sudo tee -a /etc/hosts
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run --config vitest.platform.config.ts alerts
+      - if: failure()
+        run: docker compose logs --no-color --tail 80 lgtm mysql
+
   contracts:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
     runs-on: ubuntu-24.04

@@ -28,6 +28,10 @@ describe('system.yml', () => {
     ]);
   });
 
+  it('proves the alerts against the whole stack', () => {
+    expect(commands('alerts')).toContain('pnpm exec vitest run --config vitest.platform.config.ts alerts');
+  });
+
   it('runs the contract suite of every provider', () => {
     expect(commands('contracts')).toContain('make contracts');
   });

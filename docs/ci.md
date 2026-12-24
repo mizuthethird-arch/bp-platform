@@ -37,6 +37,7 @@ GitHub runners cannot reach the Verdaccio on your PC. Each job starts its own em
 | --- | --- |
 | `smoke` | `make up-full`, `make seed`, `make smoke` and `make memory` on a machine with nothing on it |
 | `restore` | `make backup`, then the volumes of MySQL, RabbitMQ, Valkey and ClickHouse are deleted, then `make restore`, `make up-full`, `make reports-rebuild` and `make smoke` |
+| `alerts` | A stopped service and a message in a DLQ fire their alert within 2 minutes, and an order is found by its trace |
 | `contracts` | `make contracts`: the contract suite of every mocked provider |
 | `unit` | The type check and the unit tests of this repo and its simulators. The coverage threshold is not checked here yet: `pnpm coverage` is under it |
 

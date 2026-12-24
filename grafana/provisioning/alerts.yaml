@@ -1,0 +1,79 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: bar-praza
+    folder: Bar Praza
+    interval: 30s
+    rules:
+      - uid: bp-service-down
+        title: Service down
+        condition: B
+        for: 0s
+        noDataState: OK
+        annotations:
+          summary: "{{ $labels.http_url }} does not answer, and it did in the last 6 hours"
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: max by (http_url) (max_over_time(httpcheck_status{http_status_class="2xx"}[6h])) == 1 unless max by (http_url) (max_over_time(httpcheck_status{http_status_class="2xx"}[45s])) == 1
+          - &above-zero
+            refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: threshold, expression: A, conditions: [{ evaluator: { type: gt, params: [0] } }] }
+      - uid: bp-dlq-not-empty
+        title: Message in a DLQ
+        condition: B
+        for: 0s
+        noDataState: OK
+        annotations:
+          summary: "{{ $labels.queue }} holds messages that no consumer could process"
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: sum by (queue) (rabbitmq_detailed_queue_messages{queue=~".+[.]dlq"})
+          - *above-zero
+      - uid: bp-outbox-lag
+        title: Events waiting to be published
+        condition: B
+        for: 0s
+        noDataState: OK
+        annotations:
+          summary: "{{ $labels.service }} has an event that waits for more than 60 seconds"
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: max by (service) (bp_outbox_lag_seconds)
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: threshold, expression: A, conditions: [{ evaluator: { type: gt, params: [60] } }] }
+      - uid: bp-server-errors
+        title: Server errors
+        condition: B
+        for: 1m
+        noDataState: OK
+        annotations:
+          summary: "More than 5% of the requests to {{ $labels.job }} answer 5xx"
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: sum by (job) (rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[5m])) / sum by (job) (rate(http_server_request_duration_seconds_count[5m]))
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: threshold, expression: A, conditions: [{ evaluator: { type: gt, params: [0.05] } }] }
