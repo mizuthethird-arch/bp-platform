@@ -73,4 +73,4 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: for mock in payments-sim push-sink printer-sim; do cp .npmrc "mocks/$mock"; pnpm --dir "mocks/$mock" install --frozen-lockfile; done
       - run: pnpm typecheck
-      - run: pnpm coverage
+      - run: pnpm test
