@@ -40,6 +40,7 @@ describe('ops, which asks for approvals', () => {
       { prefix: '/approvals', upstream: 'ops', auth: 'staff' },
       { prefix: '/audit-log', upstream: 'ops', auth: 'staff', exact: true, methods: ['GET'] },
       { prefix: '/feature-flags', upstream: 'ops', auth: 'staff', exact: true, methods: ['GET'] },
+      { prefix: '/feature-flags/*', upstream: 'ops', auth: 'staff', exact: true, methods: ['PATCH'] },
       { prefix: '/sync', upstream: 'ops', auth: 'staff', exact: true, methods: ['POST'] },
     ]);
   });

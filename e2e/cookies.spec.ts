@@ -8,6 +8,8 @@ test.afterEach(closeContexts);
 keepBarOpen();
 
 const PUBLIC = 'https://public.bp.localhost';
+/** The panel shows its sign-in animation (about 4 s) before it opens the dashboard. */
+const SIGN_IN_TIMEOUT = 15_000;
 
 function call(page: Page, method: string, path: string, body?: object): Promise<{ status: number; body: unknown }> {
   return page.evaluate(
@@ -66,7 +68,7 @@ test('the panel keeps only documented names on a remembered device', async ({ pa
   await page.getByLabel('Contraseña', { exact: true }).fill('Str0ng!Pass#1');
   await page.getByLabel('Recordar este dispositivo').setChecked(true);
   await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
-  await expect(page).not.toHaveURL(/\/login/);
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: SIGN_IN_TIMEOUT });
   await page.getByRole('button', { name: /Activar modo/ }).first().click();
   await expectStored(page, ['__Host-bp_csrf', '__Host-bp_s_at', 'bp_s_rt', 'praza-remember-device', 'praza-theme']);
 

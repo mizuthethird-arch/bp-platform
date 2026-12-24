@@ -109,19 +109,7 @@ Sign in to `https://bp.localhost` as the owner, `encargado@example.com`. What th
 
 ## Turn a feature off
 
-Each feature has a flag: `channels.delivery`, `channels.whatsapp`, `channels.sms`, `channels.public_api`, `venue.google_hours`, `growth.review_requests` and `content.instagram`. They are all on. The panel has no screen to change them, so open the database:
-
-```powershell
-docker compose -p bp-platform exec mysql sh -c 'MYSQL_PWD=$(cat /run/secrets/mysql_root_password) mysql -uroot ops'
-```
-
-and write, for example for the SMS:
-
-```sql
-UPDATE feature_flags SET enabled = 0 WHERE feature_flags.key = 'channels.sms';
-```
-
-It takes up to 30 seconds, and up to a minute in the panel. Use `enabled = 1` to turn it on again.
+Each feature has a flag: `channels.delivery`, `channels.whatsapp`, `channels.sms`, `channels.public_api`, `venue.google_hours`, `growth.review_requests` and `content.instagram`. They are all on. Open Personal y ajustes, "Funciones", and press the switch of the feature. It takes up to a minute.
 
 ## Decisions to know
 

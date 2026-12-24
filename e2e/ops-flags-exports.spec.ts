@@ -12,6 +12,12 @@ test.describe('flags, exports and share links in bp-ops', () => {
     expect((await response.json()).error.code).toBe('session_expired');
   });
 
+  test('PATCH /api/v1/feature-flags/{key} answers 401 session_expired without a staff session', async ({ request }) => {
+    const response = await request.patch(`${OPS_URL}/api/v1/feature-flags/channels.sms`, { data: { enabled: true } });
+    expect(response.status()).toBe(401);
+    expect((await response.json()).error.code).toBe('session_expired');
+  });
+
   test('POST /api/v1/ops/exports answers 401 without a service token', async ({ request }) => {
     const response = await request.post(`${OPS_URL}/api/v1/ops/exports`, { data: {} });
     expect(response.status()).toBe(401);
