@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { callJson } from '../e2e/helpers/http.ts';
-import { placeOrder } from './orders.ts';
+import { availableVariant, freePlaces, placeOrder } from './orders.ts';
 
 const GRAFANA = 'http://127.0.0.1:3001/api';
 const RABBIT = 'http://127.0.0.1:15672/api';
@@ -74,7 +74,8 @@ describe('alerts of Grafana', () => {
 describe('one order by its trace', () => {
   it('goes from the X-Request-Id to the trace of the gateway, ordering and a consumer', async () => {
     const requestId = randomUUID();
-    placeOrder({ 'X-Request-Id': requestId });
+    const pickup = (await freePlaces()).at(-1) ?? '';
+    await placeOrder({ variant: await availableVariant(), pickup, name: 'Traza' }, { 'X-Request-Id': requestId });
 
     let traceId = '';
     await soon('the log line of the order', async () => {

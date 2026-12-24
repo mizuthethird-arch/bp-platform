@@ -43,6 +43,7 @@ All of them run in `.github/workflows/system.yml`.
 | mysql2 3.24.6 (CVE-2026-139877) in the gateway and the mocks | High | 3.25.0 |
 | Old outside images with critical findings | High | Newest versions |
 | Service database users could change and drop tables | Medium | Rows only |
+| The Google sign-in did not send the page to come back to, so Google would refuse it. The new version of the test provider showed it | Medium | `GOOGLE_REDIRECT_URI` is set |
 | Two HSTS headers on the API | Low | Caddy sends one |
 | The CSP of the panel did not name `form-action` and `base-uri` | Low | Both are `'self'` |
 | The public site showed the version of nginx | Low | Hidden |
