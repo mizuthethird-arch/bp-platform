@@ -7,7 +7,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 /** A docker that keeps each database as a file: mysqldump prints the file and mysql writes it. */
 const FAKE_DOCKER = `#!/bin/sh
 case "$*" in
-  *"up -d --wait mysql") exit 0 ;;
+  *"up -d --wait mysql seaweedfs" | *"up seaweedfs-init") exit 0 ;;
+  *" files save "*) echo "$*" >> "$FAKE_DB/../files.log"; [ -z "\${FAKE_NO_FILES:-}" ] || exit 1; echo '[]' > "$BACKUP_DIR/partial/files.json" ;;
+  *" files restore "*) echo "$*" >> "$FAKE_DB/../files.log"; [ -z "\${FAKE_NO_FILES:-}" ] || exit 1 ;;
   *mysqldump*) for database; do :; done; cat "$FAKE_DB/$database.sql" ;;
   *schemata*) ls "$FAKE_DB" | sed 's/.sql$//' ;;
   *information_schema.tables*) cat "$FAKE_DB/../tables" ;;
@@ -33,6 +35,7 @@ beforeEach(() => {
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 const database = (name: string, sql: string) => writeFileSync(join(dir, 'db', `${name}.sql`), sql);
+const filesLog = () => readFileSync(join(dir, 'files.log'), 'utf8').trim();
 const backups = () => (existsSync(join(dir, 'backups')) ? readdirSync(join(dir, 'backups')).filter((name) => name.startsWith('2')) : []);
 function run(script: string, env: Record<string, string> = {}, ...args: string[]) {
   const PATH = join(dir, 'bin') + delimiter + (process.env.PATH ?? '');
@@ -49,7 +52,7 @@ describe('scripts/backup.sh', () => {
     expect(status).toBe(0);
     expect(out).toContain('Backup of 2 databases');
     const [folder = ''] = backups();
-    expect(readdirSync(join(dir, 'backups', folder)).sort()).toEqual(['binlogs', 'ops.sql.gz', 'sizes.txt', 'venue.sql.gz']);
+    expect(readdirSync(join(dir, 'backups', folder)).sort()).toEqual(['binlogs', 'files.json', 'ops.sql.gz', 'sizes.txt', 'venue.sql.gz']);
     expect(readdirSync(join(dir, 'backups', folder, 'binlogs'))).toEqual(['binlog.000001.gz']);
     expect(readFileSync(join(dir, 'backups', folder, 'sizes.txt'), 'utf8')).toMatch(/^ops \d+\nvenue \d+\n$/);
   });
@@ -75,6 +78,17 @@ describe('scripts/backup.sh', () => {
     expect(backups()).toEqual(['20260101T000000Z']);
   });
 
+  it('saves the photos and invoice files beside the dumps, and compares them with the last backup', () => {
+    mkdirSync(join(dir, 'backups', '20260101T000000Z'), { recursive: true });
+    run('backup');
+    expect(filesLog()).toMatch(/:\/backups files save \/backups\/partial \/backups\/20260101T000000Z$/);
+  });
+
+  it('fails and keeps nothing when the photos and invoice files cannot be saved', () => {
+    expect(run('backup', { FAKE_NO_FILES: '1' })).toMatchObject({ status: 1, err: expect.stringContaining('the photos and invoice files were not saved') as string });
+    expect(backups()).toEqual([]);
+  });
+
   it('fails when MySQL answers no database', () => {
     rmSync(join(dir, 'db', 'ops.sql'));
     rmSync(join(dir, 'db', 'venue.sql'));
@@ -97,6 +111,27 @@ describe('scripts/restore.sh', () => {
     expect(status).toBe(0);
     expect(out).toContain('Restored 2 databases');
     expect(readFileSync(join(dir, 'db', 'ops.sql'), 'utf8')).toBe(dump('INSERT 1'));
+  });
+
+  it('puts back the photos and invoice files of the same backup', () => {
+    run('backup');
+    run('restore');
+    expect(filesLog()).toMatch(new RegExp(`files restore /backups/${backups()[0]}$`));
+  });
+
+  it('loads no database when the photos and invoice files cannot be restored', () => {
+    run('backup');
+    database('ops', '');
+    expect(run('restore', { FAKE_NO_FILES: '1' })).toMatchObject({ status: 1, err: expect.stringContaining('the photos and invoice files were not restored') as string });
+    expect(readFileSync(join(dir, 'db', 'ops.sql'), 'utf8')).toBe('');
+  });
+
+  it('restores the databases of a backup made before files were saved', () => {
+    run('backup');
+    rmSync(join(dir, 'backups', backups()[0] ?? '', 'files.json'));
+    const { status, out } = run('restore');
+    expect(status).toBe(0);
+    expect(out).toContain('This backup has no photos nor invoice files');
   });
 
   it('accepts the CHARACTER SET that MySQL writes next to the COLLATE of a loaded column', () => {
