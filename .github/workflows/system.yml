@@ -190,7 +190,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: for mock in payments-sim push-sink printer-sim; do cp .npmrc "mocks/$mock"; pnpm --dir "mocks/$mock" install --frozen-lockfile; done
       - run: pnpm typecheck
-      - run: pnpm test
+      - run: pnpm coverage
 
   chaos:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
