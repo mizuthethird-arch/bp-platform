@@ -23,7 +23,7 @@ describe('compose.yaml infra', () => {
     expect(images).toMatch(/mysql:8\.4\.\d+@sha256:[0-9a-f]{64}/);
     expect(images).toMatch(/rabbitmq:4-management/);
     expect(images).toMatch(/valkey\/valkey:8/);
-    expect(compose.services.clickhouse.image).toBe('clickhouse/clickhouse-server:26.8');
+    expect(compose.services.clickhouse?.image).toBe('clickhouse/clickhouse-server:26.8');
     expect(images).toMatch(/chrislusf\/seaweedfs:/);
     expect(images).toMatch(/grafana\/otel-lgtm:/);
     expect(images).toMatch(/caddy:2/);

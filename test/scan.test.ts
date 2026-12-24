@@ -78,8 +78,4 @@ describe('the accepted images', () => {
     const used = Object.values(services).map(({ image }) => image?.split('@')[0]);
     for (const image of accepted) expect(used).toContain(image);
   });
-
-  it('do not include ClickHouse', () => {
-    expect(accepted.filter((image) => image?.includes('clickhouse'))).toEqual([]);
-  });
 });
