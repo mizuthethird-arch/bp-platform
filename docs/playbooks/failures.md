@@ -2,6 +2,16 @@
 
 What to do for each failure that a night at the bar can bring. `e2e/playbooks.spec.ts` rehearses all of them on the running stack and writes the times to `e2e/artifacts/playbooks.md`. For a service, RabbitMQ or MySQL that stops with orders coming in, see [chaos.md](chaos.md). To get the data back, see [restore.md](restore.md). The page for the staff is [sin-sistema.md](sin-sistema.md).
 
+Measured on 2026-12-24, from the repair until the system works again:
+
+| Failure | Works again after |
+| --- | --- |
+| Console offline | At once, and the taps kept without Wi-Fi are sent in 1 s |
+| Printer off | 11 s |
+| Payments provider down | 11 s |
+| Mail down | 15 s |
+| Service that keeps stopping | 4 s |
+
 Grafana shows **Service down** about a minute after a service stops, and **Message in a DLQ** when a message could not be processed.
 
 ## The console is offline

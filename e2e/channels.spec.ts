@@ -296,6 +296,7 @@ test('five stars from a customer who accepts messages send one mail with the Goo
 
   const placed = await order(page, { customer_email: email });
   for (const to of ['preparing', 'ready', 'collected']) await move(staff, placed.id, to);
+  await expect.poll(() => latestMailTo(email, 60_000), { timeout: 60_000 }).toContain('listo');
   await clearMailbox();
   const rate = () => api(page, 'POST', `/orders/${placed.id}/feedback`, { rating: 5 }, { 'X-Tracking-Token': placed.token });
   await expect.poll(async () => (await rate()).status, { intervals: [3000], timeout: 15_000 }).toBe(201);
