@@ -65,7 +65,7 @@ test.describe('at 1440', () => {
     await page.goto(PUBLIC);
     await expect(page.locator('[data-island="cart"] a')).toBeVisible();
     const seen: string[] = [];
-    for (let step = 0; step < 14; step += 1) {
+    for (let step = 0; step < 15; step += 1) {
       await page.keyboard.press('Tab');
       const focus = await page.evaluate(() => {
         const element = document.activeElement as HTMLElement;
@@ -74,7 +74,7 @@ test.describe('at 1440', () => {
       expect(focus.outline, focus.name).toBe('3px');
       seen.push(focus.name);
     }
-    expect(seen).toEqual(['Bar Praza', 'Inicio', 'Carta', 'Hoy', 'Agenda', 'Historia', 'Visítanos', 'ES', 'GL', 'EN', 'PT', 'Cuenta', 'Ver pedido', 'Pedir para recoger']);
+    expect(seen).toEqual(['Bar Praza', 'Inicio', 'Carta', 'Hoy', 'Agenda', 'Historia', 'Visítanos', 'Reservar', 'ES', 'GL', 'EN', 'PT', 'Cuenta', 'Ver pedido', 'Pedir para recoger']);
   });
 
   test('axe finds nothing on any page', async ({ page }) => {
