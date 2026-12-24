@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dumps every service database and its binary logs into backups/<UTC time>. Fails when a dump is cut, empty or half the size of the last one.
+# Saves every service database, its binary logs, the photos and the invoice files into backups/<UTC time>. Fails when a dump is cut, empty or half the size of the last one, or half the files are gone.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
@@ -11,6 +11,10 @@ partial="$ROOT/partial"
 
 in_mysql() {
   docker compose exec -T mysql sh -c 'MYSQL_PWD="$(cat /run/secrets/mysql_root_password)" "$@"' sh "$@"
+}
+
+files() {
+  docker compose run --rm --no-deps -T --user "$(id -u):$(id -g)" -v "$(cd "$ROOT" && (pwd -W 2>/dev/null || pwd)):/backups" files "$@"
 }
 
 fail() {
@@ -41,6 +45,8 @@ in_mysql mysql -uroot -e "FLUSH BINARY LOGS"
 for log in $(in_mysql mysql -uroot -N -e "SHOW BINARY LOGS" | cut -f1 | sed '$d'); do
   in_mysql cat "/var/lib/mysql/$log" | gzip > "$partial/binlogs/$log.gz"
 done
+
+files save /backups/partial ${last:+"/backups/$(basename "$last")"} || fail "the photos and invoice files were not saved"
 
 folder="$ROOT/$(date -u +%Y%m%dT%H%M%SZ)"
 mv "$partial" "$folder"

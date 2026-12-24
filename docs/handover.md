@@ -222,6 +222,7 @@ Names that end in `_FILE` hold the path of a secret of section 2, not its value.
 | `RATE_LIMIT_PER_MINUTE` | Requests per minute and IP in each route group | gateway |
 | `REPORTS_URL` | Reports, for the units sold | intel |
 | `RESERVATION_CAPACITY` | People the bar takes in reservations at the same time | booking |
+| `RETENTION` | Daily clean-up of old personal data: on or off (docs/privacy/retention.md) | identity, notify, ops, ordering |
 | `ROUTE_OVERRIDES` | Prefixes moved to another upstream without editing the table, such as /venue=venue | gateway |
 | `ROUTE_TABLE` | Route table mounted from gateway/routes.yaml | gateway |
 | `S3_ACCESS_KEY` | Dev-only key of the fiscal identity in seaweedfs/s3.json | fiscal, ops, procurement |

@@ -48,6 +48,8 @@ jobs:
           name: smoke-report
           path: e2e/artifacts
           retention-days: 14
+      - if: failure()
+        run: docker compose --profile core --profile full logs --no-color --tail 200 gateway catalog ordering mysql
 
   restore:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
@@ -63,18 +65,32 @@ jobs:
       - run: make up-full
       - run: make seed
       - run: make smoke
+      - run: make seed-demo
+      - name: Save the photo of a supplier invoice
+        run: docker compose --profile core --profile full --profile e2e run --rm -T e2e sh e2e/run.sh intel-procurement.spec.ts --grep "an invoice photo becomes a draft"
       - run: make backup
+      - name: Check that the backup has photos and invoice files
+        run: for bucket in bp-media bp-invoices; do jq --exit-status --arg bucket "$bucket/" 'any(.[]; .path | startswith($bucket))' backups/2*/files.json; done
       - name: Lose the data
         run: |
           make down
-          docker volume rm bp-platform_mysql-data bp-platform_rabbitmq-data bp-platform_valkey-data bp-platform_clickhouse-data
+          docker volume rm bp-platform_mysql-data bp-platform_rabbitmq-data bp-platform_valkey-data bp-platform_clickhouse-data bp-platform_seaweedfs-data
           date +%s > "$RUNNER_TEMP/lost"
       - run: make restore
       - run: make up-full
       - run: make reports-rebuild
       - run: make smoke
+      - name: Open every restored photo as the browser does
+        run: |
+          jq --raw-output '.[] | select(.path | startswith("bp-media/")) | .sha256 + " " + (.path | ltrimstr("bp-media/"))' backups/2*/files.json > "$RUNNER_TEMP/photos"
+          while read -r sum key; do
+            curl --silent --show-error --fail --insecure --resolve bp.localhost:443:127.0.0.1 "https://bp.localhost/media/$key" | sha256sum | grep --quiet "^$sum" || { echo "$key is not the saved photo"; exit 1; }
+          done < "$RUNNER_TEMP/photos"
+          echo "$(wc -l < "$RUNNER_TEMP/photos") photos open after the restore" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Record how long it took
         run: echo "From losing the data to a green smoke run $(( $(date +%s) - $(cat "$RUNNER_TEMP/lost") )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: failure()
+        run: docker compose --profile core --profile full logs --no-color --tail 200 gateway catalog ordering mysql
 
   alerts:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')

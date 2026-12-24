@@ -9,10 +9,14 @@ One MySQL 8.4 LTS server holds one database per service that stores data, 19 in 
 - `<database>.sql.gz`: `mysqldump --single-transaction --routines --triggers --events`, so the services keep working while it runs.
 - `sizes.txt`: the size of each dump before it is compressed.
 - `binlogs/`: the closed binary logs. MySQL keeps them for 7 days.
+- `files/`: the photos (`bp-media`, `bp-photos`) and the supplier invoices (`bp-invoices`) of SeaweedFS.
+- `files.json`: the type, size and SHA-256 of each of those files.
 
-It fails and keeps nothing when a dump is cut, has no table, or is under half the size of the last one. If a database really shrank that much, move the last backup out of `backups/` and run it again. The last 7 backups are kept. Git ignores the folder.
+It fails and keeps nothing when a dump is cut, has no table, or is under half the size of the last one, or when there are under half the files of the last backup. If the data really shrank that much, move the last backup out of `backups/` and run it again. The last 7 backups are kept. Git ignores the folder.
 
-It does not save the photos and invoices in SeaweedFS, nor `secrets/`. Copy both apart. Without `secrets/` the services cannot read the encrypted values nor sign in to MySQL.
+It leaves out `bp-exports`: those files are downloads that a service can make again, and some hold the data of a customer.
+
+It does not save `secrets/`, on purpose: a backup is not encrypted. [Keep a copy of the secrets apart](../secrets.md#keep-a-copy-apart).
 
 Restore: [docs/playbooks/restore.md](../playbooks/restore.md).
 

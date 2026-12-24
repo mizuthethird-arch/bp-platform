@@ -35,6 +35,26 @@ Running it again keeps every existing value. To rotate one secret, delete its fi
 docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git /repo --config /repo/.gitleaks.toml --redact --no-banner
 ```
 
+## Keep a copy apart
+
+`make backup` never saves the secrets, because a backup is not encrypted and whoever holds both can read everything. The owner keeps a copy:
+
+1. Copy the folder `secrets/`, the files `env/*.env` and the file `.env`.
+2. Put them in a password manager that accepts files, or on a USB drive that is encrypted (BitLocker To Go on Windows). Not on the computer of the bar, not beside `backups/`, not in a mail or a chat.
+3. Do it again after every new or rotated secret, and once a year check that the copy opens.
+
+On a new machine put the files back before `make secrets`, which keeps the values it finds and writes `mysql/init` from them.
+
+Without the copy, `make secrets` makes new values and `make restore` still works, but this is lost for good:
+
+| Secret | What is lost |
+| --- | --- |
+| `mfa_secret_key` | The second factor of the staff. Each person has to set it up again |
+| `gift_card_code_secret` | The codes of the gift cards already sold |
+| `channels_encryption_key` | The keys of the delivery platforms and of the webhooks. Type them again |
+| `vapid_private_key`, `vapid_public_key` | The devices that get notices. Each one has to accept them again |
+| `jwt_signing_keys` | Open sessions. Everybody signs in again |
+
 ## How a service reads them
 
 The `.env` files hold no secret value. They hold the path of the secret file in a `<VAR>_FILE` variable, and `loadConfig()` from `@barpraza/service-kit` (0.3.0 and later) reads the file:

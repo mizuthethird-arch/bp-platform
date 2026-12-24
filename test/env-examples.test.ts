@@ -64,6 +64,10 @@ describe('env/<service>.env.example', () => {
     for (const service of SERVICES) expect(has(service, 'SERVICE_CLIENT_SECRET_FILE')).toBe(['ordering', 'reports', 'payments', 'customers', 'booking', 'staffing', 'intel', 'procurement', 'ops', 'channels', 'notify', 'venue', 'growth', 'content'].includes(service));
   });
 
+  it.each(['ordering', 'identity', 'ops', 'notify'])('%s cleans up old personal data', (service) => {
+    expect(variables(service)).toContain('RETENTION=on');
+  });
+
   it('gives every service the gateway internal key', () => {
     for (const service of SERVICES) expect(variables(service)).toContain('GATEWAY_INTERNAL_KEY_FILE=/run/secrets/gateway_internal_key');
   });
