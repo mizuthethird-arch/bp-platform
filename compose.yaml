@@ -242,6 +242,7 @@ services:
       - lgtm-data:/data
       - ./grafana/dashboards:/bp-dashboards:ro
       - ./grafana/provisioning/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/bar-praza.yaml:ro
+      - ./grafana/provisioning/alerts.yaml:/otel-lgtm/grafana/conf/provisioning/alerting/bar-praza.yaml:ro
       - ./grafana/otelcol-config.yaml:/otel-lgtm/otelcol-config.yaml:ro
     secrets:
       - db_password_monitor

@@ -45,6 +45,43 @@ describe('dashboard provider', () => {
   });
 });
 
+describe('alert rules', () => {
+  type Rule = { title: string; for: string; data: { model: { expr?: string; conditions?: { evaluator: { params: number[] } }[] } }[] };
+  const { groups } = parse(readFileSync('grafana/provisioning/alerts.yaml', 'utf8')) as { groups: { interval: string; rules: Rule[] }[] };
+  const rules = groups.flatMap((group) => group.rules);
+
+  it('are mounted read-only', () => {
+    expect(lgtm.volumes).toContain('./grafana/provisioning/alerts.yaml:/otel-lgtm/grafana/conf/provisioning/alerting/bar-praza.yaml:ro');
+  });
+
+  it.each([
+    ['Service down', 'httpcheck_status', 0],
+    ['Message in a DLQ', 'rabbitmq_detailed_queue_messages', 0],
+    ['Events waiting to be published', 'bp_outbox_lag_seconds', 60],
+    ['Server errors', 'http_response_status_code=~"5.."', 0.05],
+  ])('%s fires over its limit', (title, metric, limit) => {
+    const rule = rules.find((candidate) => candidate.title === title);
+    expect(rule?.data[0]?.model.expr).toContain(metric);
+    expect(rule?.data[1]?.model.conditions?.[0]?.evaluator.params).toEqual([limit]);
+  });
+
+  it('are read every 30 seconds, so a stopped service shows within 2 minutes', () => {
+    expect(groups.map((group) => group.interval)).toEqual(['30s']);
+  });
+});
+
+describe('collector', () => {
+  const config = readFileSync('grafana/otelcol-config.yaml', 'utf8');
+
+  it.each(SERVICES)('asks the /readyz of %s', (service) => {
+    expect(config).toContain(`endpoint: http://${service}:3000/readyz`);
+  });
+
+  it('reads the outbox lag from the monitor view, not from the tables of a service', () => {
+    expect(config).toContain('@tcp(mysql:3306)/monitor');
+  });
+});
+
 describe('Services dashboard', () => {
   const board = dashboard('services');
 

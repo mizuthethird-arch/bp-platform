@@ -32,12 +32,28 @@ Every response carries `X-Request-Id` (a service keeps the one it received when 
 3. Click the `trace_id` link (**Trace**) to open the trace in **Tempo**. It shows the HTTP request, the database calls and, when the request wrote an event, the `publish` and `process` spans of the consumers on the same trace.
 4. From a span, **Logs for this span** goes back to the log lines of that trace.
 
+For an order, take the `X-Request-Id` of the answer to `POST /api/v1/orders` (browser tools, Network) and use `{service_name="ordering"} | req_id = "<X-Request-Id>"`. The trace shows the gateway, ordering, the publish of `order.created` and every service that consumed it.
+
+## Alerts
+
+The rules are in `grafana/provisioning/alerts.yaml`, read every 30 seconds. See them in Grafana, **Alerting**, or on the **Health** dashboard. They go to no phone or mailbox in Part 1.
+
+| Alert | Fires when | What to do |
+| --- | --- | --- |
+| Service down | `/readyz` of a service that answered in the last 6 hours stops answering 200 | `make logs s=<svc>`, then `docker compose restart <svc>`. A service is not ready either when its MySQL or RabbitMQ is down |
+| Message in a DLQ | A `*.dlq` queue is not empty | [docs/messaging.md](messaging.md) |
+| Events waiting to be published | The oldest unpublished event of a service is over 60 seconds old | RabbitMQ is usually down. The events leave by themselves when it is back |
+| Server errors | Over 5% of the requests to a service answer 5xx for a minute | The Services dashboard shows the route |
+
+`tests/alerts.test.ts` stops a service and fills a DLQ, and fails if an alert takes more than 2 minutes. The `alerts` job of the `system` workflow runs it.
+
 ## Dashboards
 
 Provisioned from `grafana/dashboards`, in the folder **Bar Praza**:
 
 | Dashboard | Shows |
 | --- | --- |
+| Health | Which services answer, the alerts that fire and the outbox lag |
 | Services | Request rate, error rate (5xx) and p95 latency per route, filtered by service |
 | RabbitMQ | Queue depth, DLQ messages (`*.dlq`) and consumer lag |
 | MySQL | Connections, queries per second and slow queries |
@@ -46,6 +62,7 @@ To change one, edit it in Grafana, export the JSON and replace the file in `graf
 
 ## How the data gets there
 
-- `grafana/otelcol-config.yaml` replaces the collector config of the image. It keeps OTLP in and adds two receivers: the RabbitMQ Prometheus plugin on `rabbitmq:15692` (per-queue metrics) and the MySQL receiver.
+- `grafana/otelcol-config.yaml` replaces the collector config of the image. It keeps OTLP in and adds four receivers: the RabbitMQ Prometheus plugin on `rabbitmq:15692` (per-queue metrics), the MySQL receiver, the `/readyz` of every service, and the outbox lag.
+- The outbox lag comes from the view `monitor.outbox_lag`, which `make up` builds with `scripts/outbox-view.sh`. `otel_monitor` can read that view and no table of a service.
 - The MySQL receiver signs in as `otel_monitor`, a read-only user that `make secrets` creates in `mysql/init/01-databases.sql` with the secret `db_password_monitor`. MySQL runs that file only on an empty volume, so on an existing stack run `make reset` (it deletes the data) or create the user by hand with the three lines at the end of that file.
 - The monolith, the gateway and the services do not need to know about any of this: they only need the OTLP endpoint.

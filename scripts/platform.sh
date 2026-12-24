@@ -45,6 +45,7 @@ up() {
   run docker compose $1 up -d --build --wait $INFRA $(existing $2) ${3:-} || { save_logs; fail "A container did not start. Its log is in e2e/artifacts/service-logs.log"; }
   # shellcheck disable=SC2086
   run docker compose $1 up seaweedfs-init
+  run docker compose exec -T mysql sh < scripts/outbox-view.sh
 }
 
 trust_ca() {
