@@ -11,10 +11,10 @@ pnpm exec vitest run --config vitest.platform.config.ts chaos
 
 | Drill | Result |
 | --- | --- |
-| ordering killed for 10 s | Next order 7 s after it started |
-| RabbitMQ stopped for 2 minutes | 63 orders taken, 224 events waited, all left 8 s after it started |
-| MySQL stopped for 60 s | PENDING |
-| Whole run | 68 orders, 8 calls repeated by the client, 0 events lost, 0 orders twice, DLQs empty |
+| ordering killed for 10 s | Next order 5 s after it started |
+| RabbitMQ stopped for 2 minutes | 62 orders taken, 226 events waited, all left 5 s after it started |
+| MySQL stopped for 1 minute | Next order 5 s after it started |
+| Whole run | 68 orders, 37 calls repeated by the client, 0 events lost, 0 orders twice, DLQs empty |
 
 ## What a customer sees
 
