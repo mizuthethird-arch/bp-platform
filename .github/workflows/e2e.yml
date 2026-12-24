@@ -85,14 +85,6 @@ jobs:
       - name: Check the chain of the invoices the tests issued
         if: ${{ !inputs.venue_id }}
         run: docker compose run --rm --no-deps -T scheduler node scripts/run-verify-chain.ts
-      - name: Show the load of the machine before Lighthouse
-        run: |
-          lscpu | grep 'Model name'
-          uptime
-          docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}'
-      - name: Lighthouse on the public site
-        if: ${{ !inputs.venue_id }}
-        run: bash scripts/lighthouse.sh
       - uses: pnpm/action-setup@v4
       - name: Stop RabbitMQ under the catalog
         if: ${{ !inputs.venue_id }}
@@ -103,6 +95,17 @@ jobs:
       - name: Run the order saga against the platform
         if: ${{ !inputs.venue_id }}
         run: pnpm exec vitest run --config vitest.platform.config.ts order-saga
+      - name: Stop everything but the public site, so Lighthouse measures the page and not the other services
+        if: ${{ !inputs.venue_id }}
+        run: docker ps --format '{{.Names}}' | grep -v public-site | xargs docker stop
+      - name: Show the load of the machine before Lighthouse
+        run: |
+          lscpu | grep 'Model name'
+          uptime
+          docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}'
+      - name: Lighthouse on the public site
+        if: ${{ !inputs.venue_id }}
+        run: bash scripts/lighthouse.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

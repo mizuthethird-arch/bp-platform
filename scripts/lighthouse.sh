@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lighthouse against the public site inside the compose network: SEO 90+, mobile performance 90+, accessibility 95+.
+# Lighthouse against the public site inside the compose network: SEO 90+, mobile performance 90+, accessibility 95+. Each page counts with the median of 3 runs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
@@ -10,7 +10,9 @@ docker run --rm --memory 2g --network bp-platform_default -v "$(pwd)/scripts:/sc
     npm install --global lighthouse@12.8.2 >/dev/null 2>&1
     for page in "" carta hoy visitanos agenda historia gl/ gl/carta gl/agenda gl/historia; do
       name="$(echo "${page:-inicio}" | tr "/" "-")"
-      lighthouse "http://public-site/$page" --chrome-flags="--headless --no-sandbox" --only-categories=performance,seo,accessibility,best-practices --output=json --output-path="/out/$name.json" --quiet
+      for run in 1 2 3; do
+        lighthouse "http://public-site/$page" --chrome-flags="--headless --no-sandbox" --only-categories=performance,seo,accessibility,best-practices --output=json --output-path="/out/$name.$run.json" --quiet
+      done
     done
     node /scripts/lighthouse-check.mjs /out
   '
