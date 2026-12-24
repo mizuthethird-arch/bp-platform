@@ -32,7 +32,7 @@ One row per mock id from the blueprint (`DETAIL.mocks`). "Dev task" is the Part 
 
 | Mock id | Owning service | Port | Switch | Part 1 mock | Part 2 candidate | Dev task | P20 task |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| mail | bp-notify (bp-identity sends invitations until T210 takes over) | `bp-notify: src/ports/mailer.ts` | `PROVIDER_MAIL` | Mailpit | Amazon SES in an EU region (T342) | T211 (mock stack T022) | T342 |
+| mail | bp-notify (bp-identity sends invitations until T210 takes over) | `bp-notify: src/ports/mail.ts` | `PROVIDER_MAIL` | Mailpit | Amazon SES in an EU region (T342) | T211 (mock stack T022) | T342 |
 | s3 | bp-catalog, bp-content, bp-reports, bp-fiscal, bp-procurement, bp-ops | `ObjectStore`, `src/ports/object-store.ts` | `PROVIDER_S3` | SeaweedFS | Amazon S3 in an EU region (T343) | T103 (T201, T122) | T343 |
 | oauth-google | bp-identity | `bp-identity: src/ports/oidc.ts` | `PROVIDER_OAUTH_GOOGLE` | mock-oauth2-server (issuer `google`) | Google OAuth 2.0 / OIDC (T345) | T046 | T345 |
 | sms-whatsapp | bp-notify sends both and takes their webhooks, bp-channels keeps the conversations | `SmsSender`, `bp-notify: src/ports/sms.ts`, and `WhatsappSender`, `src/ports/whatsapp.ts` | `PROVIDER_SMS_WHATSAPP` | WireMock `mocks/wiremock/sms-whatsapp` | Twilio or Meta WhatsApp Cloud API (T349) | T257, T243 | T349 |
@@ -45,10 +45,10 @@ One row per mock id from the blueprint (`DETAIL.mocks`). "Dev task" is the Part 
 | fixtures | bp-intel | `FixturesProvider`, `src/ports/providers.ts` | `PROVIDER_FIXTURES` | WireMock `mocks/wiremock/fixtures` | To choose in T356; blueprint names none | T252 | T356 |
 | ocr | bp-procurement | `Ocr`, `src/ports/invoice-files.ts` | `PROVIDER_OCR` | WireMock `mocks/wiremock/ocr` | To choose in T357; blueprint names none | T255 | T357 |
 | claude-api | bp-intel | `LlmClient`, `src/ports/providers.ts` | `PROVIDER_CLAUDE_API` | WireMock `mocks/wiremock/claude-api` | Anthropic Claude API (T358) | T253 | T358 |
-| payments-sim | bp-payments | payment provider port, path set in T222 | `PROVIDER_PAYMENTS` | payments-sim | Stripe or Redsys, decided in ADR 0103 (T346) | T222 (T023) | T346, T347 |
+| payments-sim | bp-payments | `bp-payments: src/ports/payment-provider.ts` | `PROVIDER_PAYMENTS` | payments-sim | Stripe or Redsys, decided in ADR 0103 (T346) | T222 (T023) | T346, T347 |
 | stripe-mock | bp-payments | same port as payments-sim | `PROVIDER_PAYMENTS` | stripe/stripe-mock | Stripe (only if Stripe is picked) | T222 (T023) | T346, T347 |
-| webpush | bp-notify | `PushSender`, path set in T212 | `PROVIDER_WEBPUSH` | push-sink (local VAPID keys) | Real push services with production VAPID keys (T348) | T212 (T024) | T348 |
-| printer-sim | bp-hardware | printer port, path set in T232 | `PROVIDER_PRINTER` | printer-sim (TCP 9100) | The bar's own ESC/POS printer through a print bridge (T359) | T232 (T024) | T359 |
+| webpush | bp-notify | `PushSender`, `src/ports/push.ts` | `PROVIDER_WEBPUSH` | push-sink (local VAPID keys) | Real push services with production VAPID keys (T348) | T212 (T024) | T348 |
+| printer-sim | bp-hardware | ESC/POS over TCP, `bp-hardware: bridge/printer.ts` | `PROVIDER_PRINTER` | printer-sim (TCP 9100) | The bar's own ESC/POS printer through a print bridge (T359) | T232 (T024) | T359 |
 | npm-registry | bp-shared, bp-platform | none (`.npmrc` and CI) | `PROVIDER_NPM_REGISTRY` | Verdaccio | GitHub Packages (T341) | T013 | T341 |
 | secrets | bp-platform (`make secrets`), service-kit config | none (service-kit config loader) | `SECRETS_SOURCE` (`file` in Part 1, `aws` in T344) | `.env` files and Docker secrets | AWS Secrets Manager (T344) | T025 | T344 |
 

@@ -135,6 +135,10 @@ describe('scripts/platform.sh', () => {
     expect(dockerLines(platform('seed-demo').out)).toEqual([menu('demo'), 'docker compose --profile core --profile full run --rm reports pnpm rebuild:dev']);
   });
 
+  it('handover writes the handover document again', () => {
+    expect(platform('handover').out).toContain('node scripts/run-handover.ts');
+  });
+
   it('allergen-sheet prints the sheet from the running stack', () => {
     expect(dockerLines(platform('allergen-sheet').out)).toEqual([menu('sheet')]);
   });
