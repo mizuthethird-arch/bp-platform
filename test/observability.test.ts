@@ -90,8 +90,33 @@ describe('MySQL dashboard', () => {
   });
 });
 
+describe('Funnel dashboard', () => {
+  const board = dashboard('funnel');
+
+  it('shows every step of the public web in order', () => {
+    expect(board).toMatchObject({ uid: 'bp-funnel', title: 'Funnel' });
+    const steps = (board.panels[0]?.targets ?? []).map(({ expr }) => /name="(\w+)"/.exec(expr)?.[1]);
+    expect(steps).toEqual(['page_view', 'menu_view', 'product_view', 'cart_add', 'checkout_start', 'order_placed']);
+    expect(titles(board)).toContain('Orders per checkout');
+    expect(exprs(board)).toContain('by (lang)');
+  });
+});
+
+describe('Errors by service dashboard', () => {
+  const board = dashboard('errors');
+
+  it('shows the failed requests, the browser errors and the error lines with their trace', () => {
+    expect(board).toMatchObject({ uid: 'bp-errors', title: 'Errors by service' });
+    expect(titles(board)).toEqual(['Failed requests by service', 'Browser errors by app', 'Error lines']);
+    const queries = exprs(board);
+    expect(queries).toContain('http_response_status_code=~"5.."');
+    expect(queries).toContain('bp_app_errors_total');
+    expect(board.panels[2]?.datasource?.uid).toBe('loki');
+  });
+});
+
 describe('every dashboard', () => {
-  it.each(['services', 'rabbitmq', 'mysql'])('%s reads from the Prometheus data source with a query per panel', (file) => {
+  it.each(['services', 'rabbitmq', 'mysql', 'funnel'])('%s reads from the Prometheus data source with a query per panel', (file) => {
     for (const panel of dashboard(file).panels) {
       expect(panel.datasource?.uid, panel.title).toBe('prometheus');
       expect(panel.targets?.length, panel.title).toBeGreaterThan(0);

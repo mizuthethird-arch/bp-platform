@@ -40,6 +40,17 @@ https://bp.localhost {
 		reverse_proxy seaweedfs:8333
 	}
 
+	@photo_upload {
+		method PUT
+		path /bp-media/*
+	}
+	handle @photo_upload {
+		reverse_proxy seaweedfs:8333 {
+			header_up Host media.bp.localhost
+			header_up X-Forwarded-Host media.bp.localhost
+		}
+	}
+
 	handle /bp-invoices/* {
 		reverse_proxy seaweedfs:8333 {
 			header_up Host media.bp.localhost
@@ -48,7 +59,7 @@ https://bp.localhost {
 	}
 
 	@public {
-		path /carta* /hoy* /visitanos* /agenda* /historia* /pedir* /pedido /pedido/* /cuenta* /entrar* /restablecer* /privacidad* /aviso-legal* /cookies* /gl /gl/* /en /en/* /pt /pt/* /p/*
+		path /carta* /hoy* /visitanos* /agenda* /historia* /reservar* /tarjeta-regalo* /pedir* /pedido /pedido/* /cuenta* /entrar* /restablecer* /privacidad* /aviso-legal* /cookies* /gl /gl/* /en /en/* /pt /pt/* /p/*
 		not header Upgrade websocket
 		not header Accept *text/x-vite-ping*
 	}
@@ -130,6 +141,17 @@ https://{$LAN_HOST:bar.bp.invalid} {
 		reverse_proxy seaweedfs:8333
 	}
 
+	@photo_upload {
+		method PUT
+		path /bp-media/*
+	}
+	handle @photo_upload {
+		reverse_proxy seaweedfs:8333 {
+			header_up Host media.bp.localhost
+			header_up X-Forwarded-Host media.bp.localhost
+		}
+	}
+
 	handle /bp-invoices/* {
 		reverse_proxy seaweedfs:8333 {
 			header_up Host media.bp.localhost
@@ -138,7 +160,7 @@ https://{$LAN_HOST:bar.bp.invalid} {
 	}
 
 	@public {
-		path / /carta* /hoy* /visitanos* /agenda* /historia* /pedir* /pedido /pedido/* /cuenta* /entrar* /restablecer* /privacidad* /aviso-legal* /cookies* /gl /gl/* /en /en/* /pt /pt/* /p/*
+		path / /carta* /hoy* /visitanos* /agenda* /historia* /reservar* /tarjeta-regalo* /pedir* /pedido /pedido/* /cuenta* /entrar* /restablecer* /privacidad* /aviso-legal* /cookies* /gl /gl/* /en /en/* /pt /pt/* /p/*
 		not header Upgrade websocket
 		not header Accept *text/x-vite-ping*
 	}

@@ -22,8 +22,8 @@ describe('docs/observability.md', () => {
     expect(doc).toContain('node --import @barpraza/service-kit/dist/instrument.js');
   });
 
-  it('lists the three dashboards and the MySQL monitor user', () => {
-    for (const name of ['Services', 'RabbitMQ', 'MySQL']) expect(doc).toContain(name);
+  it('lists the dashboards and the MySQL monitor user', () => {
+    for (const name of ['Services', 'RabbitMQ', 'MySQL', 'Funnel', 'Errors by service']) expect(doc).toContain(name);
     expect(doc).toContain('otel_monitor');
     expect(doc).toContain('make reset');
   });
