@@ -41,6 +41,12 @@ Open http://127.0.0.1:15672 and sign in as `guest` / `guest`. Choose the vhost `
 
 The message id must stay the same. The inbox only holds ids of messages that succeeded, so a replayed failure runs normally, while a message that already succeeded is skipped as a duplicate.
 
+### Why the demo had 87 messages in its DLQs
+
+54 `order.created` in `customers.events.dlq`, 31 in `reports.events.dlq` and 2 `order.items_sent` in `realtime.events.dlq`, from 2026-12-22 and 2026-12-23. Ordering had new fields in its events (`promotion_id`, `discount_cents`, `tracking_token_hash`) and those services still used older `@barpraza/contracts`, which refuse unknown fields. After their update all 87 were replayed on 2026-12-24 and none failed again.
+
+To avoid it, update the services that read an event before the one that sends it.
+
 ## Tests
 
 The service-kit tests start a real RabbitMQ and MySQL with Testcontainers, including a broker restart in the middle of a batch. Run them with `scripts/docker-test.sh` in `bp-shared`.
