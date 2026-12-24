@@ -28,10 +28,6 @@ describe('docs/observability.md', () => {
     expect(doc).toContain('make reset');
   });
 
-  it('says the monolith is not instrumented yet', () => {
-    expect(doc).toMatch(/legacy[^\n]*not instrumented/i);
-  });
-
   it('is linked from the README', () => {
     expect(readFileSync('README.md', 'utf8')).toContain('docs/observability.md');
   });

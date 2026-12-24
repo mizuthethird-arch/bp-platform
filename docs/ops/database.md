@@ -1,6 +1,6 @@
 # Database
 
-One MySQL 8.4 LTS server holds one database per service that stores data, 20 in total: 19 services and `legacy`. The gateway and realtime store nothing.
+One MySQL 8.4 LTS server holds one database per service that stores data, 19 in total. The gateway and realtime store nothing.
 
 ## Backup
 

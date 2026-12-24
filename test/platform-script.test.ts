@@ -102,16 +102,9 @@ describe('scripts/platform.sh', () => {
     expect(platform('migrate', 'gateway').status).toBe(1);
   });
 
-  it('seeds the legacy reference data through the legacy container', () => {
-    const { status, out } = platform('seed');
-    expect(status).toBe(0);
-    expect(out).toContain('docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts');
-  });
-
-  it('seeds each existing service, rebuilt so a new seed script is picked up, in dependency order after the legacy seed', () => {
+  it('seeds each existing service, rebuilt so a new seed script is picked up, in dependency order', () => {
     const lines = dockerLines(platform('seed').out);
     expect(lines).toEqual([
-      'docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts',
       'docker compose --profile core --profile full run --rm --build ops pnpm seed',
       'docker compose --profile core --profile full run --rm --build fiscal pnpm seed',
     ]);

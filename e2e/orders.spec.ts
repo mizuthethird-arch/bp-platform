@@ -36,7 +36,7 @@ test('the gateway serves the order list from bp-ordering to staff only', async (
   await signIn(page, 'encargado@example.com');
   const list = await read(page, '?period=last_7_days&limit=5');
   expect(list.status).toBe(200);
-  /** next_cursor only exists in bp-ordering, so this also proves the monolith no longer answers. */
+  /** next_cursor only exists in bp-ordering. */
   expect(list.body).toMatchObject({ data: expect.any(Array) as unknown });
   expect(list.body).toHaveProperty('next_cursor');
 

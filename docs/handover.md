@@ -58,7 +58,6 @@ It runs the 16 suites with `CONTRACT_TARGET=mock`, needs Docker, the package reg
 | `db_migrator_password_identity` | identity-migrate, identity |
 | `db_migrator_password_intel` | intel-migrate, intel |
 | `db_migrator_password_inventory` | inventory-migrate, inventory |
-| `db_migrator_password_legacy` | legacy-migrate |
 | `db_migrator_password_notify` | notify-migrate, notify |
 | `db_migrator_password_ops` | ops-migrate, ops |
 | `db_migrator_password_ordering` | ordering-migrate, ordering |
@@ -78,7 +77,6 @@ It runs the 16 suites with `CONTRACT_TARGET=mock`, needs Docker, the package reg
 | `db_password_identity` | identity |
 | `db_password_intel` | intel |
 | `db_password_inventory` | inventory |
-| `db_password_legacy` | legacy |
 | `db_password_monitor` | lgtm |
 | `db_password_notify` | notify |
 | `db_password_ops` | ops |
@@ -90,10 +88,10 @@ It runs the 16 suites with `CONTRACT_TARGET=mock`, needs Docker, the package reg
 | `db_password_venue` | venue |
 | `gateway_internal_key` | gateway, identity, venue, realtime, catalog, ordering, payments, reports, notify, customers, content, ops, inventory, fiscal, growth, booking, staffing, hardware, channels, intel, procurement |
 | `gift_card_code_secret` | growth |
-| `jwt_active_kid` | legacy-migrate, legacy, identity |
+| `jwt_active_kid` | identity |
 | `jwt_public_keys` | gateway |
-| `jwt_signing_keys` | legacy-migrate, legacy, identity |
-| `magic_link_code_pepper` | legacy-migrate, legacy, identity |
+| `jwt_signing_keys` | identity |
+| `magic_link_code_pepper` | identity |
 | `mfa_secret_key` | identity |
 | `mysql_root_password` | mysql, fiscal-grants |
 | `print_token_kitchen` | hardware, print-bridge |
@@ -144,21 +142,21 @@ Names that end in `_FILE` hold the path of a secret of section 2, not its value.
 | `CLICKHOUSE_URL` | ClickHouse HTTP endpoint with the dev-only reports user set on the clickhouse service | reports |
 | `CLICKHOUSE_USER` | ClickHouse user, dev only | reports |
 | `CONTENT_URL` | Agenda events, to check the ones a guest signs up for | booking, intel |
-| `COOKIE_NAME_PREFIX` | Host-locked cookies, as the monolith sets them | gateway, identity, legacy |
-| `COOKIE_SECURE` | Cookies travel over HTTPS only (Caddy terminates TLS) | identity, legacy |
-| `CORS_ORIGINS` | Browser origins allowed to call the API | identity, legacy |
-| `CSRF_ALLOWED_ORIGINS` | Origins allowed to send writes with the CSRF token (comma separated) | booking, catalog, channels, content, customers, fiscal, gateway, growth, hardware, identity, intel, inventory, legacy, notify, ops, payments, procurement, realtime, staffing, venue |
+| `COOKIE_NAME_PREFIX` | Host-locked cookies, as identity sets them | gateway, identity |
+| `COOKIE_SECURE` | Cookies travel over HTTPS only (Caddy terminates TLS) | identity |
+| `CORS_ORIGINS` | Browser origins allowed to call the API | identity |
+| `CSRF_ALLOWED_ORIGINS` | Origins allowed to send writes with the CSRF token (comma separated) | booking, catalog, channels, content, customers, fiscal, gateway, growth, hardware, identity, intel, inventory, notify, ops, payments, procurement, realtime, staffing, venue |
 | `CUSTOMER_PHONE_PEPPER` | Dev-only key for the phone hash; production reads it from the secret store | customers |
 | `CUSTOMER_URL` | Where the public site is served, used in customer password-reset emails | identity |
 | `CUSTOMERS_URL` | Customers, which opens the erasure of a deleted account | identity |
-| `DB_CONNECTION_LIMIT` | Maximum connections in the pool | booking, catalog, channels, content, customers, fiscal, growth, hardware, identity, intel, inventory, legacy, notify, ops, ordering, payments, procurement, reports, staffing, venue |
-| `DB_HOST` | MySQL host in the compose network | booking, catalog, channels, content, customers, fiscal, growth, hardware, identity, intel, inventory, legacy, notify, ops, ordering, payments, procurement, reports, staffing, venue |
-| `DB_NAME` | This service's own database | booking, catalog, channels, content, customers, fiscal, growth, hardware, identity, intel, inventory, legacy, notify, ops, ordering, payments, procurement, reports, staffing, venue |
+| `DB_CONNECTION_LIMIT` | Maximum connections in the pool | booking, catalog, channels, content, customers, fiscal, growth, hardware, identity, intel, inventory, notify, ops, ordering, payments, procurement, reports, staffing, venue |
+| `DB_HOST` | MySQL host in the compose network | booking, catalog, channels, content, customers, fiscal, growth, hardware, identity, intel, inventory, notify, ops, ordering, payments, procurement, reports, staffing, venue |
+| `DB_NAME` | This service's own database | booking, catalog, channels, content, customers, fiscal, growth, hardware, identity, intel, inventory, notify, ops, ordering, payments, procurement, reports, staffing, venue |
 | `DB_PASSWORD_FILE` | Database password file (Docker secret db_password_booking) | booking, catalog, channels, content, customers, fiscal, growth, hardware, identity, intel, inventory, notify, ops, ordering, payments, procurement, reports, staffing, venue |
-| `DB_PORT` | MySQL port | booking, catalog, channels, content, customers, fiscal, growth, hardware, identity, intel, inventory, legacy, notify, ops, ordering, payments, procurement, reports, staffing, venue |
-| `DB_USER` | This service's own database user | booking, catalog, channels, content, customers, fiscal, growth, hardware, identity, intel, inventory, legacy, notify, ops, ordering, payments, procurement, reports, staffing, venue |
+| `DB_PORT` | MySQL port | booking, catalog, channels, content, customers, fiscal, growth, hardware, identity, intel, inventory, notify, ops, ordering, payments, procurement, reports, staffing, venue |
+| `DB_USER` | This service's own database user | booking, catalog, channels, content, customers, fiscal, growth, hardware, identity, intel, inventory, notify, ops, ordering, payments, procurement, reports, staffing, venue |
 | `FIXTURES_URL` | Football fixtures mock | intel |
-| `GATEWAY_INTERNAL_KEY_FILE` | Gateway internal key file, shared by the gateway and every service (Docker secret) | booking, catalog, channels, content, customers, fiscal, gateway, growth, hardware, identity, intel, inventory, notify, ops, ordering, payments, procurement, realtime, reports, staffing, venue |
+| `GATEWAY_INTERNAL_KEY_FILE` | Gateway internal key file, shared by the gateway and every service (Docker secret) | every service |
 | `GIFT_CARD_CODE_SECRET_FILE` | Key that encrypts the codes of the gift cards (Docker secret) | growth |
 | `GIFT_CARD_CODES_PER_IP_PER_MINUTE` | Codes one client address may try per minute; high here for the same reason | growth |
 | `GIFT_CARD_ORDERS_PER_IP_PER_MINUTE` | Gift cards one client address may order per minute; high here because the local stack gets every test from one address | growth |
@@ -181,8 +179,8 @@ Names that end in `_FILE` hold the path of a secret of section 2, not its value.
 | `JWT_SIGNING_KEYS_FILE` | JWK set with the ES256 signing keys (Docker secret) | identity |
 | `LOG_LEVEL` | fatal, error, warn, info, debug, trace or silent | every service |
 | `MAGIC_LINK_CODE_PEPPER_FILE` | Pepper for magic link codes (Docker secret) | identity |
-| `MAIL_SMTP_HOST` | Mailpit catches every email | identity, legacy |
-| `MAIL_SMTP_PORT` | Mailpit SMTP port | identity, legacy |
+| `MAIL_SMTP_HOST` | Mailpit catches every email | identity |
+| `MAIL_SMTP_PORT` | Mailpit SMTP port | identity |
 | `MFA_SECRET_KEY_FILE` | Key that encrypts the authenticator secrets (Docker secret) | identity |
 | `NODE_ENV` | development, test or production | every service |
 | `NOTIFY_URL` | Sends the SMS of a reservation and the notice of the waitlist | booking, customers, growth, identity, procurement |
@@ -191,7 +189,7 @@ Names that end in `_FILE` hold the path of a secret of section 2, not its value.
 | `OPS_URL` | Feature flags of the venue | channels, content, growth, intel, inventory, notify, procurement, reports, venue |
 | `ORDERING_URL` | Where the orders of the channels go | channels, customers, ops, payments, reports |
 | `ORDERS_PER_IP_PER_HOUR` | Orders one client address may place per hour; the local stack gets every test from one address, so it is high | ordering |
-| `PANEL_URL` | Where the panel is served, used in password-reset emails | identity, legacy, staffing |
+| `PANEL_URL` | Where the panel is served, used in password-reset emails | identity, staffing |
 | `PAYMENTS_RETURN_URL` | Where the provider page sends the customer back after paying | payments |
 | `PAYMENTS_SIM_URL` | Base URL of the payments simulator API | payments |
 | `PAYMENTS_SIM_WEBHOOK_SECRET` | Shared secret of the X-Sim-Signature webhook signature (same value as payments-sim) | payments |
@@ -220,7 +218,7 @@ Names that end in `_FILE` hold the path of a secret of section 2, not its value.
 | `QR_ORDERS_PER_IP_PER_HOUR` | Table orders one client address may place per hour; the tables of a bar can share its wifi | ordering |
 | `QR_ORDERS_PER_TOKEN_PER_HOUR` | Orders one table QR may place per hour; high for the tests of the local stack | ordering |
 | `QR_READS_PER_IP_PER_MINUTE` | QR reads one client address may do per minute; the local stack gets every test from one address, so it is high | booking |
-| `RABBITMQ_URL` | RabbitMQ on vhost bp with this service's dev-only broker user | booking, catalog, channels, content, customers, fiscal, gateway, growth, hardware, identity, intel, inventory, notify, ops, ordering, payments, procurement, realtime, reports, staffing, venue |
+| `RABBITMQ_URL` | RabbitMQ on vhost bp with this service's dev-only broker user | every service |
 | `RATE_LIMIT_PER_MINUTE` | Requests per minute and IP in each route group | gateway |
 | `REPORTS_URL` | Reports, for the units sold | intel |
 | `RESERVATION_CAPACITY` | People the bar takes in reservations at the same time | booking |
@@ -234,7 +232,7 @@ Names that end in `_FILE` hold the path of a secret of section 2, not its value.
 | `S3_SECRET_ACCESS_KEY` | Dev-only secret of the catalog identity in seaweedfs/s3.json | catalog, content, customers |
 | `S3_SECRET_KEY` | Dev-only secret of the fiscal identity | fiscal, ops, procurement |
 | `SAGA_SWEEP_MS` | How often the saga sweeper fails sagas whose step passed its 10 s deadline, in ms | ordering |
-| `SECRETS_SOURCE` | Where secrets come from: file (Docker secrets in /run/secrets) or aws (Part 2) | booking, catalog, channels, content, customers, fiscal, gateway, growth, hardware, identity, intel, inventory, notify, ops, ordering, payments, procurement, realtime, reports, staffing, venue |
+| `SECRETS_SOURCE` | Where secrets come from: file (Docker secrets in /run/secrets) or aws (Part 2) | every service |
 | `SEED_PRINT_TOKEN_FILE` | Token of the kitchen print bridge, which make seed gives to the kitchen printer (Docker secret) | hardware |
 | `SERVICE_CLIENT_SCOPES` | Service clients allowed to ask for tokens, with their scopes | identity |
 | `SERVICE_CLIENT_SECRET_FILE` | Client secret of booking (Docker secret) | booking, channels, content, customers, growth, intel, notify, ops, ordering, payments, procurement, reports, staffing, venue |
@@ -244,9 +242,9 @@ Names that end in `_FILE` hold the path of a secret of section 2, not its value.
 | `SMS_URL` | Twilio Messages, answered by WireMock | notify |
 | `SUBMIT_POLL_MS` | Milliseconds between two rounds that send pending records to the AEAT | fiscal |
 | `SWEEP_MS` | How often waiting erasures are checked, in ms (the local stack checks fast so the walkthrough is short) | customers |
-| `TRUST_PROXY` | Two reverse proxies (Caddy, then the gateway) in front of identity | identity, legacy |
+| `TRUST_PROXY` | Two reverse proxies (Caddy, then the gateway) in front of identity | identity |
 | `UPSTREAM_TIMEOUT_MS` | A slower upstream is cut and answers 503 | gateway |
-| `VALKEY_URL` | Valkey, where revoked sessions and request limits are kept | booking, catalog, channels, content, customers, gateway, growth, hardware, identity, intel, inventory, legacy, ops, ordering, payments, procurement, realtime, reports, staffing, venue |
+| `VALKEY_URL` | Valkey, where revoked sessions and request limits are kept | booking, catalog, channels, content, customers, gateway, growth, hardware, identity, intel, inventory, ops, ordering, payments, procurement, realtime, reports, staffing, venue |
 | `VAPID_PRIVATE_KEY_FILE` | VAPID private key for Web Push (Docker secret) | notify |
 | `VAPID_PUBLIC_KEY_FILE` | VAPID public key for Web Push (Docker secret) | notify |
 | `VAPID_SUBJECT` | Contact written in the VAPID token | notify |

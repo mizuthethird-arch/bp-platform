@@ -46,7 +46,7 @@ describe('identity in compose.yaml', () => {
 });
 
 describe('one issuer for every token', () => {
-  it.each(['identity', 'gateway', 'legacy'])('%s uses the identity issuer', (name) => {
+  it.each(['identity', 'gateway'])('%s uses the identity issuer', (name) => {
     expect(env(name)).toContain(ISSUER);
   });
 
