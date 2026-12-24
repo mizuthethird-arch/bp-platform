@@ -26,6 +26,10 @@ describe('rabbitmq/definitions.json', () => {
     expect(byName['bp.dlq']).toMatchObject({ vhost: 'bp', type: 'direct', durable: true });
   });
 
+  it('never drops a message that is delivered many times while a database is down', () => {
+    expect(file.policies).toEqual([{ name: 'keep-messages', vhost: 'bp', pattern: '.*', 'apply-to': 'quorum_queues', priority: 0, definition: { 'delivery-limit': -1 } }]);
+  });
+
   it('has one user per service and the dev admin guest', () => {
     const names = file.users.map((u: { name: string }) => u.name);
     for (const service of SERVICES) expect(names).toContain(service);
