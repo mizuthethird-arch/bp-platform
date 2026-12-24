@@ -1,5 +1,6 @@
 import { ALLERGENS } from './menu-file.ts';
 
+/** A dish as the panel lists it: `allergens` has the traces too, and `may_contain` says which ones they are. */
 export type SheetDish = {
   name: string;
   category: string;
@@ -13,8 +14,8 @@ const escape = (text: string): string => text.replace(/[&<>"]/g, (letter) => `&#
 
 function rowOf(dish: SheetDish): string {
   const marks = Object.keys(ALLERGENS).map((code) => {
-    if (dish.allergens.includes(code)) return '<td class="has">SÍ</td>';
-    return dish.may_contain.includes(code) ? '<td class="trace">T</td>' : '<td></td>';
+    if (dish.may_contain.includes(code)) return '<td class="trace">T</td>';
+    return dish.allergens.includes(code) ? '<td class="has">SÍ</td>' : '<td></td>';
   });
   const pending = dish.allergens_confirmed ? '' : ' <b>(sin confirmar)</b>';
   return `<tr><th scope="row">${escape(dish.name)}${pending}</th>${marks.join('')}</tr>`;
