@@ -185,3 +185,25 @@ describe('git ignore', () => {
     expect(readFileSync('.gitignore', 'utf8')).toMatch(/secrets/);
   });
 });
+
+describe('compose.telemetry.yaml', () => {
+  type Telemetry = { services: Record<string, { environment: Record<string, string> }> };
+  const { services } = parse(readFileSync('compose.telemetry.yaml', 'utf8'), { merge: true }) as Telemetry;
+
+  it('turns on the telemetry of the 21 services', () => {
+    const ours = Object.entries(compose.services)
+      .filter(([name, service]) => !/-(migrate|bridge)$/.test(name) && service.volumes?.some((volume) => /^\.\.\/bp-[a-z]+\/src:/.test(volume)))
+      .map(([name]) => name);
+    expect(ours).toHaveLength(21);
+    expect(Object.keys(services).sort()).toEqual(ours.sort());
+  });
+
+  it('sends it to Grafana and patches the libraries before the service starts', () => {
+    for (const { environment } of Object.values(services)) {
+      expect(environment).toEqual({
+        OTEL_EXPORTER_OTLP_ENDPOINT: 'http://lgtm:4318',
+        NODE_OPTIONS: '--import=@barpraza/service-kit/dist/instrument.js',
+      });
+    }
+  });
+});
