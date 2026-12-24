@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { SERVICES, generateSecrets } from '../scripts/gen-secrets.ts';
 
-type Service = { environment?: Record<string, string>; ports?: string[]; volumes?: string[]; secrets?: string[] };
+type Service = { command?: string[]; environment?: Record<string, string>; ports?: string[]; volumes?: string[]; secrets?: string[] };
 const compose = parse(readFileSync('compose.yaml', 'utf8')) as { services: Record<string, Service> };
 const lgtm = compose.services.lgtm as Service;
 
@@ -32,6 +32,14 @@ describe('lgtm container', () => {
 
   it('reads the MySQL monitor password from a Docker secret', () => {
     expect(lgtm.secrets).toContain('db_password_monitor');
+  });
+});
+
+describe('telemetry of the services', () => {
+  it.each(SERVICES)('%s sends its traces, metrics and logs to lgtm', (service) => {
+    const command = compose.services[service]?.command?.join(' ');
+    expect(command).toContain('OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318');
+    expect(command).toContain('--import @barpraza/service-kit/dist/instrument.js src/main.ts');
   });
 });
 

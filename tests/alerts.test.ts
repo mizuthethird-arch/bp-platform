@@ -50,7 +50,7 @@ describe('alerts of Grafana', () => {
   }, 400_000);
 
   it('fires within 2 minutes when a message reaches a DLQ', async () => {
-    const queue = 'content.events.dlq';
+    const queue = 'customers.events.dlq';
     const get = () =>
       callJson<object[]>(`${RABBIT}/queues/bp/${queue}/get`, { method: 'POST', headers, body: JSON.stringify({ count: 1, ackmode: 'ack_requeue_false', encoding: 'auto' }) });
     expect((await callJson<{ messages: number }>(`${RABBIT}/queues/bp/${queue}`, { headers })).messages).toBe(0);
@@ -78,7 +78,7 @@ describe('one order by its trace', () => {
 
     let traceId = '';
     await soon('the log line of the order', async () => {
-      const query = encodeURIComponent(`{service_name="ordering"} | req_id = "${requestId}"`);
+      const query = encodeURIComponent(`{service_name="bp-ordering"} | req_id = "${requestId}"`);
       const lines = await callJson<{ data: { result: { stream: { trace_id?: string } }[] } }>(proxy('loki', `/loki/api/v1/query_range?query=${query}`));
       traceId = lines.data.result.find(({ stream }) => stream.trace_id)?.stream.trace_id ?? '';
       return traceId !== '';
@@ -88,7 +88,7 @@ describe('one order by its trace', () => {
       if (!response.ok) return false;
       const { batches } = (await response.json()) as Trace;
       const services = batches.flatMap(({ resource }) => resource.attributes.filter(({ key }) => key === 'service.name').map(({ value }) => value.stringValue));
-      return ['gateway', 'ordering', 'reports'].every((name) => services.includes(name));
+      return ['bp-gateway', 'bp-ordering', 'bp-reports'].every((name) => services.includes(name));
     });
   }, 300_000);
 });

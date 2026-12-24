@@ -4,10 +4,10 @@ Traces, metrics and logs of every service go to the `lgtm` container (Grafana, T
 
 ## Turn it on in a service
 
-`@barpraza/service-kit` 0.5.0 sends the three signals over OTLP. A service sets two variables and starts Node with the instrument file, so express and mysql2 are patched before the service imports them:
+`@barpraza/service-kit` sends the three signals over OTLP. In Docker every service gets them with `command: *with-telemetry` in `compose.yaml`, which sets the endpoint and starts Node with the instrument file, so express and mysql2 are patched before the service imports them. Outside Docker:
 
 ```bash
-OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318 SERVICE_NAME=venue \
+OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318 SERVICE_NAME=bp-venue \
   node --import @barpraza/service-kit/dist/instrument.js dist/main.js
 ```
 
@@ -28,7 +28,7 @@ This follows the container output (JSON lines, each with `trace_id` and `span_id
 Every response carries `X-Request-Id` (a service keeps the one it received when it is a UUID, otherwise it creates one).
 
 1. Open Grafana, then **Explore**, and pick the **Loki** data source.
-2. Run `{service_name="venue"} | req_id = "<X-Request-Id>"`. Each line shows its `trace_id`.
+2. Run `{service_name="bp-venue"} | req_id = "<X-Request-Id>"`. Each line shows its `trace_id`.
 3. Click the `trace_id` link (**Trace**) to open the trace in **Tempo**. It shows the HTTP request, the database calls and, when the request wrote an event, the `publish` and `process` spans of the consumers on the same trace.
 4. From a span, **Logs for this span** goes back to the log lines of that trace.
 
