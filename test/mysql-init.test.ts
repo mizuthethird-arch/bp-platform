@@ -35,13 +35,13 @@ describe('mysql/init/01-databases.sql', () => {
     expect(sql).not.toContain('`realtime`');
   });
 
-  it('creates the service user and its migrator with the generated passwords and ALL on its own database only', () => {
+  it('creates the service user with rows only, and its migrator with ALL, each on its own database', () => {
     const sql = read('mysql/init/01-databases.sql');
     for (const service of SERVICES_WITH_DB) {
       const own = read(`secrets/db_password_${service}.txt`);
       const migrator = read(`secrets/db_migrator_password_${service}.txt`);
       expect(sql).toContain(`CREATE USER IF NOT EXISTS '${service}'@'%' IDENTIFIED BY '${own}';`);
-      expect(sql).toContain(`GRANT ALL ON \`${service}\`.* TO '${service}'@'%';`);
+      expect(sql).toContain(`GRANT SELECT, INSERT, UPDATE, DELETE, LOCK TABLES ON \`${service}\`.* TO '${service}'@'%';`);
       expect(sql).toContain(`CREATE USER IF NOT EXISTS '${service}_migrator'@'%' IDENTIFIED BY '${migrator}';`);
       expect(sql).toContain(`GRANT ALL ON \`${service}\`.* TO '${service}_migrator'@'%';`);
     }
