@@ -94,7 +94,7 @@ case "$target" in
     ;;
   simulate-aggregator)
     [ -n "$service" ] || fail "usage: make simulate-aggregator p=<glovo|uber_eats|just_eat> [s=<store id>] [k=<key typed in Canales>]"
-    run docker compose --profile e2e run --rm --no-deps e2e node scripts/run-simulate.ts "$service" "${3:-praza-1}" "${4:-dev-integration-key}"
+    run docker compose --profile core --profile e2e run --rm --no-deps e2e node scripts/run-simulate.ts "$service" "${3:-praza-1}" "${4:-dev-integration-key}"
     ;;
   trust-ca) trust_ca ;;
   export-ca) export_ca ;;
@@ -104,6 +104,8 @@ case "$target" in
     run env CI=true pnpm install --frozen-lockfile
     run pnpm test-platform
     ;;
+  backup) run bash scripts/backup.sh ;;
+  restore) run bash scripts/restore.sh ${service:+"$service"} ;;
   seed)
     run docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts
     for name in $(existing $SEED_ORDER); do
@@ -128,5 +130,5 @@ case "$target" in
   zap) run bash scripts/zap.sh ;;
   memory) run node scripts/run-memory.ts ;;
   contracts) run node scripts/run-contract-suites.ts ;;
-  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e | smoke | memory | contracts | scan | zap" ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e | smoke | memory | contracts | scan | zap | backup | restore [folder]" ;;
 esac

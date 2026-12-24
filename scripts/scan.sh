@@ -31,7 +31,7 @@ audit() {
 }
 
 scan() {
-  if docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v bp-trivy:/root/.cache "$TRIVY" image --quiet --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$2"; then record "$1" Trivy pass; elif accepted "$2"; then record "$1" Trivy accepted; else record "$1" Trivy fail; fi
+  if docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v bp-trivy:/root/.cache "$TRIVY" image --quiet --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$2"; then record "$1" Trivy pass; elif accepted "${2%%@*}"; then record "$1" Trivy accepted; else record "$1" Trivy fail; fi
   docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$SYFT" --quiet --output spdx-json "docker:$2" > "security/sbom/$1.spdx.json" || record "$1" Syft fail
 }
 
