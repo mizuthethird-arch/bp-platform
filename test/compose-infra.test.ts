@@ -20,7 +20,7 @@ describe('compose.yaml infra', () => {
 
   it('uses the images the platform asks for', () => {
     const images = INFRA.map((name) => compose.services[name].image ?? '').join(' ');
-    expect(images).toMatch(/mysql:8\.4/);
+    expect(images).toMatch(/mysql:8\.4\.\d+@sha256:[0-9a-f]{64}/);
     expect(images).toMatch(/rabbitmq:4-management/);
     expect(images).toMatch(/valkey\/valkey:8/);
     expect(images).toMatch(/clickhouse\/clickhouse-server:/);
