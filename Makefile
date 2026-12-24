@@ -28,7 +28,7 @@ e2e:
 	bash scripts/platform.sh e2e
 
 e2e-full:
-	bash scripts/platform.sh e2e-full $(r)
+	bash scripts/platform.sh e2e-full
 
 smoke:
 	bash scripts/platform.sh smoke

@@ -149,11 +149,10 @@ describe('scripts/platform.sh', () => {
     expect(dockerLines(out)).toEqual(['docker compose --profile core --profile e2e run --rm --build e2e sh e2e/run.sh --project=core']);
   });
 
-  it('e2e-full runs every spec with both profiles, as often as asked, and then lists the routes used', () => {
+  it('e2e-full runs every spec with both profiles, and then lists the routes used', () => {
     const run = 'docker compose --profile core --profile full --profile e2e run --rm --build e2e sh e2e/run.sh';
     const routes = 'docker compose --profile core --profile full --profile e2e run --rm --no-deps e2e node scripts/run-route-coverage.ts';
-    expect(dockerLines(platform('e2e-full').out)).toEqual([`${run} --repeat-each=1`, routes]);
-    expect(dockerLines(platform('e2e-full', '3').out)).toEqual([`${run} --repeat-each=3`, routes]);
+    expect(dockerLines(platform('e2e-full').out)).toEqual([run, routes]);
   });
 
   it('keeps the service logs in e2e/artifacts and fails when the suite fails', () => {

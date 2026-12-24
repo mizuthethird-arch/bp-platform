@@ -33,7 +33,7 @@ GitHub runners cannot reach the Verdaccio on your PC. Each job starts its own em
 
 | Job | What it runs |
 | --- | --- |
-| `e2e` | `make up-full` and `make e2e-full`: every spec, with the routes of the gateway they used in `e2e/artifacts/routes.md`. At night each spec runs 3 times, and one failure of the three fails the job. No spec is retried |
+| `e2e` | `make up-full` and `make e2e-full`: every spec, with the routes of the gateway they used in `e2e/artifacts/routes.md`. At night the suite runs 3 times, each on its own empty machine, because a second pass on the same stack meets the limits of the product (sign-ups per address, one review mail per customer). One failure of the three fails the run. No spec is retried |
 | `core` | `make up` and `make e2e`: the specs that need only the core profile. Not on pull requests |
 
 A spec that needs a service of the full profile is in the list `FULL` of `e2e/playwright.config.ts`. Traces of failed specs and all artifacts are kept 14 days.
