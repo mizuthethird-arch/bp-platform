@@ -78,7 +78,7 @@ Only changes of state wait in the tablet. Payments, tickets and new orders need 
 
 ## Test the mails
 
-1. Sign out and press "He olvidado mi contraseña", or ask for a link to sign in. The mail is in Mailpit.
+1. Sign out and press "¿Olvidaste la contraseña?", or ask for a link to sign in. The mail is in Mailpit.
 2. Write an address that does not exist. The answer is the same and no mail is sent.
 
 All mails leave through bp-notify. bp-identity has no mail client any more, and the logs never have the link or the code.
