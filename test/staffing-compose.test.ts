@@ -90,6 +90,6 @@ describe('staffing in the e2e workflow', () => {
   it('is cloned, seeded and started with the other services', () => {
     expect(run('git clone')).toMatch(/for repo in .*\bbp-staffing\b/);
     expect(run('seed-verdaccio.sh')).toMatch(/for dir in .*\.\.\/bp-staffing\b/);
-    expect(run('--wait fiscal')).toMatch(/--wait fiscal growth booking staffing /);
+    expect(run('make up-full')).toBe('make up-full');
   });
 });

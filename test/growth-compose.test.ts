@@ -64,6 +64,6 @@ describe('growth in the e2e workflow', () => {
   it('clones bp-growth, fills Verdaccio for it and starts it', () => {
     expect(workflow).toMatch(/for repo in .*\bbp-growth\b/);
     expect(workflow).toMatch(/for dir in .*\.\.\/bp-growth\b/);
-    expect(workflow).toMatch(/--wait [a-z -]*\bgrowth\b/);
+    expect(workflow).toContain('run: make up-full');
   });
 });

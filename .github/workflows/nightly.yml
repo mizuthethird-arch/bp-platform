@@ -1,0 +1,21 @@
+name: nightly
+
+# GitHub reads schedules only from main, so this file is also there and starts the suites of dev.
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: gh workflow run e2e.yml --ref dev -f times=3
+      - run: gh workflow run system.yml --ref dev
