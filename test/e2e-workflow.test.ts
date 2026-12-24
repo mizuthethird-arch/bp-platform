@@ -9,7 +9,7 @@ interface Step {
   with?: Record<string, unknown>;
 }
 const workflow = parse(readFileSync('.github/workflows/e2e.yml', 'utf8')) as {
-  on: { schedule: { cron: string }[]; pull_request: { types: string[] }; workflow_dispatch: unknown };
+  on: { pull_request: { types: string[] }; workflow_dispatch: unknown };
   jobs: { e2e: { if: string; steps: Step[] } };
 };
 const { e2e } = workflow.jobs;
@@ -17,8 +17,12 @@ const commands = e2e.steps.map((s) => s.run ?? '');
 
 describe('e2e.yml', () => {
   it('runs every night', () => {
-    expect(workflow.on.schedule).toHaveLength(1);
-    expect(workflow.on.schedule[0]?.cron).toMatch(/^\d+ \d+ \* \* \*$/);
+    const nightly = parse(readFileSync('.github/workflows/nightly.yml', 'utf8'));
+    expect(nightly.on.schedule).toEqual([{ cron: '30 2 * * *' }]);
+    expect(nightly.jobs.start.steps.map((step: { run: string }) => step.run)).toEqual([
+      'gh workflow run e2e.yml --ref dev -f times=3',
+      'gh workflow run system.yml --ref dev',
+    ]);
   });
 
   it('runs on pull requests, also when a label is added, and by hand', () => {
