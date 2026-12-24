@@ -129,8 +129,8 @@ case "$target" in
     ;;
   e2e-full)
     specs "$ALL_PROFILES" --repeat-each="${service:-1}"
-    [ -n "${PLATFORM_DRY_RUN:-}" ] || docker compose logs --no-color --no-log-prefix gateway > e2e/artifacts/gateway.log
-    run docker compose --profile e2e run --rm --no-deps e2e node scripts/run-route-coverage.ts
+    [ -n "${PLATFORM_DRY_RUN:-}" ] || docker compose $ALL_PROFILES logs --no-color --no-log-prefix gateway > e2e/artifacts/gateway.log
+    run docker compose $ALL_PROFILES --profile e2e run --rm --no-deps e2e node scripts/run-route-coverage.ts
     ;;
   smoke)
     specs "$ALL_PROFILES" smoke/
