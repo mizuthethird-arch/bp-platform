@@ -37,6 +37,7 @@ describe('closeBusinessDay', () => {
     expect(calls[1]?.url).toBe('http://ops:3000/internal/jobs/close-business-day');
     expect(calls[1]?.init.method).toBe('POST');
     expect(new Headers(calls[1]?.init.headers).get('authorization')).toBe('Bearer tok');
+    expect(calls).toHaveLength(2);
   });
 
   it('fails when identity refuses the token', async () => {
