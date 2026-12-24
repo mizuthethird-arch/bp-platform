@@ -256,62 +256,6 @@ services:
       timeout: 5s
       retries: 30
 
-  legacy-migrate:
-    build:
-      context: ${LEGACY_BACKEND_DIR:-../dasboard-backend-bar-praza-project}
-      target: dev
-    env_file: env/legacy.env
-    environment:
-      DB_USER: legacy_migrator
-    command: ["sh", "/opt/with-secrets.sh", "pnpm", "exec", "tsx", "src/db/migrate-cli.ts", "up"]
-    volumes:
-      - ${LEGACY_BACKEND_DIR:-../dasboard-backend-bar-praza-project}:/app
-      - legacy-node-modules:/app/node_modules
-      - ./legacy/with-secrets.sh:/opt/with-secrets.sh:ro
-    secrets:
-      - source: db_migrator_password_legacy
-        target: db_password
-      - jwt_signing_keys
-      - jwt_active_kid
-      - magic_link_code_pepper
-    depends_on:
-      mysql:
-        condition: service_healthy
-    restart: "no"
-
-  legacy:
-    build:
-      context: ${LEGACY_BACKEND_DIR:-../dasboard-backend-bar-praza-project}
-      target: dev
-    env_file: env/legacy.env
-    command: ["sh", "/opt/with-secrets.sh", "pnpm", "dev"]
-    volumes:
-      - ${LEGACY_BACKEND_DIR:-../dasboard-backend-bar-praza-project}:/app
-      - legacy-node-modules:/app/node_modules
-      - ./legacy/with-secrets.sh:/opt/with-secrets.sh:ro
-    secrets:
-      - source: db_password_legacy
-        target: db_password
-      - jwt_signing_keys
-      - jwt_active_kid
-      - magic_link_code_pepper
-    depends_on:
-      legacy-migrate:
-        condition: service_completed_successfully
-      mysql:
-        condition: service_healthy
-      mailpit:
-        condition: service_healthy
-      valkey:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-      interval: 5s
-      timeout: 3s
-      retries: 30
-      start_period: 20s
-    restart: unless-stopped
-
   panel:
     build:
       context: ${PANEL_DIR:-../dashboard-frontend-bar-praza-project}
@@ -319,15 +263,12 @@ services:
     working_dir: /app
     environment:
       CHOKIDAR_USEPOLLING: "true"
-      API_URL: http://legacy:3000/
+      API_URL: http://gateway:3000/
       VITE_GOOGLE_AUTHORIZE_URL: https://oauth.bp.localhost/google/authorize
       VITE_GOOGLE_CLIENT_ID: bp
     volumes:
       - ${PANEL_DIR:-../dashboard-frontend-bar-praza-project}:/app
       - panel-node-modules:/app/node_modules
-    depends_on:
-      legacy:
-        condition: service_healthy
     restart: unless-stopped
 
   public-pwa:
@@ -400,8 +341,6 @@ services:
       rabbitmq:
         condition: service_healthy
       valkey:
-        condition: service_healthy
-      legacy:
         condition: service_healthy
       identity:
         condition: service_healthy
@@ -1688,7 +1627,6 @@ services:
 volumes:
   public-site:
   e2e-node-modules:
-  legacy-node-modules:
   panel-node-modules:
   public-pwa-node-modules:
   verdaccio-storage:
@@ -1785,8 +1723,6 @@ secrets:
     file: ./secrets/db_password_content.txt
   db_password_notify:
     file: ./secrets/db_password_notify.txt
-  db_password_legacy:
-    file: ./secrets/db_password_legacy.txt
   db_password_ops:
     file: ./secrets/db_password_ops.txt
   db_password_fiscal:
@@ -1825,8 +1761,6 @@ secrets:
     file: ./secrets/db_migrator_password_content.txt
   db_migrator_password_notify:
     file: ./secrets/db_migrator_password_notify.txt
-  db_migrator_password_legacy:
-    file: ./secrets/db_migrator_password_legacy.txt
   db_migrator_password_ops:
     file: ./secrets/db_migrator_password_ops.txt
   db_migrator_password_fiscal:

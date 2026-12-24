@@ -7,7 +7,7 @@ export COMPOSE_PARALLEL_LIMIT="${COMPOSE_PARALLEL_LIMIT:-2}"
 
 REPOS="${BP_REPOS_DIR:-..}"
 REAL_MENU="${REAL_MENU:-seed/real-menu/menu.csv}"
-INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs mailpit oauth wiremock payments-sim push-sink printer-sim lgtm verdaccio legacy-migrate legacy panel"
+INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs mailpit oauth wiremock payments-sim push-sink printer-sim lgtm verdaccio panel"
 FULL_EXTRA="stripe-mock print-bridge"
 CORE="gateway identity venue realtime catalog ordering payments reports notify customers content ops inventory"
 FULL="fiscal growth booking staffing hardware channels intel procurement"
@@ -125,7 +125,6 @@ case "$target" in
   backup) run bash scripts/backup.sh ;;
   restore) run bash scripts/restore.sh ${service:+"$service"} ;;
   seed)
-    run docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts
     for name in $(existing $SEED_ORDER); do
       run docker compose $ALL_PROFILES run --rm --build "$name" pnpm seed
     done
@@ -134,6 +133,7 @@ case "$target" in
   seed-demo)
     menu demo
     run docker compose $ALL_PROFILES run --rm reports pnpm rebuild:dev
+    run docker compose --profile core run --rm --no-deps public-build
     ;;
   allergen-sheet) menu sheet ;;
   e2e)

@@ -1,6 +1,6 @@
 # Conversion plan: monolith to 21 services
 
-Status: approved on 2026-11-22 by Eliuth Bompart (engineer). Task: T004.06.
+Status: finished. The monolith left the stack in T291; this plan is kept as history. It was approved on 2026-11-22 by Eliuth Bompart (engineer). Task: T004.06.
 Rules behind this plan: [ADR-001](adr/001-one-repo-one-database-per-service.md), [ADR-002](adr/002-events-over-rabbitmq.md), [ADR-003](adr/003-edge-and-sessions.md), [ADR-004](adr/004-data-rules.md), [ADR-005](adr/005-providers-behind-ports.md).
 
 Sources: the service list, owned tables (SCH) and events come from the blueprint artifact. The monolith folders were read in `dasboard-backend-bar-praza-project` (branch `main`).

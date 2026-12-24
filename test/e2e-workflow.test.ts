@@ -52,7 +52,7 @@ describe('e2e.yml', () => {
 
   it('clones every repo the core platform builds from, at dev, next to this checkout', () => {
     const clone = commands.find((c) => c.includes('git clone')) ?? '';
-    for (const repo of ['bp-gateway', 'bp-identity', 'bp-venue', 'bp-realtime', 'bp-catalog', 'bp-ordering', 'bp-ops', 'bp-content', 'bp-reports', 'dasboard-backend-bar-praza-project', 'dashboard-frontend-bar-praza-project']) {
+    for (const repo of ['bp-gateway', 'bp-identity', 'bp-venue', 'bp-realtime', 'bp-catalog', 'bp-ordering', 'bp-ops', 'bp-content', 'bp-reports', 'dashboard-frontend-bar-praza-project']) {
       expect(clone).toContain(repo);
     }
     expect(clone).toContain('branch=dev');

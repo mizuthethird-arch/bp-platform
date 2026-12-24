@@ -102,16 +102,9 @@ describe('scripts/platform.sh', () => {
     expect(platform('migrate', 'gateway').status).toBe(1);
   });
 
-  it('seeds the legacy reference data through the legacy container', () => {
-    const { status, out } = platform('seed');
-    expect(status).toBe(0);
-    expect(out).toContain('docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts');
-  });
-
-  it('seeds each existing service, rebuilt so a new seed script is picked up, in dependency order after the legacy seed', () => {
+  it('seeds each existing service, rebuilt so a new seed script is picked up, in dependency order', () => {
     const lines = dockerLines(platform('seed').out);
     expect(lines).toEqual([
-      'docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts',
       'docker compose --profile core --profile full run --rm --build ops pnpm seed',
       'docker compose --profile core --profile full run --rm --build fiscal pnpm seed',
     ]);
@@ -131,8 +124,12 @@ describe('scripts/platform.sh', () => {
     expect(dockerLines(out).at(-1)).toBe(menu('real'));
   });
 
-  it('seed-demo loads the demo data and then refills the reports with its orders', () => {
-    expect(dockerLines(platform('seed-demo').out)).toEqual([menu('demo'), 'docker compose --profile core --profile full run --rm reports pnpm rebuild:dev']);
+  it('seed-demo loads the demo data, refills the reports with its orders and builds the public pages with its pictures', () => {
+    expect(dockerLines(platform('seed-demo').out)).toEqual([
+      menu('demo'),
+      'docker compose --profile core --profile full run --rm reports pnpm rebuild:dev',
+      'docker compose --profile core run --rm --no-deps public-build',
+    ]);
   });
 
   it('handover writes the handover document again', () => {

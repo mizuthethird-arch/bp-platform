@@ -13,7 +13,6 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318 SERVICE_NAME=bp-venue \
 
 Without `OTEL_EXPORTER_OTLP_ENDPOINT` nothing is sent, so tests and local runs stay quiet. `SERVICE_NAME` is the name that appears in Grafana.
 
-The `legacy` monolith is not instrumented yet. It has no service-kit, so it needs its own change in its repo before it shows up here.
 
 ## Turn it on in the stack
 
@@ -77,7 +76,7 @@ To change one, edit it in Grafana, export the JSON and replace the file in `graf
 - `grafana/otelcol-config.yaml` replaces the collector config of the image. It keeps OTLP in and adds four receivers: the RabbitMQ Prometheus plugin on `rabbitmq:15692` (per-queue metrics), the MySQL receiver, the `/readyz` of every service, and the outbox lag.
 - The outbox lag comes from the view `monitor.outbox_lag`, which `make up` builds with `scripts/outbox-view.sh`. `otel_monitor` can read that view and no table of a service.
 - The MySQL receiver signs in as `otel_monitor`, a read-only user that `make secrets` creates in `mysql/init/01-databases.sql` with the secret `db_password_monitor`. MySQL runs that file only on an empty volume, so on an existing stack run `make reset` (it deletes the data) or create the user by hand with the three lines at the end of that file.
-- The monolith, the gateway and the services do not need to know about any of this: they only need the OTLP endpoint.
+- The gateway and the services do not need to know about any of this: they only need the OTLP endpoint.
 
 ## Page counter and browser errors
 

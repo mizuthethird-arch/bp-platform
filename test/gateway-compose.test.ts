@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import { SERVICES } from '../scripts/gen-secrets.ts';
 
 type Service = {
   volumes?: string[];
@@ -27,8 +28,7 @@ describe('gateway in compose.yaml', () => {
     expect(secrets).not.toContain('jwt_signing_keys');
   });
 
-  it('waits for the monolith and Valkey and is healthy only when /readyz answers', () => {
-    expect(gateway.depends_on?.legacy?.condition).toBe('service_healthy');
+  it('waits for Valkey and is healthy only when /readyz answers', () => {
     expect(gateway.depends_on?.identity?.condition).toBe('service_healthy');
     expect(gateway.depends_on?.valkey?.condition).toBe('service_healthy');
     expect(gateway.depends_on?.ordering?.condition).toBe('service_healthy');
@@ -53,8 +53,7 @@ describe('env/gateway.env.example', () => {
 });
 
 describe('gateway/routes.yaml', () => {
-  it('keeps /api/v1 for the monolith and for identity, whose cookie paths are browser paths', () => {
-    expect(table.upstreams['legacy']).toEqual({ url: 'http://legacy:3000', prefix: '/api/v1' });
+  it('keeps /api/v1 for identity, whose cookie paths are browser paths', () => {
     expect(table.upstreams['identity']).toEqual({ url: 'http://identity:3000', prefix: '/api/v1' });
   });
 
@@ -86,9 +85,9 @@ describe('gateway/routes.yaml', () => {
     expect(display).toEqual([{ prefix: '/display/ready', upstream: 'ordering', auth: 'staff', exact: true, methods: ['GET'] }]);
   });
 
-  it('sends nothing to the monolith, and keeps it as an upstream to flip back to', () => {
-    expect(table.routes.filter((route) => route.upstream === 'legacy')).toEqual([]);
-    expect(table.upstreams['legacy']).toEqual({ url: 'http://legacy:3000', prefix: '/api/v1' });
+  it('sends every route to one of the services, so none can reach the monolith again', () => {
+    expect(table.routes.filter((route) => !SERVICES.includes(route.upstream))).toEqual([]);
+    expect(Object.keys(table.upstreams).filter((name) => !SERVICES.includes(name))).toEqual([]);
     expect(table.upstreams['reports']).toEqual({ url: 'http://reports:3000', prefix: '/api/v1' });
   });
 
@@ -213,7 +212,7 @@ describe('gateway/routes.yaml', () => {
 
   it('names the other service upstreams with the /v1 prefix', () => {
     for (const [name, upstream] of Object.entries(table.upstreams)) {
-      if (!['legacy', 'identity', 'venue', 'realtime', 'catalog', 'ordering', 'content', 'customers', 'reports', 'payments', 'inventory', 'notify', 'fiscal', 'growth', 'booking', 'staffing', 'hardware', 'intel', 'procurement', 'ops', 'channels'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
+      if (!['identity', 'venue', 'realtime', 'catalog', 'ordering', 'content', 'customers', 'reports', 'payments', 'inventory', 'notify', 'fiscal', 'growth', 'booking', 'staffing', 'hardware', 'intel', 'procurement', 'ops', 'channels'].includes(name)) expect(upstream).toEqual({ url: `http://${name}:3000`, prefix: '/v1' });
     }
   });
 });

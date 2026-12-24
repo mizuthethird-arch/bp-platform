@@ -13,7 +13,7 @@ runs:
     - name: Clone the repos the platform builds from
       shell: bash
       run: |
-        for repo in bp-gateway bp-identity bp-venue bp-realtime bp-catalog bp-ordering bp-ops bp-payments bp-inventory bp-customers bp-content bp-reports bp-notify bp-fiscal bp-growth bp-booking bp-staffing bp-hardware bp-intel bp-procurement bp-channels bp-public-pwa dasboard-backend-bar-praza-project dashboard-frontend-bar-praza-project; do
+        for repo in bp-gateway bp-identity bp-venue bp-realtime bp-catalog bp-ordering bp-ops bp-payments bp-inventory bp-customers bp-content bp-reports bp-notify bp-fiscal bp-growth bp-booking bp-staffing bp-hardware bp-intel bp-procurement bp-channels bp-public-pwa dashboard-frontend-bar-praza-project; do
           git clone --quiet --depth 1 --branch dev "https://github.com/mizuthethird-arch/$repo.git" "../$repo"
         done
     - name: Generate the secrets

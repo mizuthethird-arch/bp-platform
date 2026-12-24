@@ -148,7 +148,7 @@ test('revoking the console tablet closes its feed and refuses its old cookie at 
       }),
   );
 
-  /** Served by bp-venue and by the monolith. Neither looks the session up in identity. */
+  /** Served by bp-venue, which does not look the session up in identity. */
   const served = ['/venue/status', '/orders'];
   for (const path of served) expect((await api(tablet, 'GET', path)).status).toBe(200);
 
