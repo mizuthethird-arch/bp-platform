@@ -189,6 +189,7 @@ Names that end in `_FILE` hold the path of a secret of section 2, not its value.
 | `OPS_URL` | Feature flags of the venue | channels, content, growth, intel, inventory, notify, procurement, reports, venue |
 | `ORDERING_URL` | Where the orders of the channels go | channels, customers, ops, payments, reports |
 | `ORDERS_PER_IP_PER_HOUR` | Orders one client address may place per hour; the local stack gets every test from one address, so it is high | ordering |
+| `OWNER_FACTOR_EXEMPT` | Local demo and tests only: owners who sign in without a second factor. Empty everywhere else | identity |
 | `PANEL_URL` | Where the panel is served, used in password-reset emails | identity, staffing |
 | `PAYMENTS_RETURN_URL` | Where the provider page sends the customer back after paying | payments |
 | `PAYMENTS_SIM_URL` | Base URL of the payments simulator API | payments |
