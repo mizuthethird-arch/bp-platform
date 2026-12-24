@@ -47,17 +47,4 @@ The bar answers within one month (GDPR art. 12.3).
 
 ## Cookies and browser storage
 
-Only strictly necessary items, exempt from consent under LSSI art. 22.2, so there is no consent banner. A new cookie or storage key must be added here before it ships; anything not strictly necessary (analytics, ads) needs a banner first.
-
-| Name | Kind | Set by | Purpose | Lifetime |
-| --- | --- | --- | --- | --- |
-| `__Host-bp_s_at` | Cookie, HttpOnly, Secure | identity | Staff access token | 15 minutes |
-| `bp_s_rt` | Cookie, HttpOnly, Secure, path-scoped to refresh | identity | Staff refresh token | Session length |
-| `__Host-bp_csrf` | Cookie, Secure | identity / gateway | CSRF double submit | 12 hours |
-| `__Secure-bp_dev` | Cookie, HttpOnly, Secure | identity | Paired staff device | 30 days |
-| Customer session cookies | Cookie, HttpOnly, Secure | identity | Customer sign-in | Not issued yet; add the exact names here when the customer login is built |
-| `praza-theme` | localStorage | frontends | Light or dark theme chosen by the user | Until cleared |
-| `praza-remember-device` | localStorage | dashboard frontend | Remember the "keep me signed in" choice | Until cleared |
-| `bp-auth-ping` | localStorage | dashboard frontend | Sync sign-in and sign-out between open tabs | Removed right after use |
-
-Guest orders are tracked with a token in the tracking link, not with a cookie.
+Only strictly necessary items, exempt from consent under LSSI art. 22.2, so there is no consent banner. Every name, its purpose and its lifetime is in [docs/legal/cookies.md](legal/cookies.md), and `e2e/cookies.spec.ts` fails when the site or the panel stores a name that is not there.
