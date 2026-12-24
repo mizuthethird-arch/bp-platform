@@ -10,9 +10,9 @@ interface Step {
 }
 const workflow = parse(readFileSync('.github/workflows/e2e.yml', 'utf8')) as {
   on: { schedule: { cron: string }[]; pull_request: { types: string[] }; workflow_dispatch: unknown };
-  jobs: { e2e: { if: string; 'runs-on': string; env: Record<string, string>; steps: Step[] } };
+  jobs: { e2e: { if: string; 'runs-on': string; env: Record<string, string>; steps: Step[] }; core: { if: string; steps: Step[] } };
 };
-const { e2e } = workflow.jobs;
+const { e2e, core } = workflow.jobs;
 const commands = e2e.steps.map((s) => s.run ?? '');
 
 describe('e2e.yml', () => {
@@ -37,8 +37,8 @@ describe('e2e.yml', () => {
   });
 
   it('starts the platform and runs the e2e suite, in that order', () => {
-    const up = commands.findIndex((c) => c.trim() === 'make up');
-    const run = commands.findIndex((c) => c.trim() === 'make e2e');
+    const up = commands.findIndex((c) => c.trim() === 'make up-full');
+    const run = commands.findIndex((c) => c.startsWith('make e2e-full'));
     expect(up).toBeGreaterThan(-1);
     expect(run).toBeGreaterThan(up);
   });
@@ -63,12 +63,12 @@ describe('e2e.yml', () => {
     const named = (name: string) => e2e.steps.find((step) => (step as { name?: string }).name === name);
     expect(named('Start as another venue')).toMatchObject({ if: 'inputs.venue_id', env: { OTHER_VENUE: '${{ inputs.venue_id }}' } });
     expect(named('Smoke specs of the other venue')?.if).toBe('inputs.venue_id');
-    expect(e2e.steps.find((step) => step.run === 'make e2e')?.if).toBe('${{ !inputs.venue_id }}');
-    expect(commands.findIndex((c) => c.includes('OTHER_VENUE'))).toBeLessThan(commands.findIndex((c) => c.trim() === 'make up'));
+    expect(e2e.steps.find((step) => step.run?.startsWith('make e2e-full'))?.if).toBe('${{ !inputs.venue_id }}');
+    expect(commands.findIndex((c) => c.includes('OTHER_VENUE'))).toBeLessThan(commands.findIndex((c) => c.trim() === 'make up-full'));
   });
 
   it('generates the secrets and fills Verdaccio before the platform starts', () => {
-    const up = commands.findIndex((c) => c.trim() === 'make up');
+    const up = commands.findIndex((c) => c.trim() === 'make up-full');
     const secrets = commands.findIndex((c) => c.includes('make secrets'));
     const seedVerdaccio = commands.findIndex((c) => c.includes('scripts/ci/seed-verdaccio.sh'));
     expect(secrets).toBeGreaterThan(-1);
@@ -97,15 +97,25 @@ describe('e2e.yml', () => {
   });
 
   it('seeds the platform after it starts and before the suite runs', () => {
-    const up = commands.findIndex((c) => c.trim() === 'make up');
+    const up = commands.findIndex((c) => c.trim() === 'make up-full');
     const seed = commands.findIndex((c) => c.trim() === 'make seed');
-    const run = commands.findIndex((c) => c.trim() === 'make e2e');
+    const run = commands.findIndex((c) => c.startsWith('make e2e-full'));
     expect(seed).toBeGreaterThan(up);
     expect(run).toBeGreaterThan(seed);
   });
 
+  it('runs every spec 3 times at night, and once for a pull request', () => {
+    expect(commands).toContain("make e2e-full r=${{ github.event_name == 'schedule' && 3 || 1 }}");
+    expect(readFileSync('e2e/playwright.config.ts', 'utf8')).toContain('retries: 0');
+  });
+
+  it('runs the core specs with only the core services, except on pull requests', () => {
+    expect(core.if).toBe("github.event_name != 'pull_request' && !inputs.venue_id");
+    expect(core.steps.map((step) => step.run).filter((run) => run?.startsWith('make'))).toEqual(['make up', 'make seed', 'make public-build', 'make e2e']);
+  });
+
   it('stops RabbitMQ under the catalog after the suite', () => {
-    const run = commands.findIndex((c) => c.trim() === 'make e2e');
+    const run = commands.findIndex((c) => c.startsWith('make e2e-full'));
     const outage = commands.findIndex((c) => c.includes('vitest.platform.config.ts catalog-outage'));
     expect(outage).toBeGreaterThan(run);
     expect(commands[outage]).toContain('pnpm install --frozen-lockfile');

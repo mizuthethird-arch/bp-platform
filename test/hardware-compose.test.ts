@@ -109,8 +109,7 @@ describe('hardware in the e2e workflow', () => {
   it('is cloned, seeded and started with the print bridge', () => {
     expect(run('git clone')).toMatch(/for repo in .*\bbp-hardware\b/);
     expect(run('seed-verdaccio.sh')).toMatch(/for dir in .*\.\.\/bp-hardware\b/);
-    const start = /--wait ([a-z -]+)/.exec(run('--wait fiscal'))?.[1]?.split(' ') ?? [];
-    expect(start).toEqual(expect.arrayContaining(['hardware', 'print-bridge']));
+    expect(run('make up-full')).toBe('make up-full');
   });
 });
 

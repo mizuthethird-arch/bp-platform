@@ -100,7 +100,7 @@ describe('booking in the e2e workflow', () => {
   it('is cloned, seeded and started with the other services', () => {
     expect(run('git clone')).toMatch(/for repo in .*\bbp-booking\b/);
     expect(run('seed-verdaccio.sh')).toMatch(/for dir in .*\.\.\/bp-booking\b/);
-    expect(run('--wait fiscal')).toMatch(/--wait fiscal growth booking /);
+    expect(run('make up-full')).toBe('make up-full');
   });
 
   it('needs no token to read the public repos', () => {

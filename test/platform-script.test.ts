@@ -120,7 +120,15 @@ describe('scripts/platform.sh', () => {
   it('runs the e2e container with the e2e and core profiles, because it waits for ops', () => {
     const { status, out } = platform('e2e');
     expect(status).toBe(0);
-    expect(dockerLines(out)).toEqual(['docker compose --profile core --profile e2e run --rm --build e2e']);
+    expect(dockerLines(out)).toEqual(['docker compose --profile core --profile e2e run --rm --build e2e sh e2e/run.sh --project=core']);
+  });
+
+  it('e2e-full runs every spec with both profiles, as often as asked, and then lists the routes used', () => {
+    const run = 'docker compose --profile core --profile full --profile e2e run --rm --build e2e sh e2e/run.sh';
+    expect(dockerLines(platform('e2e-full').out)).toEqual([`${run} --repeat-each=1`]);
+    const { out } = platform('e2e-full', '3');
+    expect(dockerLines(out)).toEqual([`${run} --repeat-each=3`]);
+    expect(out).toContain('node scripts/run-route-coverage.ts');
   });
 
   it('keeps the service logs in e2e/artifacts and fails when the suite fails', () => {
@@ -163,7 +171,7 @@ describe('scripts/platform.sh', () => {
 describe('Makefile', () => {
   const makefile = readFileSync('Makefile', 'utf8');
 
-  it.each(['up', 'up-full', 'down', 'reset', 'seed', 'e2e', 'smoke', 'memory', 'contracts', 'secrets', 'logs', 'ps', 'migrate', 'test-platform'])(
+  it.each(['up', 'up-full', 'down', 'reset', 'seed', 'e2e', 'e2e-full', 'smoke', 'memory', 'contracts', 'secrets', 'logs', 'ps', 'migrate', 'test-platform'])(
     'has the %s target calling the platform script',
     (target) => {
       expect(makefile).toMatch(new RegExp(`^${target}:`, 'm'));
