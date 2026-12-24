@@ -1,0 +1,32 @@
+name: windows-unit
+on:
+  push:
+    branches: [fix/unit-tests-on-windows]
+permissions:
+  contents: read
+jobs:
+  unit-windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+      - name: Fill a registry with the @barpraza packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "127.0.0.1 verdaccio" >> /c/Windows/System32/drivers/etc/hosts
+          npx --yes verdaccio@6.11.5 --listen 0.0.0.0:4873 > "$RUNNER_TEMP/verdaccio.log" 2>&1 &
+          curl -fsS --retry 60 --retry-delay 1 --retry-all-errors -o /dev/null http://127.0.0.1:4873/-/ping
+          for dir in . mocks/payments-sim mocks/push-sink mocks/printer-sim; do sh scripts/ci/seed-verdaccio.sh "$dir"; done
+          pnpm install --frozen-lockfile
+          for mock in payments-sim push-sink printer-sim; do cp .npmrc "mocks/$mock"; pnpm --dir "mocks/$mock" install --frozen-lockfile; done
+      - run: pnpm test
