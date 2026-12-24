@@ -322,5 +322,17 @@
       "internal": false,
       "arguments": {}
     }
+  ],
+  "policies": [
+    {
+      "name": "keep-messages",
+      "vhost": "bp",
+      "pattern": ".*",
+      "apply-to": "quorum_queues",
+      "priority": 0,
+      "definition": {
+        "delivery-limit": -1
+      }
+    }
   ]
 }

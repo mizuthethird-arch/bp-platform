@@ -123,10 +123,12 @@ describe('with an order every 2 seconds', () => {
     report.push(`| RabbitMQ stopped for 120 s | ${placed.length - before} orders taken, ${held} events waited, all left ${drained} s after it started |`);
   }, 400_000);
 
-  it('MySQL restarts', async () => {
-    compose('restart', 'mysql');
-    report.push(`| MySQL restarted | Next order ${await nextOrder(120_000)} s after the restart |`);
-  }, 200_000);
+  it('MySQL stops for a minute, longer than the 20 deliveries that RabbitMQ gives a message by itself', async () => {
+    compose('stop', 'mysql');
+    await pause(60_000);
+    compose('start', 'mysql');
+    report.push(`| MySQL stopped for 60 s | Next order ${await nextOrder(180_000)} s after it started |`);
+  }, 300_000);
 
   it('loses no event, repeats no order and leaves the DLQs empty', async () => {
     isDriving = false;
