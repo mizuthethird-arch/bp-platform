@@ -35,6 +35,36 @@ A ZIP with one JSON file for each part: `perfil`, `preferencias`, `consentimient
 | booking | Reservations, which are not linked to an account and go after 90 days | Waitlist entries |
 | channels | The number and status of the order | WhatsApp conversations, the phone hash of the orders |
 
+## What is removed by age
+
+| Data | Service | Promised | What happens |
+| --- | --- | --- | --- |
+| Name and notes of an order | ordering | 30 days after it ends | Cleared once a day. Amounts, items and dates stay. An open order is never touched |
+| Stored answers to a repeated order | ordering | None. They repeat the name | Deleted once a day after they expire (24 hours) |
+| Sessions and sign-in links | identity | 30 days after they end | Deleted once a day |
+| Sign-in attempts | identity | 12 months | Deleted once a day |
+| Audit log | ops | 12 months | Deleted once a day |
+| Delivery log | notify | 90 days | Deleted once a day |
+| Addresses and devices of an order | notify | 90 days | Deleted by the worker of notify |
+| Reservations | booking | 90 days after the date | Deleted every minute |
+| Event sign-ups and waitlist | booking | 30 days | Deleted every minute |
+| WhatsApp conversations and platform orders | channels | 30 days | Deleted every hour |
+| Working time | staffing | 4 years, never earlier | Deleted once a day after 4 years |
+| Published events | every service | 7 days | Deleted every hour |
+| Amounts of orders and payments, invoices and fiscal records | ordering, payments, fiscal | 6 years, never earlier | Nothing deletes them |
+
+The daily jobs of ordering, identity, ops and notify run with `RETENTION=on`. Before turning it on over old data, make a backup and count what it will change. The log of each run has the counts.
+
+## Open points
+
+Nothing deletes this data by age, because its period is missing or two rules contradict each other. The bar and its gestoría have to decide.
+
+- **Guests in customers.** A guest who orders gets a customer record with name, email and hash of the phone. The rule is "while the account exists", but a guest has no account.
+- **Email of an order.** The notice gives 30 days to the name and the notes and says nothing of the email in `ordering.orders`.
+- **Names of former staff.** The rule was 12 months after they leave, but the working-time record of 4 years takes the names from identity, so they stay. Orders, payments, stock and purchases also keep the name of who did each thing.
+- **Gift cards.** The address and the message stay until the card expires, 2 years, and not only until it is sent.
+- **Files in `bp-exports`.** The links expire, but the accounting and report files stay.
+
 ## Retention times
 
 | Data | Time |
