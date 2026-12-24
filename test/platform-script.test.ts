@@ -124,8 +124,12 @@ describe('scripts/platform.sh', () => {
     expect(dockerLines(out).at(-1)).toBe(menu('real'));
   });
 
-  it('seed-demo loads the demo data and then refills the reports with its orders', () => {
-    expect(dockerLines(platform('seed-demo').out)).toEqual([menu('demo'), 'docker compose --profile core --profile full run --rm reports pnpm rebuild:dev']);
+  it('seed-demo loads the demo data, refills the reports with its orders and builds the public pages with its pictures', () => {
+    expect(dockerLines(platform('seed-demo').out)).toEqual([
+      menu('demo'),
+      'docker compose --profile core --profile full run --rm reports pnpm rebuild:dev',
+      'docker compose --profile core run --rm --no-deps public-build',
+    ]);
   });
 
   it('handover writes the handover document again', () => {

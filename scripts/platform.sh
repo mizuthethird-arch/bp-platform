@@ -133,6 +133,7 @@ case "$target" in
   seed-demo)
     menu demo
     run docker compose $ALL_PROFILES run --rm reports pnpm rebuild:dev
+    run docker compose --profile core run --rm --no-deps public-build
     ;;
   allergen-sheet) menu sheet ;;
   e2e)
