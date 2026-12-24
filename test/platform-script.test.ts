@@ -125,7 +125,7 @@ describe('scripts/platform.sh', () => {
 
   it('e2e-full runs every spec with both profiles, as often as asked, and then lists the routes used', () => {
     const run = 'docker compose --profile core --profile full --profile e2e run --rm --build e2e sh e2e/run.sh';
-    const routes = 'docker compose --profile e2e run --rm --no-deps e2e node scripts/run-route-coverage.ts';
+    const routes = 'docker compose --profile core --profile full --profile e2e run --rm --no-deps e2e node scripts/run-route-coverage.ts';
     expect(dockerLines(platform('e2e-full').out)).toEqual([`${run} --repeat-each=1`, routes]);
     expect(dockerLines(platform('e2e-full', '3').out)).toEqual([`${run} --repeat-each=3`, routes]);
   });
