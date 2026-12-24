@@ -29,7 +29,7 @@ What an export and an erasure do is in [docs/privacy/retention.md](../privacy/re
 | Request | Result |
 | --- | --- |
 | Access | The file with the data of 10 areas was ready 1 second after the request |
-| Erasure | Closed in 1 second by 6 services. After it, no table of any database has the name or the email |
+| Erasure | Closed in 1 second by 6 services: ordering, payments, notify, growth, booking and channels. ops does not answer, because it keeps no name or contact of a customer. After it, no table of any database has the name or the email |
 
 The legal limit is one month, so the time goes into checking who asks, not into the system.
 
