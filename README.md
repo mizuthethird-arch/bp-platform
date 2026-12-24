@@ -53,6 +53,9 @@ bash scripts/platform.sh logs ops
 | `make trust-ca` | Copies Caddy's root CA out of the container and installs it in the OS trust store |
 | `make test-platform` | Runs `tests/platform.test.ts` against the running stack: every infra container healthy and each service user denied on every other service's database. `tests/catalog-outage.test.ts` stops RabbitMQ for 30 s and checks that availability changes arrive once. `contracts/pacts` holds what each consumer reads from the catalog, verified by the bp-catalog tests |
 | `make seed`, `make e2e` | Added by T026 |
+| `make smoke` | After `make up-full` and `make seed`: `/readyz` of the 21 services and one route of each through the gateway |
+| `make memory` | Writes the memory of every container to `e2e/artifacts/memory.md` |
+| `make contracts` | Runs the contract suite of every provider with `CONTRACT_TARGET=mock` and writes `e2e/artifacts/contracts.md` |
 
 ### Containers and profiles
 
@@ -85,7 +88,7 @@ bar-praza/
 
 ## RAM
 
-Measured with the infra running (idle): about 1.5 GB (MySQL 0.5, ClickHouse 0.4, Grafana LGTM 0.3, RabbitMQ 0.2, the rest under 0.1). Estimate for the services: about 0.3 GB per Node service in dev mode. That makes about 5 to 6 GB for core and 12 to 16 GB for the full stack with 21 services. Give Docker Desktop at least 8 GB for core and 16 GB for full (Settings, Resources, or `memory=` in `.wslconfig`).
+Measured with the infra running (idle): about 1.5 GB (MySQL 0.5, ClickHouse 0.4, Grafana LGTM 0.3, RabbitMQ 0.2, the rest under 0.1). Estimate for the services: about 0.3 GB per Node service in dev mode. The full stack was estimated at 12 to 16 GB. Measured after `make up-full`, `make seed` and `make smoke` it uses 5.9 GB in 39 containers: about 0.15 GB per service ([docs/acceptance/T264.md](docs/acceptance/T264.md)). Give Docker Desktop 8 GB (Settings, Resources, or `memory=` in `.wslconfig`).
 
 ## Troubleshooting
 

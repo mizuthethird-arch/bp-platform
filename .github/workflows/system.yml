@@ -71,5 +71,6 @@ jobs:
       - uses: pnpm/action-setup@v4
       - run: echo "127.0.0.1 verdaccio" | sudo tee -a /etc/hosts
       - run: pnpm install --frozen-lockfile
+      - run: for mock in payments-sim push-sink printer-sim; do pnpm --dir "mocks/$mock" install --frozen-lockfile; done
       - run: pnpm typecheck
       - run: pnpm coverage
