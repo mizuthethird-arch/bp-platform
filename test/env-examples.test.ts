@@ -5,7 +5,7 @@ import { SERVICES, SERVICES_WITH_DB } from '../scripts/gen-secrets.ts';
 
 const KNOWN_SECRETS = [
   'db_password', 'jwt_signing_keys', 'jwt_active_kid', 'magic_link_code_pepper',
-  'gateway_internal_key', 'vapid_public_key', 'vapid_private_key', 'jwt_public_keys', 'service_client_secret_ordering', 'service_client_secret_reports', 'service_client_secret_payments', 'service_client_secret_customers', 'service_client_secret_booking', 'service_client_secret_staffing', 'service_client_secret_intel', 'service_client_secret_procurement', 'service_client_secret_ops', 'mfa_secret_key', 'service_client_secret_channels', 'service_client_secret_notify', 'service_client_secret_venue', 'service_client_secret_growth', 'service_client_secret_content', 'whatsapp_app_secret', 'whatsapp_verify_token', 'sms_auth_token', 'channels_encryption_key', 'print_token_kitchen',
+  'gateway_internal_key', 'vapid_public_key', 'vapid_private_key', 'jwt_public_keys', 'service_client_secret_ordering', 'service_client_secret_reports', 'service_client_secret_payments', 'service_client_secret_customers', 'service_client_secret_booking', 'service_client_secret_staffing', 'service_client_secret_intel', 'service_client_secret_procurement', 'service_client_secret_ops', 'mfa_secret_key', 'service_client_secret_channels', 'service_client_secret_notify', 'service_client_secret_venue', 'service_client_secret_growth', 'service_client_secret_content', 'gift_card_code_secret', 'whatsapp_app_secret', 'whatsapp_verify_token', 'sms_auth_token', 'channels_encryption_key', 'print_token_kitchen',
 ];
 
 const lines = (service: string) =>

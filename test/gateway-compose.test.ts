@@ -196,6 +196,13 @@ describe('gateway/routes.yaml', () => {
     ]);
   });
 
+  it('opens only the two analytics paths of reports, for sending', () => {
+    expect(table.routes.filter((route) => route.upstream === 'reports' && route.auth === 'pub')).toEqual([
+      { prefix: '/analytics/events', upstream: 'reports', auth: 'pub', exact: true, methods: ['POST'] },
+      { prefix: '/analytics/errors', upstream: 'reports', auth: 'pub', exact: true, methods: ['POST'] },
+    ]);
+  });
+
   it('does not route /media: photos are served by Caddy from the bucket', () => {
     expect(table.routes.some((route) => route.prefix === '/media')).toBe(false);
   });

@@ -26,6 +26,12 @@ describe('growth in compose.yaml', () => {
     expect(env).toMatch(new RegExp(`^${name}=.+`, 'm'));
   });
 
+  it('is the only one with the key of the gift card codes', () => {
+    const holders = Object.entries(services).filter(([, service]) => JSON.stringify(service).includes('gift_card_code_secret'));
+    expect(holders.map(([name]) => name)).toEqual(['growth']);
+    expect(env).toContain('GIFT_CARD_CODE_SECRET_FILE=/run/secrets/gift_card_code_secret');
+  });
+
   it('takes writes from the panel and the public site', () => {
     expect(env).toContain('CSRF_ALLOWED_ORIGINS=https://bp.localhost,https://public.bp.localhost');
   });
@@ -36,7 +42,7 @@ describe('growth at the gateway', () => {
     expect(table.upstreams['growth']).toEqual({ url: 'http://growth:3000', prefix: '/api/v1' });
   });
 
-  it('sends the stamp card, the loyalty routes, the promo code routes, the ratings and the review requests to growth', () => {
+  it('sends the stamp card, the loyalty routes, the promo code routes, the ratings, the review requests and the gift cards to growth', () => {
     expect(table.routes.filter((route) => route.upstream === 'growth')).toEqual([
       { prefix: '/me/loyalty', upstream: 'growth', auth: 'customer', exact: true, methods: ['GET'] },
       { prefix: '/loyalty', upstream: 'growth', auth: 'staff' },
@@ -45,6 +51,11 @@ describe('growth at the gateway', () => {
       { prefix: '/orders/*/feedback', upstream: 'growth', auth: 'pub', exact: true, methods: ['POST'] },
       { prefix: '/feedback', upstream: 'growth', auth: 'staff' },
       { prefix: '/review-requests/send', upstream: 'growth', auth: 'staff', exact: true, methods: ['POST'] },
+      { prefix: '/gift-cards', upstream: 'growth', auth: 'staff' },
+      { prefix: '/gift-cards', upstream: 'growth', auth: 'pub', exact: true, methods: ['POST'] },
+      { prefix: '/gift-cards/*', upstream: 'growth', auth: 'pub', exact: true, methods: ['GET'] },
+      { prefix: '/gift-cards/balance', upstream: 'growth', auth: 'pub', exact: true, methods: ['POST'] },
+      { prefix: '/gift-cards/redeem', upstream: 'growth', auth: 'pub', exact: true, methods: ['POST'] },
     ]);
   });
 });
