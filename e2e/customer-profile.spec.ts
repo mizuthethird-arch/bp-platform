@@ -62,7 +62,7 @@ test('a customer saves the profile, preferences and consents and confirms a new 
   expect(changed.status).toBe(200);
   expect((await api(page, 'GET', '/me/preferences')).body).toMatchObject({ language: 'gl', allergen_filter: ['gluten', 'molluscs'] });
 
-  const policy = { policy_version: '2026-12', source: 'pwa' };
+  const policy = { policy_version: '2027-01', source: 'pwa' };
   expect((await api(page, 'POST', '/me/consents', { kind: 'privacy', granted: true, ...policy })).status).toBe(201);
   expect((await api(page, 'POST', '/me/consents', { kind: 'marketing', granted: true, ...policy })).status).toBe(201);
   expect((await api(page, 'POST', '/me/consents', { kind: 'marketing', granted: false, ...policy })).status).toBe(201);

@@ -20,7 +20,7 @@ The rest of the open tasks of Part 1 is built and on `dev`. Checked on 2026-12-2
 | Sign the allergen sheet of the real menu | `make allergen-sheet`, then `e2e/artifacts/allergens.pdf` | T107_05 |
 | Choose a native speaker who approves the Galician of the menu, the web and the panel | `seed/real-menu/menu.csv`, `src/i18n/gl.json` of bp-public-pwa, `docs/ux/extended.md` of the panel | T107_03, T160_05 |
 | Give the legal name, NIF, address, contact email and registry data | `LEGAL_OWNER` in `src/site/legal.ts` of bp-public-pwa | T158_03 |
-| Approve in writing the privacy, legal notice and cookies pages. The English and Portuguese ones need a reader too | `/privacidad`, `/aviso-legal` and `/cookies` of the public site. The signed PDF goes to `docs/legal/` | T158_05 |
+| Approve in writing the new text, version 2027-01, of the privacy page and the legal notice, and the cookies page. It is a draft: give the date it applies from, the names, contracts and countries of the providers, and the missing periods. The English and Portuguese ones need a reader too | `/privacidad`, `/aviso-legal` and `/cookies` of the public site. The signed PDF goes to `docs/legal/` | T158_05 |
 | Check the menu and the allergens on the demo | Panel, "Carta y productos" | T279_02 |
 | Review the six extended screens on the tablet and the phone | `docs/ux/extended.md` of the panel | T245_03 |
 | Do the 27 tasks of the panel alone and sign the note | `docs/acceptance/panel-walkthrough.md` | T219_02, T219_03 |

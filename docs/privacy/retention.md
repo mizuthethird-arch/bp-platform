@@ -29,7 +29,7 @@ A ZIP with one JSON file for each part: `perfil`, `preferencias`, `consentimient
 | identity · `users` | The row, as a closed account with the id | Email (replaced by `erased-<id>@erased.invalid`), name, phone, password hash, provider links, pending email changes, all sessions |
 | customers | The count of orders of the customer and the request itself | Name, phone hash, last 3 digits, email, link to the account, usual items, preferences, consents, the name on the request |
 | ordering · `orders` | Amounts, lines, statuses and dates for 6 years (accounting) | `customer_name`, `customer_email`, `notes`, tracking token, link to the account, item notes |
-| payments | Amounts and methods for 6 years (accounting) | The label of the parts of a split bill, the saved cards |
+| payments | Amounts and methods for 6 years (accounting). The brand, last 4 digits and provider reference of the removed cards. See the open points | The label of the parts of a split bill. The saved cards are hidden and deleted at the provider |
 | notify | Nothing about the person | Contacts, consents, notifications, devices and WhatsApp opt-in |
 | growth | Ratings and used promo codes, without the customer | Stamp card and its movements, review requests, the comment of the ratings |
 | booking | Reservations, which are not linked to an account and go after 90 days | Waitlist entries |
@@ -61,6 +61,7 @@ Nothing deletes this data by age, because its period is missing or two rules con
 
 - **Guests in customers.** A guest who orders gets a customer record with name, email and hash of the phone. The rule is "while the account exists", but a guest has no account.
 - **Email of an order.** The notice gives 30 days to the name and the notes and says nothing of the email in `ordering.orders`.
+- **Removed cards.** A card that the customer removes, or that goes with the account, is deleted at the provider, but its row stays hidden in `payments.saved_payment_methods` with the brand, the last 4 digits and the customer id.
 - **Names of former staff.** The rule was 12 months after they leave, but the working-time record of 4 years takes the names from identity, so they stay. Orders, payments, stock and purchases also keep the name of who did each thing.
 - **Gift cards.** The address and the message stay until the card expires, 2 years, and not only until it is sent.
 - **Files in `bp-exports`.** The links expire, but the accounting and report files stay.

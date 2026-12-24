@@ -7,7 +7,7 @@ GDPR art. 30. Controller: Bar Praza. The name, address, tax id and privacy conta
 | Accounts | Customers | Name, email, phone, password hash, language, sessions with a hash of the address | Sign in. Contract | identity | While the account exists |
 | Customer record | Customers | Name, hash and last 3 digits of the phone, email, usual items, preferences, consents | Attend the customer. Contract, and consent for marketing | customers | While the account exists |
 | Orders | Customers and guests | Name, email, notes, items | Prepare and hand over the order. Contract | ordering | Name and notes 30 days after the order ends. Amounts 6 years. The email, see the open points |
-| Payments | Customers | Method, amount, name on a part of a split bill, brand and last 4 digits of a saved card | Charge and refund. Contract, legal obligation | payments | 6 years. Saved cards until the customer removes them |
+| Payments | Customers | Method, amount, name on a part of a split bill, brand and last 4 digits of a saved card | Charge and refund. Contract, legal obligation | payments | 6 years. Saved cards until the customer removes them, then the hidden row of the open points |
 | Invoices | Customers who ask for one | Name and tax id | Issue the invoice. Legal obligation | fiscal | 6 years |
 | Messages | Customers and guests | Email, phone, devices, delivery log with the last 3 digits | Tell the customer about the order. Contract | notify | 90 days |
 | Loyalty, codes and ratings | Customers | Stamps, used codes, rating and comment | Rewards. Contract | growth | While the account exists |
@@ -35,7 +35,7 @@ The legal limit is one month, so the time goes into checking who asks, not into 
 
 ## Open points
 
-- Data without a period, or with two that contradict each other: guests in customers, the email of an order, the names of former staff, gift cards and the files in `bp-exports`. The list is in [docs/privacy/retention.md](../privacy/retention.md#open-points).
+- Data without a period, or with two that contradict each other: guests in customers, the email of an order, the removed cards, the names of former staff, gift cards and the files in `bp-exports`. The list is in [docs/privacy/retention.md](../privacy/retention.md#open-points).
 - The answers a service stores to repeat a call (`idempotency_keys`) are out of date after a day, but the row stays until the same key comes again. Ordering and booking delete them.
 - The published events of a service hold the data of the event for 7 days in its `outbox`.
 - An erased person is still in the backups until they are deleted. After `make restore`, repeat the erasures made after that backup.
