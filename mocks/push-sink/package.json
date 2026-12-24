@@ -26,5 +26,10 @@
     "vitest": "5.1.1",
     "web-push": "3.6.7",
     "@types/web-push": "3.6.4"
+  },
+  "pnpm": {
+    "overrides": {
+      "mysql2": "3.25.0"
+    }
   }
 }

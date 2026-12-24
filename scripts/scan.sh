@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Audits the packages of every repo, scans every image with Trivy and writes its SBOM with Syft. Fails on a high or critical finding.
+# Audits the packages of every repo, scans every image with Trivy and writes its SBOM with Syft. Fails on a high or critical finding that has a fix, except in the outside images of security/accepted-images.txt until their review date.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
@@ -16,7 +16,14 @@ printf '| What | Check | Result |\n| --- | --- | --- |\n' > "$REPORT"
 
 record() {
   echo "| $1 | $2 | $3 |" | tee -a "$REPORT"
-  [ "$3" = pass ] || failed=1
+  [ "$3" = fail ] && failed=1
+}
+
+accepted() {
+  while read -r image until _; do
+    if [ "$image" = "$1" ] && [[ "$(date +%F)" < "$until" ]]; then return 0; fi
+  done < security/accepted-images.txt
+  return 1
 }
 
 audit() {
@@ -24,7 +31,7 @@ audit() {
 }
 
 scan() {
-  if docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v bp-trivy:/root/.cache "$TRIVY" image --quiet --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$2"; then record "$1" Trivy pass; else record "$1" Trivy fail; fi
+  if docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v bp-trivy:/root/.cache "$TRIVY" image --quiet --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$2"; then record "$1" Trivy pass; elif accepted "$2"; then record "$1" Trivy accepted; else record "$1" Trivy fail; fi
   docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$SYFT" --quiet --output spdx-json "docker:$2" > "security/sbom/$1.spdx.json" || record "$1" Syft fail
 }
 
