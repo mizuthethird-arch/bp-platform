@@ -17,8 +17,8 @@ describe('system.yml', () => {
     expect(commands(job)).toContain('./.github/actions/prepare');
   });
 
-  it('starts all the services on an empty machine, seeds them and runs the smoke specs', () => {
-    expect(commands('smoke').filter((command) => command.startsWith('make'))).toEqual(['make up-full', 'make seed', 'make smoke', 'make memory']);
+  it('starts all the services on an empty machine, seeds them, runs the smoke specs and loads the demo data', () => {
+    expect(commands('smoke').filter((command) => command.startsWith('make'))).toEqual(['make up-full', 'make seed', 'make smoke', 'make seed-demo', 'make allergen-sheet', 'make memory']);
   });
 
   it('loses the data between the backup and the restore, and proves the result with the smoke specs', () => {

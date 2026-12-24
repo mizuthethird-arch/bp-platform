@@ -6,6 +6,7 @@ export MSYS_NO_PATHCONV=1
 export COMPOSE_PARALLEL_LIMIT="${COMPOSE_PARALLEL_LIMIT:-2}"
 
 REPOS="${BP_REPOS_DIR:-..}"
+REAL_MENU="${REAL_MENU:-seed/real-menu/menu.csv}"
 INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs mailpit oauth wiremock payments-sim push-sink printer-sim lgtm verdaccio legacy-migrate legacy panel"
 FULL_EXTRA="stripe-mock print-bridge"
 CORE="gateway identity venue realtime catalog ordering payments reports notify customers content ops inventory"
@@ -58,6 +59,11 @@ specs() {
     save_logs
     exit 1
   fi
+}
+
+# menu <real|demo|sheet>
+menu() {
+  run docker compose --profile core --profile e2e run --rm --no-deps -e STAFF_EMAIL -e STAFF_PASSWORD e2e sh -c "pnpm install --frozen-lockfile --silent && node scripts/run-menu.ts $1"
 }
 
 trust_ca() {
@@ -123,7 +129,13 @@ case "$target" in
     for name in $(existing $SEED_ORDER); do
       run docker compose $ALL_PROFILES run --rm --build "$name" pnpm seed
     done
+    if [ -f "$REAL_MENU" ]; then menu real; fi
     ;;
+  seed-demo)
+    menu demo
+    run docker compose $ALL_PROFILES run --rm reports pnpm rebuild:dev
+    ;;
+  allergen-sheet) menu sheet ;;
   e2e)
     specs "--profile core" --project=core
     ;;
@@ -140,5 +152,5 @@ case "$target" in
   memory) run node scripts/run-memory.ts ;;
   contracts) run node scripts/run-contract-suites.ts ;;
   load) run env "LOAD=${service:-1}" docker compose --profile load run --rm k6 ;;
-  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e | e2e-full [times] | smoke | load [times] | memory | contracts | scan | zap | backup | restore [folder]" ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | seed-demo | allergen-sheet | e2e | e2e-full [times] | smoke | load [times] | memory | contracts | scan | zap | backup | restore [folder]" ;;
 esac

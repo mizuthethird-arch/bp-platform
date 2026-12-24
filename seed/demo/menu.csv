@@ -1,0 +1,30 @@
+category,category_gl,product,product_gl,variant,price_cents,allergens,traces,es,gl
+Raciones,Racións,Pulpo á feira,Polbo á feira,Media,1100,moluscos,crustaceos,"Pulpo cocido con aceite de oliva, sal gorda y pimentón.","Polbo cocido con aceite de oliva, sal groso e pemento."
+Raciones,,Pulpo á feira,,Entera,1900,,,,
+Raciones,Racións,Tortilla de patatas,Tortilla de patacas,Media,300,huevo,,"Patata, huevo y cebolla. Hecha al momento.","Pataca, ovo e cebola. Feita no momento."
+Raciones,,Tortilla de patatas,,Entera,1400,,,,
+Raciones,Racións,Pimientos de Padrón,Pementos de Padrón,Única,700,ninguno,,Fritos con sal gorda. Unos pican y otros no.,Fritidos con sal groso. Uns pican e outros non.
+Raciones,Racións,Croquetas de jamón,Croquetas de xamón,Media,500,gluten leche huevo,pescado moluscos,Caseras y cremosas por dentro.,Caseiras e cremosas por dentro.
+Raciones,,Croquetas de jamón,,Entera,900,,,,
+Raciones,Racións,Empanada de bonito,Empanada de bonito,Única,450,gluten pescado huevo,leche,"Masa fina con bonito, cebolla y pimiento.","Masa fina con bonito, cebola e pemento."
+Raciones,Racións,Calamares a la romana,Calamares á romana,Única,1200,gluten moluscos huevo,pescado crustaceos,Rebozados y fritos. Con limón.,Rebozados e fritidos. Con limón.
+Raciones,Racións,Gambas al ajillo,Camaróns ao allo,Única,1000,crustaceos,moluscos pescado,"En cazuela, con ajo y guindilla.","En cazola, con allo e guindilla."
+Raciones,Racións,Chorizo a la sidra,Chourizo á sidra,Única,800,sulfitos,,Chorizo cocido despacio en sidra.,Chourizo cocido amodo en sidra.
+Raciones,Racións,Lacón con grelos,Lacón con grelos,Única,1200,sulfitos,,"Lacón, grelos, cachelos y chorizo.","Lacón, grelos, cachelos e chourizo."
+Raciones,Racións,Berberechos a la plancha,Berberechos á prancha,Única,900,moluscos,crustaceos,Abiertos en la plancha con limón.,Abertos na prancha con limón.
+Raciones,Racións,Ensaladilla rusa,Ensaladilla rusa,Única,650,huevo pescado,,"Patata, bonito, huevo y mahonesa.","Pataca, bonito, ovo e maionesa."
+Bocadillos,Bocadillos,Bocadillo de lomo,Bocadillo de lombo,Única,650,gluten,sesamo,Lomo a la plancha en pan de barra.,Lombo á prancha en pan de barra.
+Bocadillos,Bocadillos,Bocadillo de tortilla,Bocadillo de tortilla,Única,550,gluten huevo,sesamo,Tortilla de patatas en pan de barra.,Tortilla de patacas en pan de barra.
+Bocadillos,Bocadillos,Bocadillo de jamón,Bocadillo de xamón,Única,600,gluten,sesamo,Jamón serrano con tomate y aceite.,Xamón serrano con tomate e aceite.
+Bocadillos,Bocadillos,Bocadillo de calamares,Bocadillo de calamares,Única,900,gluten moluscos huevo,sesamo pescado crustaceos,Calamares a la romana en pan de barra.,Calamares á romana en pan de barra.
+Bocadillos,Bocadillos,Bocadillo vegetal,Bocadillo vexetal,Única,550,gluten,sesamo huevo,"Lechuga, tomate, cebolla y pimiento asado.","Leituga, tomate, cebola e pemento asado."
+Postres,Sobremesas,Flan casero,Flan caseiro,Única,350,huevo leche,,"De huevo, con caramelo.","De ovo, con caramelo."
+Postres,Sobremesas,Tarta de queso,Tarta de queixo,Única,450,gluten leche huevo,frutos_secos,"Al horno, con base de galleta.","Ao forno, con base de galleta."
+Postres,Sobremesas,Torrija,Torrixa,Única,400,gluten leche huevo,frutos_secos,"Pan empapado en leche, con azúcar y canela.","Pan mollado en leite, con azucre e canela."
+Postres,Sobremesas,Arroz con leche,Arroz con leite,Única,380,leche,,Cremoso y con canela.,Cremoso e con canela.
+Bebidas,Bebidas,Agua mineral,Auga mineral,Única,200,ninguno,,Botella de medio litro.,Botella de medio litro.
+Bebidas,Bebidas,Refresco de cola,Refresco de cola,Única,250,ninguno,,Botellín frío con hielo y limón.,Botella pequena fría con xeo e limón.
+Bebidas,Bebidas,Cerveza de barril,Cervexa de barril,Única,280,gluten,,Caña bien tirada.,Cana ben tirada.
+Bebidas,Bebidas,Vino de la casa,Viño da casa,Única,230,sulfitos,,Copa de blanco o tinto.,Copa de branco ou tinto.
+Bebidas,Bebidas,Café,Café,Única,150,ninguno,leche,"Solo, cortado o con leche.","Só, cortado ou con leite."
+Bebidas,Bebidas,Zumo de naranja,Zume de laranxa,Única,300,ninguno,,Exprimido al momento.,Espremido no momento.

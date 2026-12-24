@@ -33,6 +33,8 @@ jobs:
       - run: make up-full
       - run: make seed
       - run: make smoke
+      - run: make seed-demo
+      - run: make allergen-sheet
       - run: make memory
       - uses: pnpm/action-setup@v4
       - run: echo "127.0.0.1 verdaccio" | sudo tee -a /etc/hosts

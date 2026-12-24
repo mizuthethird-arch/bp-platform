@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { createConnection, type RowDataPacket } from 'mysql2/promise';
 
-async function withOrdering<T>(work: (connection: Awaited<ReturnType<typeof createConnection>>) => Promise<T>): Promise<T> {
+/** Opens a connection as the ordering database user and closes it after the work. Only for the local stack. */
+export async function withOrdering<T>(work: (connection: Awaited<ReturnType<typeof createConnection>>) => Promise<T>): Promise<T> {
   const connection = await createConnection({
     host: process.env.ORDERING_DB_HOST ?? '127.0.0.1',
     user: 'ordering',

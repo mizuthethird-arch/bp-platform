@@ -117,6 +117,28 @@ describe('scripts/platform.sh', () => {
     ]);
   });
 
+  const menu = (task: string) =>
+    `docker compose --profile core --profile e2e run --rm --no-deps -e STAFF_EMAIL -e STAFF_PASSWORD e2e sh -c pnpm install --frozen-lockfile --silent && node scripts/run-menu.ts ${task}`;
+
+  it('seed loads the menu of the bar after the services, only when the file is there', () => {
+    const file = join(repos, 'menu.csv');
+    expect(platform('seed').out).not.toContain('run-menu');
+    writeFileSync(file, '');
+    process.env.REAL_MENU = file;
+    const { status, out } = platform('seed');
+    delete process.env.REAL_MENU;
+    expect(status).toBe(0);
+    expect(dockerLines(out).at(-1)).toBe(menu('real'));
+  });
+
+  it('seed-demo loads the demo data and then refills the reports with its orders', () => {
+    expect(dockerLines(platform('seed-demo').out)).toEqual([menu('demo'), 'docker compose --profile core --profile full run --rm reports pnpm rebuild:dev']);
+  });
+
+  it('allergen-sheet prints the sheet from the running stack', () => {
+    expect(dockerLines(platform('allergen-sheet').out)).toEqual([menu('sheet')]);
+  });
+
   it('runs the e2e container with the e2e and core profiles, because it waits for ops', () => {
     const { status, out } = platform('e2e');
     expect(status).toBe(0);
