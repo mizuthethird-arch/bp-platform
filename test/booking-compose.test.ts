@@ -46,6 +46,8 @@ describe('booking in compose.yaml', () => {
     'JWKS_URL=http://identity:3000/.well-known/jwks.json',
     'JWT_ISSUER=https://identity.barpraza.test',
     'CSRF_ALLOWED_ORIGINS=https://bp.localhost',
+    'CONTENT_URL=http://content:3000',
+    'NOTIFY_URL=http://notify:3000',
   ])('sets %s', (line) => {
     expect(env).toContain(line);
   });
@@ -66,10 +68,18 @@ describe('booking at the gateway', () => {
     expect(table.upstreams['booking']).toEqual({ url: 'http://booking:3000', prefix: '/api/v1' });
   });
 
-  it('opens only the read of a QR to anyone and keeps its creation for staff', () => {
+  it('opens the read of a QR, a reservation, the sign-up for an event and the waitlist to anyone, and keeps the rest for staff', () => {
     expect(table.routes.filter((route) => route.upstream === 'booking')).toEqual([
       { prefix: '/tables/*/qr', upstream: 'booking', auth: 'staff', exact: true, methods: ['POST'] },
       { prefix: '/qr/*', upstream: 'booking', auth: 'pub', exact: true, methods: ['GET'] },
+      { prefix: '/reservations', upstream: 'booking', auth: 'staff' },
+      { prefix: '/reservations', upstream: 'booking', auth: 'pub', exact: true, methods: ['POST'] },
+      { prefix: '/reservations/availability', upstream: 'booking', auth: 'pub', exact: true, methods: ['GET'] },
+      { prefix: '/events/*/rsvp', upstream: 'booking', auth: 'pub', exact: true, methods: ['GET', 'POST'] },
+      { prefix: '/events/*/rsvp/*', upstream: 'booking', auth: 'pub', exact: true, methods: ['DELETE'] },
+      { prefix: '/events/*/rsvps', upstream: 'booking', auth: 'staff', exact: true, methods: ['GET'] },
+      { prefix: '/waitlist', upstream: 'booking', auth: 'staff' },
+      { prefix: '/waitlist', upstream: 'booking', auth: 'pub', exact: true, methods: ['POST'] },
     ]);
   });
 

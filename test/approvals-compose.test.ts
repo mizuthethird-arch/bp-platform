@@ -27,10 +27,10 @@ describe('ops, which asks for approvals', () => {
     }
   });
 
-  it('may check a PIN, read an order total, cancel an order and comp it, and nothing else', () => {
+  it('may check a PIN, read an order total, cancel an order, move its status and comp it, and nothing else', () => {
     const clients = identityEnv.match(/^SERVICE_CLIENT_SCOPES=(.+)$/m)?.[1]?.split(',') ?? [];
     expect(clients.filter((client) => client.startsWith('ops='))).toEqual([
-      'ops=staff.read staff.pin orders.total orders.cancel payments.comp',
+      'ops=staff.read staff.pin orders.total orders.cancel orders.status payments.comp',
     ]);
   });
 
@@ -40,6 +40,7 @@ describe('ops, which asks for approvals', () => {
       { prefix: '/approvals', upstream: 'ops', auth: 'staff' },
       { prefix: '/audit-log', upstream: 'ops', auth: 'staff', exact: true, methods: ['GET'] },
       { prefix: '/feature-flags', upstream: 'ops', auth: 'staff', exact: true, methods: ['GET'] },
+      { prefix: '/sync', upstream: 'ops', auth: 'staff', exact: true, methods: ['POST'] },
     ]);
   });
 });

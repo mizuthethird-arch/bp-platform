@@ -1221,6 +1221,7 @@ services:
         target: db_migrator_password
       - gateway_internal_key
       - service_client_secret_growth
+      - gift_card_code_secret
     depends_on:
       growth-migrate:
         condition: service_completed_successfully
@@ -1705,6 +1706,8 @@ secrets:
     file: ./secrets/service_client_secret_growth.txt
   service_client_secret_content:
     file: ./secrets/service_client_secret_content.txt
+  gift_card_code_secret:
+    file: ./secrets/gift_card_code_secret.txt
   whatsapp_app_secret:
     file: ./secrets/whatsapp_app_secret.txt
   whatsapp_verify_token:

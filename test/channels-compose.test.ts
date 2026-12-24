@@ -11,7 +11,7 @@ const SCOPES: Record<string, string> = {
   channels: 'orders.create orders.read flags.read',
   notify: 'flags.read',
   venue: 'flags.read',
-  growth: 'messages.review flags.read',
+  growth: 'messages.review flags.read payments.gift notifications.send',
   content: 'flags.read',
 };
 
