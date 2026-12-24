@@ -32,6 +32,10 @@ describe('system.yml', () => {
     expect(commands(drill)).toContain(`pnpm exec vitest run --config vitest.platform.config.ts ${drill}`);
   });
 
+  it('runs the Saturday load and three times that load', () => {
+    expect(commands('load').filter((command) => command.startsWith('make load'))).toEqual(['make load', 'make load x=3']);
+  });
+
   it('runs the contract suite of every provider', () => {
     expect(commands('contracts')).toContain('make contracts');
   });

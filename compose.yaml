@@ -25,6 +25,7 @@ services:
       default:
         aliases:
           - oauth.bp.localhost
+          - bp.localhost
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:2019/config/"]
       interval: 5s
@@ -1624,6 +1625,19 @@ services:
       retries: 30
       start_period: 20s
     restart: unless-stopped
+
+  k6:
+    profiles: [load]
+    image: grafana/k6:2.4.0
+    environment:
+      LOAD: ${LOAD:-1}
+      DURATION: ${DURATION:-3m}
+      K6_PROMETHEUS_RW_SERVER_URL: http://lgtm:9090/api/v1/write
+      K6_PROMETHEUS_RW_TREND_STATS: p(95),max
+    volumes:
+      - ./load:/load:ro
+    command: ["run", "--quiet", "--out", "experimental-prometheus-rw", "/load/saturday.js"]
+    restart: "no"
 
   e2e:
     profiles: [e2e]

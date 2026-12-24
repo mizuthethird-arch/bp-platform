@@ -148,6 +148,11 @@ describe('scripts/platform.sh', () => {
     expect(platform('restore', '20260101T000000Z').out.trim()).toBe('bash scripts/restore.sh 20260101T000000Z');
   });
 
+  it('load runs k6 once, or as many times over the Saturday load as asked', () => {
+    expect(platform('load').out.trim()).toBe('env LOAD=1 docker compose --profile load run --rm k6');
+    expect(platform('load', '3').out.trim()).toBe('env LOAD=3 docker compose --profile load run --rm k6');
+  });
+
   it('memory and contracts run their scripts', () => {
     expect(platform('memory').out.trim()).toBe('node scripts/run-memory.ts');
     expect(platform('contracts').out.trim()).toBe('node scripts/run-contract-suites.ts');

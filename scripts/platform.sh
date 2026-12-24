@@ -126,7 +126,8 @@ case "$target" in
       exit 1
     fi
     ;;
+  load) run env "LOAD=${service:-1}" docker compose --profile load run --rm k6 ;;
   memory) run node scripts/run-memory.ts ;;
   contracts) run node scripts/run-contract-suites.ts ;;
-  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e | smoke | memory | contracts | backup | restore [folder]" ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e | smoke | load [times] | memory | contracts | backup | restore [folder]" ;;
 esac

@@ -1,4 +1,4 @@
-.PHONY: public-build ci-local hook simulate-aggregator up up-full down reset seed e2e smoke memory contracts backup restore secrets logs ps migrate reports-rebuild test-platform trust-ca export-ca
+.PHONY: public-build ci-local hook simulate-aggregator up up-full down reset seed e2e smoke load memory contracts backup restore secrets logs ps migrate reports-rebuild test-platform trust-ca export-ca
 
 up:
 	bash scripts/platform.sh up
@@ -23,6 +23,9 @@ e2e:
 
 smoke:
 	bash scripts/platform.sh smoke
+
+load:
+	bash scripts/platform.sh load $(x)
 
 memory:
 	bash scripts/platform.sh memory
