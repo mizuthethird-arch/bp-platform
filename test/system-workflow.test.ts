@@ -21,8 +21,8 @@ describe('system.yml', () => {
     expect(commands('smoke').filter((command) => command.startsWith('make'))).toEqual(['make up-full', 'make seed', 'make smoke', 'make memory']);
   });
 
-  it('proves the alerts against the whole stack', () => {
-    expect(commands('alerts')).toContain('pnpm exec vitest run --config vitest.platform.config.ts alerts');
+  it.each(['alerts', 'chaos'])('runs the %s drill against the whole stack', (drill) => {
+    expect(commands(drill)).toContain(`pnpm exec vitest run --config vitest.platform.config.ts ${drill}`);
   });
 
   it('runs the contract suite of every provider', () => {

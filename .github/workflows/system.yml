@@ -56,6 +56,32 @@ jobs:
       - if: failure()
         run: docker compose logs --no-color --tail 80 lgtm mysql
 
+  chaos:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+        with:
+          token: ${{ github.token }}
+      - uses: pnpm/action-setup@v4
+      - run: make up-full
+      - run: make seed
+      - run: echo "127.0.0.1 verdaccio" | sudo tee -a /etc/hosts
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run --config vitest.platform.config.ts chaos
+      - if: failure()
+        run: docker compose --profile core --profile full logs --no-color --tail 60 ordering reports notify inventory rabbitmq
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chaos-report
+          path: e2e/artifacts
+          retention-days: 14
+
   contracts:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
     runs-on: ubuntu-24.04
