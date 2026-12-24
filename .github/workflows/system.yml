@@ -48,6 +48,8 @@ jobs:
           name: smoke-report
           path: e2e/artifacts
           retention-days: 14
+      - if: failure()
+        run: docker compose --profile core --profile full logs --no-color --tail 200 gateway catalog ordering mysql
 
   restore:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
@@ -87,6 +89,8 @@ jobs:
           echo "$(wc -l < "$RUNNER_TEMP/photos") photos open after the restore" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Record how long it took
         run: echo "From losing the data to a green smoke run $(( $(date +%s) - $(cat "$RUNNER_TEMP/lost") )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: failure()
+        run: docker compose --profile core --profile full logs --no-color --tail 200 gateway catalog ordering mysql
 
   alerts:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')

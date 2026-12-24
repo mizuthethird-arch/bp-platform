@@ -39,6 +39,11 @@ describe('system.yml', () => {
     expect(commands(drill)).toContain(`pnpm exec vitest run --config vitest.platform.config.ts ${drill}`);
   });
 
+  it.each(['smoke', 'restore'])('prints the service logs when the %s job fails', (job) => {
+    const step = jobs[job]!.steps.find((step) => step.if === 'failure()');
+    expect(step?.run).toBe('docker compose --profile core --profile full logs --no-color --tail 200 gateway catalog ordering mysql');
+  });
+
   it('runs the Saturday load and three times that load', () => {
     expect(commands('load').filter((command) => command.startsWith('make load'))).toEqual(['make load', 'make load x=3']);
   });
