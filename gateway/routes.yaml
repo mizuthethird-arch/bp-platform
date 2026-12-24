@@ -182,3 +182,25 @@ routes:
   # Google review requests (growth.manage) and Instagram posts (content.manage).
   - { prefix: /review-requests/send, upstream: growth, auth: staff, exact: true, methods: [POST] }
   - { prefix: /social/posts, upstream: content, auth: staff }
+  # Table reservations: anyone asks for one and sees the free times; booking checks reservations.manage for the rest.
+  - { prefix: /reservations, upstream: booking, auth: staff }
+  - { prefix: /reservations, upstream: booking, auth: pub, exact: true, methods: [POST] }
+  - { prefix: /reservations/availability, upstream: booking, auth: pub, exact: true, methods: [GET] }
+  # Sign-up for an event: the id of the answer is the only key to cancel it. The list of names is for staff.
+  - { prefix: /events/*/rsvp, upstream: booking, auth: pub, exact: true, methods: [GET, POST] }
+  - { prefix: /events/*/rsvp/*, upstream: booking, auth: pub, exact: true, methods: [DELETE] }
+  - { prefix: /events/*/rsvps, upstream: booking, auth: staff, exact: true, methods: [GET] }
+  # Who wants a notice when the bar takes orders again.
+  - { prefix: /waitlist, upstream: booking, auth: staff }
+  - { prefix: /waitlist, upstream: booking, auth: pub, exact: true, methods: [POST] }
+  # Gift cards: anyone buys one, sees the one they bought, and checks or uses a code. growth checks growth.manage for the rest.
+  - { prefix: /gift-cards, upstream: growth, auth: staff }
+  - { prefix: /gift-cards, upstream: growth, auth: pub, exact: true, methods: [POST] }
+  - { prefix: /gift-cards/*, upstream: growth, auth: pub, exact: true, methods: [GET] }
+  - { prefix: /gift-cards/balance, upstream: growth, auth: pub, exact: true, methods: [POST] }
+  - { prefix: /gift-cards/redeem, upstream: growth, auth: pub, exact: true, methods: [POST] }
+  # What the console did without a connection.
+  - { prefix: /sync, upstream: ops, auth: staff, exact: true, methods: [POST] }
+  # Steps of the public web and errors of the browsers, without cookies.
+  - { prefix: /analytics/events, upstream: reports, auth: pub, exact: true, methods: [POST] }
+  - { prefix: /analytics/errors, upstream: reports, auth: pub, exact: true, methods: [POST] }

@@ -119,6 +119,7 @@ export function generateSecrets(root: string): void {
   secret('service_client_secret_venue', () => randomBase64Url(32));
   secret('service_client_secret_growth', () => randomBase64Url(32));
   secret('service_client_secret_content', () => randomBase64Url(32));
+  secret('gift_card_code_secret', () => randomBase64Url(32));
   secret('whatsapp_app_secret', () => randomBase64Url(32));
   secret('whatsapp_verify_token', () => randomBase64Url(32));
   secret('sms_auth_token', () => randomBase64Url(32));
