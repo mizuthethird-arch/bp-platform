@@ -65,7 +65,7 @@ async function printSheet(): Promise<void> {
   await canvas.setContent(allergenSheet(await ask(call, 'GET', '/admin/products'), today, !existsSync(REAL_MENU)));
   mkdirSync('e2e/artifacts', { recursive: true });
   const footerTemplate = '<div style="font-size:8px;width:100%;text-align:center"><span class="pageNumber"></span> / <span class="totalPages"></span></div>';
-  const pdf = await canvas.pdf({ format: 'A4', landscape: true, margin: { top: '10mm', bottom: '14mm', left: '10mm', right: '10mm' }, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate });
+  const pdf = await canvas.pdf({ format: 'A4', landscape: true, printBackground: true, margin: { top: '10mm', bottom: '14mm', left: '10mm', right: '10mm' }, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate });
   writeFileSync('e2e/artifacts/allergens.pdf', pdf);
   console.log('The allergen sheet is in e2e/artifacts/allergens.pdf');
 }

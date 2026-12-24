@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { allergenSheet, type SheetDish } from '../scripts/allergen-sheet.ts';
 
-const dish = (over: Partial<SheetDish>): SheetDish => ({ name: 'Pulpo', category: 'raciones', allergens: ['moluscos'], may_contain: ['crustaceos'], allergens_confirmed: true, ...over });
+const dish = (over: Partial<SheetDish>): SheetDish => ({ name: 'Pulpo', category: 'raciones', allergens: ['moluscos', 'crustaceos'], may_contain: ['crustaceos'], allergens_confirmed: true, ...over });
 const categories = [{ slug: 'raciones', name: 'Raciones' }, { slug: 'postres', name: 'Postres' }];
 
 describe('allergenSheet', () => {
@@ -12,7 +12,7 @@ describe('allergenSheet', () => {
     const row = /<tr><th scope="row">Pulpo<\/th>(.*?)<\/tr>/.exec(html)?.[1] ?? '';
     const cells = row.split('</td>').slice(0, -1);
     expect(cells).toHaveLength(14);
-    expect(cells[1]).toContain('T');
+    expect(cells[1]).toBe('<td class="trace">T');
     expect(cells[13]).toContain('SÍ');
     expect(cells.filter((cell) => cell === '<td>')).toHaveLength(12);
   });
