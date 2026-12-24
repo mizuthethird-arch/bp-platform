@@ -21,6 +21,13 @@ describe('system.yml', () => {
     expect(commands('smoke').filter((command) => command.startsWith('make'))).toEqual(['make up-full', 'make seed', 'make smoke', 'make memory']);
   });
 
+  it('loses the data between the backup and the restore, and proves the result with the smoke specs', () => {
+    const steps = commands('restore').map((command) => (command.includes('docker volume rm') ? 'lose' : command));
+    expect(steps.filter((command) => command.startsWith('make') || command === 'lose')).toEqual([
+      'make up-full', 'make seed', 'make smoke', 'make backup', 'lose', 'make restore', 'make up-full', 'make reports-rebuild', 'make smoke',
+    ]);
+  });
+
   it.each(['alerts', 'chaos'])('runs the %s drill against the whole stack', (drill) => {
     expect(commands(drill)).toContain(`pnpm exec vitest run --config vitest.platform.config.ts ${drill}`);
   });

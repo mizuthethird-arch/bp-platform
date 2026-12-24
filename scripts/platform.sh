@@ -104,6 +104,8 @@ case "$target" in
     run env CI=true pnpm install --frozen-lockfile
     run pnpm test-platform
     ;;
+  backup) run bash scripts/backup.sh ;;
+  restore) run bash scripts/restore.sh ${service:+"$service"} ;;
   seed)
     run docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts
     for name in $(existing $SEED_ORDER); do
@@ -126,5 +128,5 @@ case "$target" in
     ;;
   memory) run node scripts/run-memory.ts ;;
   contracts) run node scripts/run-contract-suites.ts ;;
-  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e | smoke | memory | contracts" ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e | smoke | memory | contracts | backup | restore [folder]" ;;
 esac
