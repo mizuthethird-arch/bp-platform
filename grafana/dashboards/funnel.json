@@ -32,7 +32,11 @@
         "defaults": {
           "unit": "short",
           "min": 0,
-          "decimals": 0
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
         },
         "overrides": []
       },
