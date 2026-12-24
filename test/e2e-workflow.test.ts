@@ -10,7 +10,7 @@ interface Step {
 }
 const workflow = parse(readFileSync('.github/workflows/e2e.yml', 'utf8')) as {
   on: { schedule: { cron: string }[]; pull_request: { types: string[] }; workflow_dispatch: unknown };
-  jobs: { e2e: { if: string; 'runs-on': string; env: Record<string, string>; steps: Step[] }; core: { if: string; steps: Step[] } };
+  jobs: { e2e: { if: string; 'runs-on': string; env: Record<string, string>; steps: Step[] }; core: { if: string; env: Record<string, string>; steps: Step[] } };
 };
 const { e2e, core } = workflow.jobs;
 const commands = e2e.steps.map((s) => s.run ?? '');
@@ -93,7 +93,7 @@ describe('e2e.yml', () => {
   });
 
   it('builds the images against the Verdaccio of the runner', () => {
-    expect(e2e.env).toEqual({ NPM_REGISTRY: 'http://127.0.0.1:4873', BUILD_NETWORK: 'host', COMPOSE_BAKE: 'false' });
+    for (const job of [e2e, core]) expect(job.env).toEqual({ NPM_REGISTRY: 'http://127.0.0.1:4873', BUILD_NETWORK: 'host', COMPOSE_BAKE: 'false' });
   });
 
   it('seeds the platform after it starts and before the suite runs', () => {

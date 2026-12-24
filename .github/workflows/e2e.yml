@@ -110,6 +110,10 @@ jobs:
     if: github.event_name != 'pull_request' && !inputs.venue_id
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      NPM_REGISTRY: http://127.0.0.1:4873
+      BUILD_NETWORK: host
+      COMPOSE_BAKE: 'false'
     steps:
       - uses: actions/checkout@v4
         with:
