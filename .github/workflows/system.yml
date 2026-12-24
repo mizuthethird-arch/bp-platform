@@ -129,6 +129,24 @@ jobs:
           path: e2e/artifacts
           retention-days: 14
 
+  load:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+        with:
+          token: ${{ github.token }}
+      - run: make up-full
+      - run: make seed
+      - run: make load
+      - run: make load x=3
+      - if: failure()
+        run: docker compose --profile core --profile full logs --no-color --tail 60 gateway catalog ordering
+
   contracts:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
     runs-on: ubuntu-24.04

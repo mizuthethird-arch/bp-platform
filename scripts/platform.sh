@@ -130,5 +130,6 @@ case "$target" in
   zap) run bash scripts/zap.sh ;;
   memory) run node scripts/run-memory.ts ;;
   contracts) run node scripts/run-contract-suites.ts ;;
-  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e | smoke | memory | contracts | scan | zap | backup | restore [folder]" ;;
+  load) run env "LOAD=${service:-1}" docker compose --profile load run --rm k6 ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e | smoke | load [times] | memory | contracts | scan | zap | backup | restore [folder]" ;;
 esac
