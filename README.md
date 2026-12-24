@@ -52,7 +52,8 @@ bash scripts/platform.sh logs ops
 | `make secrets` | Generates the dev secrets (T025) |
 | `make trust-ca` | Copies Caddy's root CA out of the container and installs it in the OS trust store |
 | `make test-platform` | Runs `tests/platform.test.ts` against the running stack: every infra container healthy and each service user denied on every other service's database. `tests/catalog-outage.test.ts` stops RabbitMQ for 30 s and checks that availability changes arrive once. `contracts/pacts` holds what each consumer reads from the catalog, verified by the bp-catalog tests |
-| `make seed`, `make e2e` | Added by T026 |
+| `make seed`, `make e2e` | Load the sample data, and run the browser tests that need only the core profile |
+| `make e2e-full r=3` | Runs every browser test on the full profile, 3 times each, and lists the routes they used |
 | `make smoke` | After `make up-full` and `make seed`: `/readyz` of the 21 services and one route of each through the gateway |
 | `make memory` | Writes the memory of every container to `e2e/artifacts/memory.md` |
 | `make backup` | Dumps every database and its binary logs into `backups/` ([docs/ops/database.md](docs/ops/database.md)) |
