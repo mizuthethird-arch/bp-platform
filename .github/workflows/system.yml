@@ -124,15 +124,6 @@ jobs:
       - run: make seed
       - run: make load
       - run: make load x=3
-      - name: TEMP find the limit
-        run: |
-          sed -i 's/^RATE_LIMIT_PER_MINUTE=.*/RATE_LIMIT_PER_MINUTE=1000000/' env/gateway.env
-          docker compose --profile core --profile full up -d --wait gateway
-          for x in 10 20 30 40; do
-            (sleep 90; docker stats --no-stream --format '{{.CPUPerc}} {{.Name}} {{.MemUsage}}' | sort -rn | head -12; uptime) &
-            make load x=$x || true
-            wait
-          done
       - if: failure()
         run: docker compose --profile core --profile full logs --no-color --tail 60 gateway catalog ordering
 
