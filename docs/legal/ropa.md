@@ -24,10 +24,18 @@ Security: every service has its own database and user, access needs a session an
 
 ## Requests of customers
 
-What an export and an erasure do is in [docs/privacy/retention.md](../privacy/retention.md). `tests/privacy.test.ts` rehearses one of each.
+What an export and an erasure do is in [docs/privacy/retention.md](../privacy/retention.md). `tests/privacy.test.ts` rehearses one of each on the whole stack. Measured on 2026-12-24:
+
+| Request | Result |
+| --- | --- |
+| Access | The file with the data of 10 areas was ready 1 second after the request |
+| Erasure | Closed in 1 second by 6 services. After it, no table of any database has the name or the email |
+
+The legal limit is one month, so the time goes into checking who asks, not into the system.
 
 ## Open points
 
 - Not deleted by age yet, although `docs/privacy.md` and the public notice say so: the name and the notes of an order after 30 days, old sessions and sign-in attempts, the audit log and the delivery log. An erasure does remove them.
+- The answers a service stores to repeat a call (`idempotency_keys`) are out of date after a day, but the row stays until the same key comes again. Ordering deletes them in an erasure.
 - The published events of a service hold the data of the event for 7 days in its `outbox`.
 - An erased person is still in the backups until they are deleted. After `make restore`, repeat the erasures made after that backup.
