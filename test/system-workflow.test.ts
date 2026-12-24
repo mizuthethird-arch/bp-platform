@@ -32,6 +32,10 @@ describe('system.yml', () => {
     expect(commands(drill)).toContain(`pnpm exec vitest run --config vitest.platform.config.ts ${drill}`);
   });
 
+  it('exports and erases a customer on the same stack', () => {
+    expect(commands('smoke')).toContain('pnpm exec vitest run --config vitest.platform.config.ts privacy');
+  });
+
   it('runs the contract suite of every provider', () => {
     expect(commands('contracts')).toContain('make contracts');
   });

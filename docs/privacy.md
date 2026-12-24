@@ -19,9 +19,7 @@ Legal bases (GDPR art. 6.1): **contract** (b), **legal obligation** (c), **legit
 | notify | Email address and phone used to send a message | Order and staff notifications | Contract | Delivery log 90 days; addresses erased on `customer.erasure_requested` |
 | ops · `audit_log` | `actor_id`, `ip_hash`, `request_id` | Who did what, for security and disputes | Legitimate interest; legal obligation | 12 months |
 
-No other service stores personal data. Other services keep only ids (`user_id`, `customer_id`), which point to nothing once the person is erased. `ip_hash` is a keyed hash of the IP address, never the raw IP.
-
-The `customers` and `notify` databases do not exist yet. Their rows here are what the contracts in `@barpraza/contracts` already promise; when a task creates those tables it must update this table first.
+The full record of processing activities, with every service, is in [docs/legal/ropa.md](legal/ropa.md). Services that are not there keep only ids (`user_id`, `customer_id`), which point to nothing once the person is erased. `ip_hash` is a keyed hash of the IP address, never the raw IP.
 
 ## Retention
 
@@ -41,8 +39,8 @@ The bar answers within one month (GDPR art. 12.3).
 
 1. The person writes to the bar's privacy contact or uses "Delete my account" in the app.
 2. The bar checks the identity (signed-in account or the email on file).
-3. Access: the bar exports what identity, customers, ordering and notify hold for that person.
-4. Erasure: customers publishes `customer.erasure_requested`. identity, ordering, payments, notify and ops consume it, each erases or minimises its own rows, and customers publishes `erasure.done` when finished. ops records the request and the completion in the audit log.
+3. Access: the bar exports what every service holds for that person.
+4. Erasure: customers publishes `customer.erasure_requested`. ordering, payments, notify, growth, booking and channels consume it, erase or minimise their own rows and answer `erasure.done`. customers closes the request and records it in the audit log.
 5. Data kept by legal obligation (accounting records of paid orders) is minimised, not deleted, and the answer says so.
 
 ## Cookies and browser storage
