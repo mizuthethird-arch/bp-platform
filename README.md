@@ -55,7 +55,7 @@ bash scripts/platform.sh logs ops
 | `make seed`, `make e2e` | Load the sample data, and run the browser tests that need only the core profile |
 | `make seed-demo` | Loads the demo menu, its pictures and a week of orders ([docs/acceptance/demo-script.md](docs/acceptance/demo-script.md)) |
 | `make allergen-sheet` | Writes the allergen sheet of the menu as `e2e/artifacts/allergens.pdf` ([seed/real-menu/README.md](seed/real-menu/README.md)) |
-| `make e2e-full r=3` | Runs every browser test on the full profile, 3 times each, and lists the routes they used |
+| `make e2e-full` | Runs every browser test on the full profile, and lists the routes they used |
 | `make smoke` | After `make up-full` and `make seed`: `/readyz` of the 21 services and one route of each through the gateway |
 | `make memory` | Writes the memory of every container to `e2e/artifacts/memory.md` |
 | `make backup` | Dumps every database and its binary logs into `backups/` ([docs/ops/database.md](docs/ops/database.md)) |

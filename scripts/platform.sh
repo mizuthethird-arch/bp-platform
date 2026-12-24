@@ -140,7 +140,7 @@ case "$target" in
     specs "--profile core" --project=core
     ;;
   e2e-full)
-    specs "$ALL_PROFILES" --repeat-each="${service:-1}"
+    specs "$ALL_PROFILES"
     [ -n "${PLATFORM_DRY_RUN:-}" ] || docker compose $ALL_PROFILES logs --no-color --no-log-prefix gateway > e2e/artifacts/gateway.log
     run docker compose $ALL_PROFILES --profile e2e run --rm --no-deps e2e node scripts/run-route-coverage.ts
     ;;
@@ -153,5 +153,5 @@ case "$target" in
   contracts) run node scripts/run-contract-suites.ts ;;
   handover) run node scripts/run-handover.ts ;;
   load) run env "LOAD=${service:-1}" docker compose --profile load run --rm k6 ;;
-  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | seed-demo | allergen-sheet | e2e | e2e-full [times] | smoke | load [times] | memory | contracts | handover | scan | zap | backup | restore [folder]" ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | seed-demo | allergen-sheet | e2e | e2e-full | smoke | load [times] | memory | contracts | handover | scan | zap | backup | restore [folder]" ;;
 esac

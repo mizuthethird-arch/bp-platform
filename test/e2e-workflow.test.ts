@@ -10,13 +10,13 @@ interface Step {
 }
 const workflow = parse(readFileSync('.github/workflows/e2e.yml', 'utf8')) as {
   on: { pull_request: { types: string[] }; workflow_dispatch: { inputs: { times: { default: string } } } };
-  jobs: { e2e: { if: string; 'runs-on': string; env: Record<string, string>; steps: Step[] }; core: { if: string; env: Record<string, string>; steps: Step[] } };
+  jobs: { e2e: { if: string; strategy: unknown; 'runs-on': string; env: Record<string, string>; steps: Step[] }; core: { if: string; env: Record<string, string>; steps: Step[] } };
 };
 const { e2e, core } = workflow.jobs;
 const commands = e2e.steps.map((s) => s.run ?? '');
 
 describe('e2e.yml', () => {
-  it('starts every night on dev, with every spec 3 times', () => {
+  it('starts every night on dev, with the suite 3 times', () => {
     const nightly = parse(readFileSync('.github/workflows/nightly.yml', 'utf8')) as { on: { schedule: { cron: string }[] }; jobs: { start: { steps: Step[] } } };
     expect(nightly.on.schedule).toEqual([{ cron: '30 2 * * *' }]);
     expect(nightly.jobs.start.steps.map((step) => step.run)).toEqual(['gh workflow run e2e.yml --ref dev -f times=3', 'gh workflow run system.yml --ref dev']);
@@ -105,8 +105,9 @@ describe('e2e.yml', () => {
     expect(run).toBeGreaterThan(seed);
   });
 
-  it('runs every spec as many times as asked, once for a pull request, and never hides a failure with a retry', () => {
-    expect(commands).toContain("make e2e-full r=${{ inputs.times || 1 }}");
+  it('runs the suite once, or 3 times on 3 machines when asked, and never hides a failure with a retry', () => {
+    expect(commands).toContain('make e2e-full');
+    expect(e2e.strategy).toEqual({ 'fail-fast': false, matrix: { run: "${{ fromJSON(inputs.times == '3' && '[1, 2, 3]' || '[1]') }}" } });
     expect(workflow.on.workflow_dispatch.inputs.times.default).toBe('1');
     expect(readFileSync('e2e/playwright.config.ts', 'utf8')).toContain('retries: 0');
   });
