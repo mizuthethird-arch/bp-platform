@@ -97,7 +97,6 @@ Only tickets sent to the kitchen by the staff appear here. Orders from the web s
 
 ## Not included
 
-- Voiding a line that is already in the kitchen from the panel. The API can do it.
 - Alerts by SMS, and changing which roles get an alert.
 - Tips by points, a draft of the rota, and editing a promo code.
 - History of the print queue and a test print.
