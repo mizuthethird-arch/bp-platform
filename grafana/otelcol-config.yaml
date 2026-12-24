@@ -32,6 +32,42 @@ receivers:
         enabled: true
       mysql.query.slow.count:
         enabled: true
+  httpcheck:
+    collection_interval: 15s
+    targets:
+      - endpoint: http://gateway:3000/readyz
+      - endpoint: http://identity:3000/readyz
+      - endpoint: http://venue:3000/readyz
+      - endpoint: http://realtime:3000/readyz
+      - endpoint: http://catalog:3000/readyz
+      - endpoint: http://ordering:3000/readyz
+      - endpoint: http://payments:3000/readyz
+      - endpoint: http://reports:3000/readyz
+      - endpoint: http://notify:3000/readyz
+      - endpoint: http://customers:3000/readyz
+      - endpoint: http://content:3000/readyz
+      - endpoint: http://ops:3000/readyz
+      - endpoint: http://inventory:3000/readyz
+      - endpoint: http://fiscal:3000/readyz
+      - endpoint: http://growth:3000/readyz
+      - endpoint: http://booking:3000/readyz
+      - endpoint: http://staffing:3000/readyz
+      - endpoint: http://hardware:3000/readyz
+      - endpoint: http://channels:3000/readyz
+      - endpoint: http://intel:3000/readyz
+      - endpoint: http://procurement:3000/readyz
+  sqlquery:
+    driver: mysql
+    datasource: otel_monitor:${file:/run/secrets/db_password_monitor}@tcp(mysql:3306)/monitor
+    collection_interval: 15s
+    queries:
+      - sql: SELECT service, lag_seconds FROM outbox_lag
+        metrics:
+          - metric_name: bp_outbox_lag_seconds
+            description: Age of the oldest event that is not published yet
+            value_column: lag_seconds
+            value_type: int
+            attribute_columns: [service]
 
 processors:
   batch:
@@ -61,7 +97,7 @@ service:
       processors: [batch]
       exporters: [otlphttp/traces]
     metrics:
-      receivers: [otlp, prometheus/collector, prometheus/rabbitmq, mysql]
+      receivers: [otlp, prometheus/collector, prometheus/rabbitmq, mysql, httpcheck, sqlquery]
       processors: [batch]
       exporters: [otlphttp/metrics]
     logs:

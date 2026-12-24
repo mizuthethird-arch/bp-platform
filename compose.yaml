@@ -1,3 +1,5 @@
+x-with-telemetry: &with-telemetry ["env", "OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318", "pnpm", "exec", "tsx", "watch", "--import", "@barpraza/service-kit/dist/instrument.js", "src/main.ts"]
+
 services:
   verdaccio:
     image: verdaccio/verdaccio:6.1.6
@@ -242,6 +244,7 @@ services:
       - lgtm-data:/data
       - ./grafana/dashboards:/bp-dashboards:ro
       - ./grafana/provisioning/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/bar-praza.yaml:ro
+      - ./grafana/provisioning/alerts.yaml:/otel-lgtm/grafana/conf/provisioning/alerting/bar-praza.yaml:ro
       - ./grafana/otelcol-config.yaml:/otel-lgtm/otelcol-config.yaml:ro
     secrets:
       - db_password_monitor
@@ -381,6 +384,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/gateway.env
     environment:
       CSRF_ALLOWED_ORIGINS: https://bp.localhost,https://public.bp.localhost${LAN_HOST:+,https://${LAN_HOST}}
@@ -444,6 +448,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/identity.env
     environment:
       CSRF_ALLOWED_ORIGINS: https://bp.localhost,https://public.bp.localhost${LAN_HOST:+,https://${LAN_HOST}}
@@ -528,6 +533,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/venue.env
     volumes:
       - ../bp-venue/src:/app/src
@@ -563,6 +569,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/realtime.env
     volumes:
       - ../bp-realtime/src:/app/src
@@ -610,6 +617,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/catalog.env
     volumes:
       - ../bp-catalog/src:/app/src
@@ -665,6 +673,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/ordering.env
     environment:
       INVENTORY_RESERVE: ${INVENTORY_RESERVE:-on}
@@ -723,6 +732,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/payments.env
     volumes:
       - ../bp-payments/src:/app/src
@@ -782,6 +792,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/reports.env
     volumes:
       - ../bp-reports/src:/app/src
@@ -839,6 +850,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/notify.env
     volumes:
       - ../bp-notify/src:/app/src
@@ -892,6 +904,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/customers.env
     volumes:
       - ../bp-customers/src:/app/src
@@ -950,6 +963,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/content.env
     volumes:
       - ../bp-content/src:/app/src
@@ -1006,6 +1020,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/ops.env
     volumes:
       - ../bp-ops/src:/app/src
@@ -1084,6 +1099,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/inventory.env
     volumes:
       - ../bp-inventory/src:/app/src
@@ -1152,6 +1168,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/fiscal.env
     volumes:
       - ../bp-fiscal/src:/app/src
@@ -1211,6 +1228,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/growth.env
     volumes:
       - ../bp-growth/src:/app/src
@@ -1268,6 +1286,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/booking.env
     volumes:
       - ../bp-booking/src:/app/src
@@ -1324,6 +1343,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/staffing.env
     volumes:
       - ../bp-staffing/src:/app/src
@@ -1380,6 +1400,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/hardware.env
     volumes:
       - ../bp-hardware/src:/app/src
@@ -1460,6 +1481,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/channels.env
     volumes:
       - ../bp-channels/src:/app/src
@@ -1517,6 +1539,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/intel.env
     volumes:
       - ../bp-intel/src:/app/src
@@ -1573,6 +1596,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-http://host.docker.internal:4873}
       network: ${BUILD_NETWORK:-default}
+    command: *with-telemetry
     env_file: env/procurement.env
     volumes:
       - ../bp-procurement/src:/app/src
