@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { callJson } from '../e2e/helpers/http.ts';
-import { clearMailbox, latestMailTo, readSignInCode } from '../e2e/helpers/mailpit.ts';
+import { clearMailbox, latestMailTo, mailsTo, readSignInCode } from '../e2e/helpers/mailpit.ts';
 import { printedTickets, clearTickets, setPrinterState } from '../e2e/helpers/printer-sim.ts';
 import { capturedPushes, clearPushes } from '../e2e/helpers/push-sink.ts';
 import { publishEvent } from '../e2e/helpers/rabbit.ts';
@@ -85,6 +85,14 @@ describe('mailpit helper', () => {
     expect(await latestMailTo('owner@barpraza.test')).toBe('hello');
     expect(seen[0]).toBe('GET /api/v1/search?query=to%3Aowner%40barpraza.test');
     expect(seen[1]).toBe('GET /api/v1/message/m1');
+  });
+
+  it('reads every message sent to the address', async () => {
+    handler = (req, res) => {
+      if (req.url?.startsWith('/api/v1/search')) json(res, { messages: [{ ID: 'm2' }, { ID: 'm1' }] });
+      else json(res, { Text: `text of ${req.url?.split('/').at(-1)}` });
+    };
+    expect(await mailsTo('owner@barpraza.test')).toEqual(['text of m2', 'text of m1']);
   });
 
   it('waits until a message arrives', async () => {

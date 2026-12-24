@@ -2,7 +2,7 @@ import { createHmac, randomInt, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { closeContexts } from './helpers/close-contexts.ts';
-import { clearMailbox, latestMailTo } from './helpers/mailpit.ts';
+import { mailsTo } from './helpers/mailpit.ts';
 import { notificationStatus } from './helpers/notify-db.ts';
 import { keepBarOpen } from './helpers/open-all-day.ts';
 import { signInSharedCustomer } from './helpers/shared-customer.ts';
@@ -296,12 +296,10 @@ test('five stars from a customer who accepts messages send one mail with the Goo
 
   const placed = await order(page, { customer_email: email });
   for (const to of ['preparing', 'ready', 'collected']) await move(staff, placed.id, to);
-  await expect.poll(() => latestMailTo(email, 60_000), { timeout: 60_000 }).toContain('listo');
-  await clearMailbox();
   const rate = () => api(page, 'POST', `/orders/${placed.id}/feedback`, { rating: 5 }, { 'X-Tracking-Token': placed.token });
   await expect.poll(async () => (await rate()).status, { intervals: [3000], timeout: 15_000 }).toBe(201);
 
-  await expect.poll(() => latestMailTo(email, 60_000), { timeout: 60_000 }).toContain('google');
+  await expect.poll(async () => (await mailsTo(email)).join('\n'), { timeout: 60_000 }).toContain('google');
   const rated = (await api(staff, 'GET', '/feedback')).body.items.find((item: { order_id: string }) => item.order_id === placed.id);
   await expect
     .poll(async () => (await api(staff, 'GET', '/feedback')).body.items.find((item: { id: string }) => item.id === rated.id)?.review_request, SLOW)

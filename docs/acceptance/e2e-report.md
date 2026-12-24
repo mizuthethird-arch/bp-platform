@@ -12,7 +12,7 @@ What the browser tests of `e2e/` prove, how long they take and which routes of t
 
 The suite runs in GitHub and not on the computer of the demo, because the demo already uses the memory that Docker may take there. A failed test keeps its trace 14 days in the artifact `e2e-artifacts`. Every night `nightly.yml` runs each test 3 times to find the ones that fail only sometimes.
 
-One test failed once in a run between these two: the rating mail arrived before the "ready" mail and the test read the wrong one. It now waits for the first mail.
+One test failed once in a run between these two: the rating mail arrived before the "ready" mail and the test read the wrong one. It now reads all of them.
 
 ## Routes used
 
