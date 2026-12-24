@@ -40,7 +40,17 @@ Sign in to `https://bp.localhost` as the owner, `encargado@example.com`. The flo
 4. Sign out again and use a recovery code instead. It enters. The same code a second time is refused.
 5. Turn the second factor off when you finish.
 
-The second step is asked only after the password. The PIN, the mail link and Google do not ask for it.
+For the floor and the kitchen, the second step is asked only after the password.
+
+## Test the owner who needs a second factor
+
+An owner cannot open the panel without an authenticator app or a passkey. The demo owner, `encargado@example.com`, is left out by `OWNER_FACTOR_EXEMPT` in `env/identity.env`. The setting is for the local demo only and is empty by default.
+
+1. Sign in as `propietaria@security.test`, with the same password as the demo owner. The page asks to set up the app or a passkey. The dashboard does not open.
+2. Choose "App de autenticación", scan the code and write its 6 digits. Save the ten recovery codes and press "Terminar". The dashboard opens.
+3. Sign out and sign in again. The password, the mail link and Google all ask for the code.
+4. In "Seguridad y accesos" try to turn the app off. It is refused, because it is the last factor. Add a passkey first and it works.
+5. Lock the tablet and enter with the PIN 8642. The console works, and the pages of the owner alone (team, devices, settings, audit) and the refunds do not.
 
 ## Test a passkey
 
