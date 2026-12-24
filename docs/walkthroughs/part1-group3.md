@@ -48,7 +48,9 @@ The second step is asked only after the password. The PIN, the mail link and Goo
 2. Sign out and press "Entrar con llave de acceso".
 3. Remove the passkey. It no longer signs in.
 
-A passkey works only on the address that `PANEL_URL` gives to identity. That is `https://bp.localhost`, or the phone address when the demo runs with it.
+A passkey works only on the address that `PANEL_URL` gives to identity. In this stack that is `https://bp.localhost`.
+
+On the demo `PANEL_URL` is the Tailscale address of the computer, and Tailscale is not connected. Passkeys cannot be tested on the demo until it is. The links of "Añadir a mi calendario" use the same address.
 
 ## Test an approval
 
@@ -103,9 +105,10 @@ Only tickets sent to the kitchen by the staff appear here. Orders from the web s
 
 ## Test data on the demo
 
-These entries on the demo come from the checks of 23 December 2026. They are invented:
+These entries on the demo come from the checks of 23 and 24 December 2026. They are invented:
 
 - Orders 33 ("Prueba aprobaciones"), 34 ("Prueba estaciones") and 35 ("Prueba cancelar"). Order 34 is still open.
 - Clock entries of Iago Pena for 22 and 23 December, with their corrections.
 - A closed tip pool of 10,01 € for 22 December.
 - Archived stock items: "Prueba alertas", "Prueba silencio 1" and "Prueba silencio 2".
+- The promo code PRUEBA534, active, and a rejected supplier invoice of 24 December.
