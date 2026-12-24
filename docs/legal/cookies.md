@@ -13,6 +13,7 @@ A name that ends in `*` stands for every name that starts like that.
 | `__Host-bp_c_at` | Cookie, HttpOnly | Keeps the customer signed in | 15 minutes |
 | `bp_c_rt` | Cookie, HttpOnly, sent only to the refresh path | Renews the session of the customer | 12 hours |
 | `__Host-bp_csrf` | Cookie | Proves that a form was sent from our own page | 12 hours |
+| `bp_track` | Cookie, HttpOnly, sent only to the path of its order | Shows the state of the order live to a guest | 24 hours |
 | `bp-cart` | sessionStorage | The order while it is prepared | Until the tab closes or the order is sent |
 | `bp-table` | sessionStorage | The table whose QR code was scanned | 4 hours, or until the tab closes |
 | `bp-last-order` | localStorage | The link to track the last order | Until the next order or sign-out |
@@ -21,7 +22,7 @@ A name that ends in `*` stands for every name that starts like that.
 | `bp_push_*` | localStorage | Notifications are on in this browser | Until they are turned off |
 | `bp_rated_*` | localStorage | An order was already rated | Until sign-out or cleared by the person |
 
-A guest tracks the order with a token in the link, not with a cookie.
+The link to track an order also has a token, so it works on another device without the cookie.
 
 ## Panel for the team
 
@@ -38,6 +39,7 @@ A guest tracks the order with a token in the link, not with a cookie.
 | `bp_console_sound` | localStorage | Sound of the console on or off | Until cleared |
 | `bp_kitchen_station` | localStorage | The station the kitchen screen shows | Until cleared |
 | `bp-google-attempt` | sessionStorage | The Google sign-in in progress | Until it ends or the tab closes |
+| `remix-router-transitions` | sessionStorage | The pages that open with a transition | Until the tab closes |
 | `bp-console` | IndexedDB | Taps made without network, until they are sent | Until they are sent |
 | `workbox-precache*` | Cache of the service worker | The files of the panel, so it opens without network | Until the next version replaces it |
 
