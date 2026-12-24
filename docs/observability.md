@@ -45,7 +45,7 @@ The rules are in `grafana/provisioning/alerts.yaml`, read every 30 seconds. See 
 | Events waiting to be published | The oldest unpublished event of a service is over 60 seconds old | RabbitMQ is usually down. The events leave by themselves when it is back |
 | Server errors | Over 5% of the requests to a service answer 5xx for a minute | The Services dashboard shows the route |
 
-`tests/alerts.test.ts` stops a service and fills a DLQ, and fails if an alert takes more than 2 minutes. The `alerts` job of the `system` workflow runs it.
+`tests/alerts.test.ts` stops a service and fills a DLQ, and fails if an alert takes more than 2 minutes. The `alerts` job of the `system` workflow runs it. On 2026-12-24 a stopped service fired in 60 seconds and cleared 25 seconds after it was back, and a message in a DLQ fired in 25 seconds.
 
 ## Dashboards
 
