@@ -32,6 +32,12 @@ describe('the route coverage', () => {
     expect(report(call('GET', '/api/v1/orders/7/invoice/lines', 200))).toContain('| ordering | 1 of 1 |  |');
   });
 
+  it('prefers the route limited to the method when two have the same path', () => {
+    const table = 'routes:\n  - { prefix: /menu, upstream: catalog }\n  - { prefix: /menu, upstream: content, methods: [PUT] }\n';
+    expect(routeCoverage(table, call('PUT', '/api/v1/menu', 200))).toContain('| content | 1 of 1 |  |');
+    expect(routeCoverage(table, call('GET', '/api/v1/menu', 200))).toContain('| catalog | 1 of 1 |  |');
+  });
+
   it('skips refused calls, unanswered calls, unknown paths and lines that are not calls', () => {
     const none = '| **All** | **0 of 4** | |';
     expect(report(call('GET', '/api/v1/menu', 401), call('GET', '/api/v1/orders'), call('GET', '/api/v1/other', 200), call('GET', '/readyz', 200), 'listening', '')).toContain(none);
