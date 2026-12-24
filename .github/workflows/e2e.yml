@@ -12,6 +12,11 @@ on:
         description: How many times each spec runs
         default: '1'
 
+# A new push of a pull request stops the run of the push before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
