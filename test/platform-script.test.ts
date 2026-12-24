@@ -66,6 +66,7 @@ describe('scripts/platform.sh', () => {
     expect(line.split(' ')).toContain('fiscal');
     expect(line.split(' ')).toContain('gateway');
     expect(line.split(' ')).toContain('stripe-mock');
+    expect(line.split(' ')).toContain('print-bridge');
   });
 
   it('down and reset take both profiles, and reset wipes volumes', () => {
@@ -137,6 +138,15 @@ describe('scripts/platform.sh', () => {
     rmSync('e2e/artifacts', { recursive: true, force: true });
   });
 
+  it('smoke runs only the smoke specs, with both profiles up', () => {
+    expect(dockerLines(platform('smoke').out)).toEqual(['docker compose --profile core --profile full --profile e2e run --rm --build e2e sh e2e/run.sh smoke/']);
+  });
+
+  it('memory and contracts run their scripts', () => {
+    expect(platform('memory').out.trim()).toBe('node scripts/run-memory.ts');
+    expect(platform('contracts').out.trim()).toBe('node scripts/run-contract-suites.ts');
+  });
+
   it('does not seed services without a database or without a repo', () => {
     const joined = dockerLines(platform('seed').out).join(' ');
     expect(joined).not.toContain('gateway pnpm seed');
@@ -153,7 +163,7 @@ describe('scripts/platform.sh', () => {
 describe('Makefile', () => {
   const makefile = readFileSync('Makefile', 'utf8');
 
-  it.each(['up', 'up-full', 'down', 'reset', 'seed', 'e2e', 'secrets', 'logs', 'ps', 'migrate', 'test-platform'])(
+  it.each(['up', 'up-full', 'down', 'reset', 'seed', 'e2e', 'smoke', 'memory', 'contracts', 'secrets', 'logs', 'ps', 'migrate', 'test-platform'])(
     'has the %s target calling the platform script',
     (target) => {
       expect(makefile).toMatch(new RegExp(`^${target}:`, 'm'));

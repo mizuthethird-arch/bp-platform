@@ -1,0 +1,35 @@
+name: Prepare the platform
+description: Clones every repo next to this one, generates the secrets and fills Verdaccio with the pinned packages.
+inputs:
+  token:
+    description: Token that reads the releases of bp-shared
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - name: Clone the repos the platform builds from
+      shell: bash
+      run: |
+        for repo in bp-gateway bp-identity bp-venue bp-realtime bp-catalog bp-ordering bp-ops bp-payments bp-inventory bp-customers bp-content bp-reports bp-notify bp-fiscal bp-growth bp-booking bp-staffing bp-hardware bp-intel bp-procurement bp-channels bp-public-pwa dasboard-backend-bar-praza-project dashboard-frontend-bar-praza-project; do
+          git clone --quiet --depth 1 --branch dev "https://github.com/mizuthethird-arch/$repo.git" "../$repo"
+        done
+    - name: Generate the secrets
+      shell: bash
+      run: |
+        make secrets
+        sudo chmod -R a+rX secrets mysql/init
+    - name: Let the whole suite share one client address
+      shell: bash
+      run: sed -i 's/^RATE_LIMIT_PER_MINUTE=.*/RATE_LIMIT_PER_MINUTE=3000/' env/gateway.env
+    - name: Fill Verdaccio with the @barpraza packages
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        export NPM_TOKEN="$(sed -n 's/^NPM_TOKEN=//p' .env)"
+        for dir in . mocks/payments-sim mocks/push-sink mocks/printer-sim ../bp-*; do
+          [ ! -f "$dir/pnpm-lock.yaml" ] || sh scripts/ci/seed-verdaccio.sh "$dir"
+        done

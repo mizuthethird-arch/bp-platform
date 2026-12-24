@@ -7,7 +7,7 @@ export COMPOSE_PARALLEL_LIMIT="${COMPOSE_PARALLEL_LIMIT:-2}"
 
 REPOS="${BP_REPOS_DIR:-..}"
 INFRA="caddy mysql rabbitmq valkey clickhouse seaweedfs mailpit oauth wiremock payments-sim push-sink printer-sim lgtm verdaccio legacy-migrate legacy panel"
-FULL_MOCKS="stripe-mock"
+FULL_EXTRA="stripe-mock print-bridge"
 CORE="gateway identity venue realtime catalog ordering payments reports notify customers content ops inventory"
 FULL="fiscal growth booking staffing hardware channels intel procurement"
 WITH_DB="identity venue catalog ordering reports payments inventory customers content notify ops fiscal growth booking staffing hardware channels intel procurement"
@@ -70,13 +70,13 @@ service="${2:-}"
 
 case "$target" in
   up) up "--profile core" "$CORE" ;;
-  up-full) up "$ALL_PROFILES" "$CORE $FULL" "$FULL_MOCKS" ;;
+  up-full) up "$ALL_PROFILES" "$CORE $FULL" "$FULL_EXTRA" ;;
   down) run docker compose $ALL_PROFILES down ;;
   reset) run docker compose $ALL_PROFILES down -v --remove-orphans ;;
   ps) run docker compose $ALL_PROFILES ps ;;
   logs)
     [ -n "$service" ] || fail "usage: make logs s=<service>"
-    is_in "$service" "$INFRA seaweedfs-init $FULL_MOCKS $CORE $FULL" || fail "unknown service: $service"
+    is_in "$service" "$INFRA seaweedfs-init $FULL_EXTRA $CORE $FULL" || fail "unknown service: $service"
     run docker compose $ALL_PROFILES logs -f --tail 100 "$service"
     ;;
   migrate)
@@ -116,5 +116,14 @@ case "$target" in
       exit 1
     fi
     ;;
-  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e" ;;
+  smoke)
+    run mkdir -p e2e/artifacts
+    if ! run docker compose $ALL_PROFILES --profile e2e run --rm --build e2e sh e2e/run.sh smoke/; then
+      save_logs
+      exit 1
+    fi
+    ;;
+  memory) run node scripts/run-memory.ts ;;
+  contracts) run node scripts/run-contract-suites.ts ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e | smoke | memory | contracts" ;;
 esac
