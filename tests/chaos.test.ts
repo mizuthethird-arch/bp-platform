@@ -130,7 +130,7 @@ describe('with an order every 2 seconds', () => {
     expect(orders.map(({ id }) => id).sort()).toEqual([...placed].sort());
     const created = await rows<{ id: string }>("SELECT o.id FROM ordering.orders o JOIN ordering.outbox e ON e.type = 'order.created' AND e.payload LIKE CONCAT('%', o.id, '%') WHERE o.customer_name = ?", [name]);
     expect(created).toHaveLength(placed.length);
-    const states = await rows<{ order_id: string }>('SELECT s.order_id FROM reports.order_states s JOIN ordering.orders o ON s.order_id = o.id COLLATE utf8mb4_0900_ai_ci WHERE o.customer_name = ? AND s.status = o.status', [name]);
+    const states = await rows<{ order_id: string }>('SELECT s.order_id FROM reports.order_states s JOIN ordering.orders o ON s.order_id = o.id COLLATE utf8mb4_0900_ai_ci WHERE o.customer_name = ? AND s.status = o.status COLLATE utf8mb4_0900_ai_ci', [name]);
     expect(states).toHaveLength(placed.length);
     expect(await dlqs()).toEqual([]);
 
