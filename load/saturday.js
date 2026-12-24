@@ -12,6 +12,7 @@ const STAFF = { email: 'encargado@example.com', password: 'Str0ng!Pass#1', remem
 const DAY_MS = 86_400_000;
 
 const serverErrors = new Counter('server_errors');
+const limited = new Counter('rate_limited');
 const orders = new Counter('orders_collected');
 const messages = new Counter('console_messages');
 
@@ -33,31 +34,26 @@ export const options = {
   },
 };
 
-const staff = new http.CookieJar();
-const staffCookies = () => staff.cookiesForURL(BASE);
-const guest = {};
-
-function call(method, path, body, headers = {}, session = guest) {
+function call(method, path, body, headers = {}) {
   const response = http.request(method, `${API}${path}`, body ? JSON.stringify(body) : null, {
     headers: { 'Content-Type': 'application/json', Origin: BASE, ...headers },
-    ...session,
     tags: { name: `${method} ${path.replace(/[0-9a-f-]{36}/, '{id}').replace(/\?.*/, '')}` },
   });
   if (response.status >= 500 || response.status === 0) serverErrors.add(1);
+  if (response.status === 429) limited.add(1);
   check(response, { 'answers 2xx': (answer) => answer.status >= 200 && answer.status < 300 });
   return response;
 }
 
-/** Signs in as the owner once per virtual user. */
-let isSignedIn = false;
-function callAsStaff(method, path, body) {
-  return call(method, path, body, { 'X-CSRF-Token': staffCookies()['__Host-bp_csrf'][0] }, { jar: staff });
-}
+/** Signs in once as the owner and returns the headers of that session, which every console uses. */
 function signIn() {
-  if (isSignedIn) return;
-  call('GET', '/staff/auth/csrf', null, {}, { jar: staff });
-  callAsStaff('POST', '/staff/auth/login', STAFF);
-  isSignedIn = true;
+  call('GET', '/staff/auth/csrf');
+  const session = () => {
+    const cookies = http.cookieJar().cookiesForURL(BASE);
+    return { Cookie: Object.keys(cookies).map((name) => `${name}=${cookies[name][0]}`).join('; '), 'X-CSRF-Token': cookies['__Host-bp_csrf'][0] };
+  };
+  call('POST', '/staff/auth/login', STAFF, { 'X-CSRF-Token': session()['X-CSRF-Token'] });
+  return session();
 }
 
 /** Finds a dish and every free pickup place of the coming week before the clock starts. */
@@ -73,7 +69,7 @@ export function setup() {
       for (let place = 0; place < slot.remaining; place += 1) places.push(slot.starts_at);
     }
   }
-  return { variant, places };
+  return { variant, places, staff: signIn() };
 }
 
 export function browseMenu() {
@@ -81,26 +77,22 @@ export function browseMenu() {
 }
 
 /** A guest quotes and places an order, and the staff takes it to collected. */
-export function placeOrder({ variant, places }) {
+export function placeOrder({ variant, places, staff }) {
   const pickup = places[exec.scenario.iterationInTest % places.length];
   const cart = { items: [{ variant_id: variant, qty: 2 }], pickup };
   call('POST', '/orders/quote', cart);
   const order = call('POST', '/orders', { ...cart, customer_name: 'Carga' }, { 'Idempotency-Key': `load-${exec.vu.idInTest}-${Date.now()}` });
   sleep(2);
-  signIn();
   for (const to of ['preparing', 'ready', 'collected']) {
-    callAsStaff('POST', `/orders/${order.json('id')}/status`, { to });
+    call('POST', `/orders/${order.json('id')}/status`, { to }, staff);
     sleep(1);
   }
   orders.add(1);
 }
 
 /** Keeps the live console open for the whole run. */
-export function watchConsole() {
-  signIn();
-  const cookies = staffCookies();
-  const Cookie = Object.keys(cookies).map((name) => `${name}=${cookies[name][0]}`).join('; ');
-  const socket = new WebSocket('wss://bp.localhost/api/v1/console/stream', null, { headers: { Origin: BASE, Cookie } });
+export function watchConsole({ staff }) {
+  const socket = new WebSocket('wss://bp.localhost/api/v1/console/stream', null, { headers: { Origin: BASE, Cookie: staff.Cookie } });
   socket.onmessage = () => messages.add(1);
   socket.onerror = () => serverErrors.add(1);
 }
@@ -116,8 +108,9 @@ export function handleSummary({ metrics }) {
     value('http_req_duration', 'p(95)'),
     value('http_req_duration', 'max'),
     value('server_errors', 'count'),
+    value('rate_limited', 'count'),
     value('dropped_iterations', 'count'),
     passed ? 'pass' : 'fail',
   ];
-  return { stdout: `\n| Load | Requests | Orders | Median ms | p95 ms | Max ms | 5xx | Dropped | Result |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| ${cells.join(' | ')} |\n` };
+  return { stdout: `\n| Load | Requests | Orders | Median ms | p95 ms | Max ms | 5xx | 429 | Dropped | Result |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| ${cells.join(' | ')} |\n` };
 }
