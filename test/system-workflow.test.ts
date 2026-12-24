@@ -21,6 +21,13 @@ describe('system.yml', () => {
     expect(commands('smoke').filter((command) => command.startsWith('make'))).toEqual(['make up-full', 'make seed', 'make smoke', 'make memory']);
   });
 
+  it('loses the data between the backup and the restore, and proves the result with the smoke specs', () => {
+    const steps = commands('restore').map((command) => (command.includes('docker volume rm') ? 'lose' : command));
+    expect(steps.filter((command) => command.startsWith('make') || command === 'lose')).toEqual([
+      'make up-full', 'make seed', 'make smoke', 'make backup', 'lose', 'make restore', 'make up-full', 'make reports-rebuild', 'make smoke',
+    ]);
+  });
+
   it('runs the contract suite of every provider', () => {
     expect(commands('contracts')).toContain('make contracts');
   });

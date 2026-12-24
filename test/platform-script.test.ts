@@ -142,6 +142,12 @@ describe('scripts/platform.sh', () => {
     expect(dockerLines(platform('smoke').out)).toEqual(['docker compose --profile core --profile full --profile e2e run --rm --build e2e sh e2e/run.sh smoke/']);
   });
 
+  it('backup and restore run their scripts, and restore takes the folder of a backup', () => {
+    expect(platform('backup').out.trim()).toBe('bash scripts/backup.sh');
+    expect(platform('restore').out.trim()).toBe('bash scripts/restore.sh');
+    expect(platform('restore', '20260101T000000Z').out.trim()).toBe('bash scripts/restore.sh 20260101T000000Z');
+  });
+
   it('memory and contracts run their scripts', () => {
     expect(platform('memory').out.trim()).toBe('node scripts/run-memory.ts');
     expect(platform('contracts').out.trim()).toBe('node scripts/run-contract-suites.ts');
