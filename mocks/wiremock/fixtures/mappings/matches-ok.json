@@ -13,11 +13,11 @@
     "jsonBody": {
       "matches": [
         {
-          "id": "dev-match-{{now offset='1 days' timezone='Europe/Madrid' format='yyyy-MM-dd'}}",
+          "id": "dev-match-{{now offset='22 hours' timezone='Europe/Madrid' format='yyyy-MM-dd'}}",
           "competition": "LaLiga EA Sports",
           "home": "Celta",
           "away": "Deportivo",
-          "kickoff": "{{now offset='1 days' timezone='Europe/Madrid' format='yyyy-MM-dd'}}T21:00:00+01:00"
+          "kickoff": "{{now offset='22 hours' timezone='Europe/Madrid' format='yyyy-MM-dd'}}T21:00:00+01:00"
         }
       ]
     },
