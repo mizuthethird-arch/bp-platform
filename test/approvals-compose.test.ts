@@ -34,11 +34,12 @@ describe('ops, which asks for approvals', () => {
     ]);
   });
 
-  it('serves the approvals and the audit log to signed-in staff only', () => {
+  it('serves the approvals, the audit log and the flags to signed-in staff only', () => {
     expect(table.upstreams['ops']).toEqual({ url: 'http://ops:3000', prefix: '/api/v1' });
     expect(table.routes.filter((route) => route.upstream === 'ops')).toEqual([
       { prefix: '/approvals', upstream: 'ops', auth: 'staff' },
       { prefix: '/audit-log', upstream: 'ops', auth: 'staff', exact: true, methods: ['GET'] },
+      { prefix: '/feature-flags', upstream: 'ops', auth: 'staff', exact: true, methods: ['GET'] },
     ]);
   });
 });

@@ -1,4 +1,4 @@
-.PHONY: public-build ci-local hook up up-full down reset seed e2e secrets logs ps migrate reports-rebuild test-platform trust-ca export-ca
+.PHONY: public-build ci-local hook simulate-aggregator up up-full down reset seed e2e secrets logs ps migrate reports-rebuild test-platform trust-ca export-ca
 
 up:
 	bash scripts/platform.sh up
@@ -47,6 +47,9 @@ export-ca:
 
 hook:
 	bash scripts/platform.sh hook $(p) $(e)
+
+simulate-aggregator:
+	bash scripts/platform.sh simulate-aggregator $(p) $(s) $(k)
 
 ci-local:
 	bash scripts/ci-local.sh $(REPO)

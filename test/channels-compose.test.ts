@@ -53,7 +53,7 @@ describe('the channels group at the gateway', () => {
       '/public/orders',
       '/webhooks/aggregators/*',
       '/webhooks/payments',
-      '/webhooks/sms',
+      '/webhooks/sms/*',
       '/webhooks/whatsapp',
     ]);
   });
@@ -68,5 +68,10 @@ describe('the channels group at the gateway', () => {
     ['/social/posts', 'content'],
   ])('sends %s to %s for signed-in staff', (prefix, upstream) => {
     expect(routes).toContainEqual({ prefix, upstream, auth: 'staff' });
+  });
+
+  it('gives the panel the flags that hide a feature', () => {
+    const flags = { prefix: '/feature-flags', upstream: 'ops', auth: 'staff', exact: true, methods: ['GET'] };
+    expect(routes).toContainEqual(flags);
   });
 });

@@ -63,6 +63,7 @@ routes:
   - { prefix: /approvals, upstream: ops, auth: staff }
   # The audit log: ops checks audit.view.
   - { prefix: /audit-log, upstream: ops, auth: staff, exact: true, methods: [GET] }
+  - { prefix: /feature-flags, upstream: ops, auth: staff, exact: true, methods: [GET] }
   - { prefix: /printers, upstream: hardware, auth: staff }
   # The print bridge calls these two with the token of its printer, which hardware checks. stream: /next waits up to 25 s.
   - { prefix: /print-jobs/next, upstream: hardware, auth: pub, exact: true, methods: [GET], stream: true }
@@ -175,7 +176,7 @@ routes:
   # Webhooks of the providers: open, because each service checks the signature.
   - { prefix: /webhooks/aggregators/*, upstream: channels, auth: pub, exact: true, methods: [POST] }
   - { prefix: /webhooks/whatsapp, upstream: notify, auth: pub, exact: true, methods: [GET, POST] }
-  - { prefix: /webhooks/sms, upstream: notify, auth: pub, exact: true, methods: [POST] }
+  - { prefix: /webhooks/sms/*, upstream: notify, auth: pub, exact: true, methods: [POST] }
   # Hours in Google Business: venue checks integrations.manage.
   - { prefix: /integrations/google-business, upstream: venue, auth: staff }
   # Google review requests (growth.manage) and Instagram posts (content.manage).

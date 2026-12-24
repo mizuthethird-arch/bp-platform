@@ -91,6 +91,20 @@ The gateway does not exist yet, so its hook route does not exist either. `HOOK_U
 
 The signature scheme is one common scheme for the whole stack. Each vendor signs differently (Twilio uses `X-Twilio-Signature`, Meta uses `X-Hub-Signature-256`), and the adapter task for each provider adds its real scheme when it builds the verifier. `make` is not installed on every machine: use `bash scripts/platform.sh hook <provider> <event>`.
 
+## Delivery and WhatsApp simulator
+
+`scripts/run-simulate.ts` plays a customer: it sends a signed order of a delivery platform, or a WhatsApp message, through the gateway. The first dish on sale is used.
+
+```bash
+docker compose --profile e2e run --rm --no-deps e2e node scripts/run-simulate.ts glovo <store id> <key typed in Canales>
+bash scripts/platform.sh simulate-aggregator glovo
+docker compose --profile e2e run --rm --no-deps e2e node scripts/run-simulate.ts whatsapp 34600111222 "Ola"
+```
+
+The platforms are `glovo`, `uber_eats` and `just_eat`. Their shapes are placeholders, because Glovo and Just Eat do not publish their APIs. All three sign with `t=<seconds>,v1=<HMAC-SHA256 of "<seconds>.<body>">` in `X-Glovo-Signature`, `X-Uber-Signature` or `X-Jet-Signature`, and an order older than five minutes is refused. WireMock answers with an error for the store `down-store`, and for an Instagram text with `error-case`.
+
+Outgoing webhooks may only reach public https addresses. The test stack allows one more: `http://wiremock:8080/aggregators/webhook-receiver`.
+
 ## Payments simulator
 
 Task: T023. `payments-sim` starts with `make up`. It keeps sessions in memory, so a restart forgets them. Card payments, Bizum and the wallets are parked for v1, and this is how `bp-payments` is tested without a provider.
