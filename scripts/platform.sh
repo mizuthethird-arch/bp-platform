@@ -94,7 +94,7 @@ case "$target" in
     ;;
   simulate-aggregator)
     [ -n "$service" ] || fail "usage: make simulate-aggregator p=<glovo|uber_eats|just_eat> [s=<store id>] [k=<key typed in Canales>]"
-    run docker compose --profile e2e run --rm --no-deps e2e node scripts/run-simulate.ts "$service" "${3:-praza-1}" "${4:-dev-integration-key}"
+    run docker compose --profile core --profile e2e run --rm --no-deps e2e node scripts/run-simulate.ts "$service" "${3:-praza-1}" "${4:-dev-integration-key}"
     ;;
   trust-ca) trust_ca ;;
   export-ca) export_ca ;;

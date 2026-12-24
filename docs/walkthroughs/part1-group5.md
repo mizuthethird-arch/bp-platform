@@ -86,13 +86,14 @@ All mails leave through bp-notify. bp-identity has no mail client any more, and 
 ## Test the page counter and the errors
 
 1. Open some public pages. The browser keeps no cookie from it.
-2. Start Grafana and open `http://127.0.0.1:3001`:
+2. The services send nothing to Grafana by default, to save memory. Turn it on in two of them:
 
 ```powershell
-docker compose -p bp-platform --profile core up -d lgtm
+docker compose -p bp-platform -f compose.yaml -f compose.telemetry.yaml --profile core --profile full up -d --no-deps lgtm gateway reports
 ```
 
-3. "Funnel" counts the pages, the cart and the orders. "Errors by service" lists the errors with a link to their trace.
+3. Open some public pages again, put a dish in the cart and wait two minutes.
+4. Open `http://127.0.0.1:3001`. "Funnel" counts the pages, the cart and the orders. "Errors by service" lists the errors with a link to their trace.
 
 ## A second venue
 

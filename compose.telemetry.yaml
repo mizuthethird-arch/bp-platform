@@ -1,0 +1,28 @@
+# Sends the traces, metrics and logs of every service to Grafana. It takes more memory, so it is off unless you add this file.
+x-telemetry: &telemetry
+  environment:
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
+    NODE_OPTIONS: --import=@barpraza/service-kit/dist/instrument.js
+
+services:
+  gateway: *telemetry
+  identity: *telemetry
+  venue: *telemetry
+  realtime: *telemetry
+  catalog: *telemetry
+  ordering: *telemetry
+  payments: *telemetry
+  reports: *telemetry
+  notify: *telemetry
+  customers: *telemetry
+  content: *telemetry
+  ops: *telemetry
+  inventory: *telemetry
+  fiscal: *telemetry
+  growth: *telemetry
+  booking: *telemetry
+  staffing: *telemetry
+  hardware: *telemetry
+  channels: *telemetry
+  intel: *telemetry
+  procurement: *telemetry

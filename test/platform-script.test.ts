@@ -189,6 +189,10 @@ describe('scripts/platform.sh simulate-aggregator', () => {
     expect(platform('simulate-aggregator', 'uber_eats', 'store-2', 'key-2').out).toContain(`${run} uber_eats store-2 key-2`);
   });
 
+  it('loads the core services that e2e depends on', () => {
+    expect(platform('simulate-aggregator', 'glovo').out).toContain('docker compose --profile core --profile e2e run --rm --no-deps e2e');
+  });
+
   it('needs a platform', () => {
     expect(platform('simulate-aggregator').status).toBe(1);
   });
