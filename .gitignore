@@ -10,3 +10,4 @@ mysql/init/01-databases.sql
 caddy/root.crt
 caddy/bp-bar-root.crt
 e2e/artifacts
+backups/
