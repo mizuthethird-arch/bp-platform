@@ -81,6 +81,15 @@ async function lostEvents(): Promise<string[]> {
   return lost;
 }
 
+/** The orders of this run whose status in reports is not the one in ordering. */
+const staleStates = () =>
+  rows<{ id: string; status: string; reported: string | null }>(
+    `SELECT o.id, o.status, s.status AS reported FROM ordering.orders o
+      LEFT JOIN reports.order_states s ON s.order_id = o.id COLLATE utf8mb4_0900_ai_ci
+     WHERE o.customer_name = ? AND NOT (s.status <=> o.status COLLATE utf8mb4_0900_ai_ci)`,
+    [name],
+  );
+
 beforeAll(async () => {
   expect(await dlqs()).toEqual([]);
   driver = drive(await availableVariant(), await freePlaces());
@@ -122,16 +131,14 @@ describe('with an order every 2 seconds', () => {
   it('loses no event, repeats no order and leaves the DLQs empty', async () => {
     isDriving = false;
     await driver;
-    const settled = await secondsUntil('every event in its services', async () => (await waiting()) === 0 && (await lostEvents()).length === 0, SETTLE_MS).catch(async (error: unknown) => {
-      throw new Error(`${String(error)}: ${(await lostEvents()).slice(0, 10).join(', ')}`);
+    const settled = await secondsUntil('every event in its services', async () => (await waiting()) === 0 && (await lostEvents()).length === 0 && (await staleStates()).length === 0, SETTLE_MS).catch(async (error: unknown) => {
+      throw new Error(`${String(error)}: ${(await lostEvents()).slice(0, 10).join(', ')} ${JSON.stringify((await staleStates()).slice(0, 10))}`);
     });
 
     const orders = await rows<{ id: string; status: string }>('SELECT id, status FROM ordering.orders WHERE customer_name = ?', [name]);
     expect(orders.map(({ id }) => id).sort()).toEqual([...placed].sort());
     const created = await rows<{ id: string }>("SELECT o.id FROM ordering.orders o JOIN ordering.outbox e ON e.type = 'order.created' AND e.payload LIKE CONCAT('%', o.id, '%') WHERE o.customer_name = ?", [name]);
     expect(created).toHaveLength(placed.length);
-    const states = await rows<{ order_id: string }>('SELECT s.order_id FROM reports.order_states s JOIN ordering.orders o ON s.order_id = o.id COLLATE utf8mb4_0900_ai_ci WHERE o.customer_name = ? AND s.status = o.status COLLATE utf8mb4_0900_ai_ci', [name]);
-    expect(states).toHaveLength(placed.length);
     expect(await dlqs()).toEqual([]);
 
     const cancelled = orders.filter(({ status }) => status === 'cancelled').length;
