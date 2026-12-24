@@ -32,7 +32,7 @@ Every response carries `X-Request-Id` (a service keeps the one it received when 
 3. Click the `trace_id` link (**Trace**) to open the trace in **Tempo**. It shows the HTTP request, the database calls and, when the request wrote an event, the `publish` and `process` spans of the consumers on the same trace.
 4. From a span, **Logs for this span** goes back to the log lines of that trace.
 
-For an order, take the `X-Request-Id` of the answer to `POST /api/v1/orders` (browser tools, Network) and use `{service_name="ordering"} | req_id = "<X-Request-Id>"`. The trace shows the gateway, ordering, the publish of `order.created` and every service that consumed it.
+For an order, take the `X-Request-Id` of the answer to `POST /api/v1/orders` (browser tools, Network) and use `{service_name="bp-ordering"} | req_id = "<X-Request-Id>"`. The trace shows the gateway, ordering, the publish of `order.created` and every service that consumed it.
 
 ## Alerts
 
