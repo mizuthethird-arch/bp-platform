@@ -1,0 +1,76 @@
+name: system
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NPM_REGISTRY: http://127.0.0.1:4873
+  BUILD_NETWORK: host
+  COMPOSE_BAKE: 'false'
+
+jobs:
+  smoke:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+        with:
+          token: ${{ github.token }}
+      - run: make up-full
+      - run: make seed
+      - run: make smoke
+      - run: make memory
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-report
+          path: e2e/artifacts
+          retention-days: 14
+
+  contracts:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+        with:
+          token: ${{ github.token }}
+      - uses: pnpm/action-setup@v4
+      - run: echo "127.0.0.1 verdaccio" | sudo tee -a /etc/hosts
+      - run: make contracts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contracts-report
+          path: e2e/artifacts
+          retention-days: 14
+
+  unit:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+        with:
+          token: ${{ github.token }}
+      - uses: pnpm/action-setup@v4
+      - run: echo "127.0.0.1 verdaccio" | sudo tee -a /etc/hosts
+      - run: pnpm install --frozen-lockfile
+      - run: for mock in payments-sim push-sink printer-sim; do cp .npmrc "mocks/$mock"; pnpm --dir "mocks/$mock" install --frozen-lockfile; done
+      - run: pnpm typecheck
+      - run: pnpm test

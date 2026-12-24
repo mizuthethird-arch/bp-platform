@@ -29,6 +29,18 @@ GitHub runners cannot reach the Verdaccio on your PC. Each job starts its own em
 
 `.github/workflows/e2e.yml` runs `make up` and `make e2e` every night at 02:30 UTC, by hand, and on pull requests that have the label `e2e`. The e2e artifacts are kept 14 days.
 
+## The whole system on an empty machine
+
+`.github/workflows/system.yml` runs by hand and on pull requests with the label `system`:
+
+| Job | What it proves |
+| --- | --- |
+| `smoke` | `make up-full`, `make seed`, `make smoke` and `make memory` on a machine with nothing on it |
+| `contracts` | `make contracts`: the contract suite of every mocked provider |
+| `unit` | The type check and the unit tests of this repo and its simulators. The coverage threshold is not checked here yet: `pnpm coverage` is under it |
+
+`smoke` and `contracts` keep their reports 14 days as artifacts. `.github/actions/prepare` clones the repos, writes the secrets and fills Verdaccio for all three.
+
 ## Run the GitHub workflows locally
 
 `make ci-local` runs the real workflow files of a repo in Docker with [act](https://nektosact.com), before you push. It runs every workflow that starts on `pull_request` (`ci.yml`, `gitleaks.yml`, and `e2e.yml` in this repo), on the `ubuntu-24.04` based image `catthehacker/ubuntu:act-24.04`. The reusable `service-ci.yml` comes from your local `bp-platform` checkout, so a change to it is tested too. Nothing is a smaller copy of CI, so a green local run and a green GitHub run check the same steps.

@@ -1,0 +1,39 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+import { SERVICES } from '../scripts/gen-secrets.ts';
+
+interface Step {
+  uses?: string;
+  run?: string;
+  if?: string;
+}
+const { jobs } = parse(readFileSync('.github/workflows/system.yml', 'utf8')) as { jobs: Record<string, { if: string; steps: Step[] }> };
+const commands = (job: string) => jobs[job]!.steps.map((step) => step.run ?? step.uses ?? '');
+
+describe('system.yml', () => {
+  it.each(Object.keys(jobs))('%s runs by hand and on pull requests with the label system, on a prepared machine', (job) => {
+    expect(jobs[job]?.if).toBe("github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')");
+    expect(commands(job)).toContain('./.github/actions/prepare');
+  });
+
+  it('starts all the services on an empty machine, seeds them and runs the smoke specs', () => {
+    expect(commands('smoke').filter((command) => command.startsWith('make'))).toEqual(['make up-full', 'make seed', 'make smoke', 'make memory']);
+  });
+
+  it('runs the contract suite of every provider', () => {
+    expect(commands('contracts')).toContain('make contracts');
+  });
+});
+
+describe('the prepare action', () => {
+  const action = readFileSync('.github/actions/prepare/action.yml', 'utf8');
+
+  it.each(SERVICES)('clones %s', (service) => {
+    expect(action).toContain(` bp-${service} `);
+  });
+
+  it('writes the secrets before it fills Verdaccio, which needs the token of .env', () => {
+    expect(action.indexOf('make secrets')).toBeLessThan(action.indexOf('seed-verdaccio.sh'));
+  });
+});
