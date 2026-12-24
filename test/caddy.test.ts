@@ -6,7 +6,7 @@ const caddyfile = readFileSync('caddy/Caddyfile', 'utf8');
 const makefile = readFileSync('Makefile', 'utf8');
 const gitignore = readFileSync('.gitignore', 'utf8');
 
-const PUBLIC_PATHS = ['/carta*', '/hoy*', '/visitanos*', '/agenda*', '/historia*', '/pedir*', '/pedido', '/pedido/*', '/cuenta*', '/entrar*', '/restablecer*', '/privacidad*', '/aviso-legal*', '/cookies*', '/gl', '/gl/*', '/en', '/en/*', '/pt', '/pt/*', '/p/*'];
+const PUBLIC_PATHS = ['/carta*', '/hoy*', '/visitanos*', '/agenda*', '/historia*', '/reservar*', '/tarjeta-regalo*', '/pedir*', '/pedido', '/pedido/*', '/cuenta*', '/entrar*', '/restablecer*', '/privacidad*', '/aviso-legal*', '/cookies*', '/gl', '/gl/*', '/en', '/en/*', '/pt', '/pt/*', '/p/*'];
 const siteBlock = (host: string) => caddyfile.split(/^(?=https:\/\/)/m).find((part) => part.startsWith(host + ' {')) ?? '';
 
 describe('caddy/Caddyfile', () => {
@@ -98,6 +98,22 @@ describe('invoice photos on the host of the panel', () => {
 
   it('are not on the public site', () => {
     expect(siteBlock('https://public.bp.localhost')).not.toContain('bp-invoices');
+  });
+});
+
+describe('photo uploads on the host of the panel', () => {
+  it.each(['https://bp.localhost', 'https://{$LAN_HOST:bar.bp.invalid}'])(
+    'go from %s to the bucket with the host their signature was made for, and only with PUT',
+    (host) => {
+      expect(siteBlock(host)).toMatch(
+        /@photo_upload \{\s+method PUT\s+path \/bp-media\/\*\s+\}\s+handle @photo_upload \{\s+reverse_proxy seaweedfs:8333 \{\s+header_up Host media\.bp\.localhost\s+header_up X-Forwarded-Host media\.bp\.localhost\s+\}\s+\}/,
+      );
+      expect(siteBlock(host)).not.toMatch(/handle \/bp-media/);
+    },
+  );
+
+  it('are not on the public site', () => {
+    expect(siteBlock('https://public.bp.localhost')).not.toContain('photo_upload');
   });
 });
 

@@ -59,6 +59,14 @@ describe('e2e.yml', () => {
     expect(clone).toContain('"../$repo"');
   });
 
+  it('can start as another venue, by hand, and then runs only the smoke specs', () => {
+    const named = (name: string) => e2e.steps.find((step) => (step as { name?: string }).name === name);
+    expect(named('Start as another venue')).toMatchObject({ if: 'inputs.venue_id', env: { OTHER_VENUE: '${{ inputs.venue_id }}' } });
+    expect(named('Smoke specs of the other venue')?.if).toBe('inputs.venue_id');
+    expect(e2e.steps.find((step) => step.run === 'make e2e')?.if).toBe('${{ !inputs.venue_id }}');
+    expect(commands.findIndex((c) => c.includes('OTHER_VENUE'))).toBeLessThan(commands.findIndex((c) => c.trim() === 'make up'));
+  });
+
   it('generates the secrets and fills Verdaccio before the platform starts', () => {
     const up = commands.findIndex((c) => c.trim() === 'make up');
     const secrets = commands.findIndex((c) => c.includes('make secrets'));
