@@ -28,15 +28,13 @@ async function expectStored(page: Page, expected: string[]): Promise<void> {
 }
 
 test.describe('the public site', () => {
-  test.use({ baseURL: PUBLIC });
-
   test('keeps nothing for somebody who only reads', async ({ page }) => {
-    for (const path of ['/', '/carta', '/agenda', '/visitanos', '/cookies']) await page.goto(path);
+    for (const path of ['/', '/carta', '/agenda', '/visitanos', '/cookies']) await page.goto(`${PUBLIC}${path}`);
     expect(await storedNames(page)).toEqual([]);
   });
 
   test('keeps only documented names for a guest who orders', async ({ page }) => {
-    await page.goto('/carta');
+    await page.goto(`${PUBLIC}/carta`);
     await page.locator('.allergen-filter .btn').first().click();
     await page.getByRole('dialog').locator('.chip').filter({ hasText: 'Moluscos' }).click();
     await page.keyboard.press('Escape');
@@ -52,9 +50,9 @@ test.describe('the public site', () => {
   });
 
   test('keeps only documented names for a customer', async ({ page }) => {
-    await page.goto('/entrar');
+    await page.goto(`${PUBLIC}/entrar`);
     await signInSharedCustomer((method, path, body) => call(page, method, path, body));
-    await page.goto('/cuenta');
+    await page.goto(`${PUBLIC}/cuenta`);
     await expect(page.getByRole('heading', { name: 'Cuenta' })).toBeVisible();
     await expectStored(page, ['__Host-bp_c_at', '__Host-bp_csrf', 'bp_c_rt']);
   });
