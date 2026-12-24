@@ -55,6 +55,8 @@ bash scripts/platform.sh logs ops
 | `make seed`, `make e2e` | Added by T026 |
 | `make smoke` | After `make up-full` and `make seed`: `/readyz` of the 21 services and one route of each through the gateway |
 | `make memory` | Writes the memory of every container to `e2e/artifacts/memory.md` |
+| `make backup` | Dumps every database and its binary logs into `backups/` ([docs/ops/database.md](docs/ops/database.md)) |
+| `make restore b=<folder>` | Loads a backup, the last one by default, into an empty MySQL volume ([docs/playbooks/restore.md](docs/playbooks/restore.md)) |
 | `make contracts` | Runs the contract suite of every provider with `CONTRACT_TARGET=mock` and writes `e2e/artifacts/contracts.md` |
 
 ### Containers and profiles

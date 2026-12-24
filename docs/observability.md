@@ -15,6 +15,16 @@ Without `OTEL_EXPORTER_OTLP_ENDPOINT` nothing is sent, so tests and local runs s
 
 The `legacy` monolith is not instrumented yet. It has no service-kit, so it needs its own change in its repo before it shows up here.
 
+## Turn it on in the stack
+
+The services of `compose.yaml` send nothing, to save memory: each one takes about 110 MiB more when it does. `compose.telemetry.yaml` turns it on. Name the services you want to look at:
+
+```bash
+docker compose -f compose.yaml -f compose.telemetry.yaml --profile core --profile full up -d --no-deps lgtm gateway reports
+```
+
+Without names it turns on all 21, and the stack needs more than 8 GB. Numbers reach Grafana once a minute, so a new panel stays empty for the first two. Run the same command without `-f compose.telemetry.yaml` to turn it off.
+
 ## Read the logs of a service
 
 ```bash

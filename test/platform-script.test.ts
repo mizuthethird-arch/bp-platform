@@ -125,10 +125,9 @@ describe('scripts/platform.sh', () => {
 
   it('e2e-full runs every spec with both profiles, as often as asked, and then lists the routes used', () => {
     const run = 'docker compose --profile core --profile full --profile e2e run --rm --build e2e sh e2e/run.sh';
-    expect(dockerLines(platform('e2e-full').out)).toEqual([`${run} --repeat-each=1`]);
-    const { out } = platform('e2e-full', '3');
-    expect(dockerLines(out)).toEqual([`${run} --repeat-each=3`]);
-    expect(out).toContain('node scripts/run-route-coverage.ts');
+    const routes = 'docker compose --profile e2e run --rm --no-deps e2e node scripts/run-route-coverage.ts';
+    expect(dockerLines(platform('e2e-full').out)).toEqual([`${run} --repeat-each=1`, routes]);
+    expect(dockerLines(platform('e2e-full', '3').out)).toEqual([`${run} --repeat-each=3`, routes]);
   });
 
   it('keeps the service logs in e2e/artifacts and fails when the suite fails', () => {
@@ -148,6 +147,12 @@ describe('scripts/platform.sh', () => {
 
   it('smoke runs only the smoke specs, with both profiles up', () => {
     expect(dockerLines(platform('smoke').out)).toEqual(['docker compose --profile core --profile full --profile e2e run --rm --build e2e sh e2e/run.sh smoke/']);
+  });
+
+  it('backup and restore run their scripts, and restore takes the folder of a backup', () => {
+    expect(platform('backup').out.trim()).toBe('bash scripts/backup.sh');
+    expect(platform('restore').out.trim()).toBe('bash scripts/restore.sh');
+    expect(platform('restore', '20260101T000000Z').out.trim()).toBe('bash scripts/restore.sh 20260101T000000Z');
   });
 
   it('memory and contracts run their scripts', () => {
@@ -189,6 +194,10 @@ describe('scripts/platform.sh simulate-aggregator', () => {
     const run = 'node scripts/run-simulate.ts';
     expect(platform('simulate-aggregator', 'glovo').out).toContain(`${run} glovo praza-1 dev-integration-key`);
     expect(platform('simulate-aggregator', 'uber_eats', 'store-2', 'key-2').out).toContain(`${run} uber_eats store-2 key-2`);
+  });
+
+  it('loads the core services that e2e depends on', () => {
+    expect(platform('simulate-aggregator', 'glovo').out).toContain('docker compose --profile core --profile e2e run --rm --no-deps e2e');
   });
 
   it('needs a platform', () => {

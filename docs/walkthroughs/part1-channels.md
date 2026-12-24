@@ -57,7 +57,7 @@ Sign in to `https://bp.localhost` as the owner, `encargado@example.com`. What th
 1. Write to the bar as a customer:
 
    ```powershell
-   docker compose -p bp-platform --profile e2e run --rm --no-deps e2e node scripts/run-simulate.ts whatsapp 34600111222 "Hola"
+   docker compose -p bp-platform --profile core --profile e2e run --rm --no-deps e2e node scripts/run-simulate.ts whatsapp 34600111222 "Hola"
    ```
 
 2. Canales, "WhatsApp" shows the conversation as `··· 22`. The whole phone is never shown.

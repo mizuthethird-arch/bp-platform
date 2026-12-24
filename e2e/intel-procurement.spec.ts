@@ -64,30 +64,31 @@ const onHand = async (page: Page, itemId: string): Promise<number> => {
   return stock.body.items.find((item: { id: string }) => item.id === itemId).on_hand_milli;
 };
 
-const madridDay = (offset: number) =>
-  new Date(Date.now() + offset * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' });
+/** A Madrid business day, counted from the one of now. The night until the 02:00 close belongs to the day before. */
+const businessDay = (offset: number) =>
+  new Date(Date.now() - 2 * 3_600_000 + offset * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' });
 
 test('the nightly forecast uses the weather and the match, and drafts the match in the agenda once', async ({ browser }) => {
   const page = await signedIn(browser, OWNER);
   const followed = await api(page, 'PUT', '/fixture-feeds', { teams: ['Celta'] });
   expect(followed).toMatchObject({ status: 200, body: { teams: ['Celta'] } });
   const variantId = randomUUID();
-  await addPastSale({ orderId: randomUUID(), day: madridDay(-6), variantId, name: 'Pulpo da previsión', qty: 100 });
+  await addPastSale({ orderId: randomUUID(), day: businessDay(-6), variantId, name: 'Pulpo da previsión', qty: 100 });
 
   expect(await runJob('intel', 'weather-sync')).toMatchObject({ status: 'ok' });
-  expect(await runJob('intel', 'forecast')).toMatchObject({ day: madridDay(1), weather_used: true, fixtures: 'ok' });
+  expect(await runJob('intel', 'forecast')).toMatchObject({ day: businessDay(1), weather_used: true, fixtures: 'ok' });
 
   const reported = async () => (await api(page, 'GET', '/reports/forecast')).body;
   const portions = async () =>
     (await reported()).items.find((item: { variant_id: string }) => item.variant_id === variantId);
   await expect.poll(portions, { timeout: 15_000 }).toBeTruthy();
   const forecast = await reported();
-  expect(forecast).toMatchObject({ day: madridDay(1), matches: ['Celta - Deportivo'] });
+  expect(forecast).toMatchObject({ day: businessDay(1), matches: ['Celta - Deportivo'] });
   const wet = forecast.weather.rain_probability >= 60;
   expect(await portions()).toMatchObject({ name: 'Pulpo da previsión', qty: wet ? 111 : 130 });
 
   const week = await api(page, 'GET', '/forecast');
-  expect(week).toMatchObject({ status: 200, body: { day: madridDay(1) } });
+  expect(week).toMatchObject({ status: 200, body: { day: businessDay(1) } });
   expect(week.body.week).toHaveLength(7);
   const dish = week.body.items.find((item: { variant_id: string }) => item.variant_id === variantId);
   expect(dish.high_qty).toBeGreaterThanOrEqual(dish.qty);
@@ -134,7 +135,7 @@ test('a new supplier price changes the margin of the dish, and a dish without a 
   const dish = await lastDish(page);
   const variantId = String(dish.variants[0].id);
   const marginOf = async () => {
-    const report = await api(page, 'GET', `/reports/margins?from=${madridDay(-6)}&to=${madridDay(0)}`);
+    const report = await api(page, 'GET', `/reports/margins?from=${businessDay(-6)}&to=${businessDay(0)}`);
     return report.body.items.find((row: { variant_id: string }) => row.variant_id === variantId);
   };
   const lines = [{ variant_id: variantId, stock_item_id: itemId, quantity_milli: 200_000 }];

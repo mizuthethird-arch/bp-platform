@@ -106,7 +106,7 @@ case "$target" in
     ;;
   simulate-aggregator)
     [ -n "$service" ] || fail "usage: make simulate-aggregator p=<glovo|uber_eats|just_eat> [s=<store id>] [k=<key typed in Canales>]"
-    run docker compose --profile e2e run --rm --no-deps e2e node scripts/run-simulate.ts "$service" "${3:-praza-1}" "${4:-dev-integration-key}"
+    run docker compose --profile core --profile e2e run --rm --no-deps e2e node scripts/run-simulate.ts "$service" "${3:-praza-1}" "${4:-dev-integration-key}"
     ;;
   trust-ca) trust_ca ;;
   export-ca) export_ca ;;
@@ -116,6 +116,8 @@ case "$target" in
     run env CI=true pnpm install --frozen-lockfile
     run pnpm test-platform
     ;;
+  backup) run bash scripts/backup.sh ;;
+  restore) run bash scripts/restore.sh ${service:+"$service"} ;;
   seed)
     run docker compose exec -T legacy sh /opt/with-secrets.sh pnpm exec tsx scripts/seed-reference.ts
     for name in $(existing $SEED_ORDER); do
@@ -127,12 +129,13 @@ case "$target" in
     ;;
   e2e-full)
     specs "$ALL_PROFILES" --repeat-each="${service:-1}"
-    run node scripts/run-route-coverage.ts
+    [ -n "${PLATFORM_DRY_RUN:-}" ] || docker compose logs --no-color --no-log-prefix gateway > e2e/artifacts/gateway.log
+    run docker compose --profile e2e run --rm --no-deps e2e node scripts/run-route-coverage.ts
     ;;
   smoke)
     specs "$ALL_PROFILES" smoke/
     ;;
   memory) run node scripts/run-memory.ts ;;
   contracts) run node scripts/run-contract-suites.ts ;;
-  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e | e2e-full [times] | smoke | memory | contracts" ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e | e2e-full [times] | smoke | memory | contracts | backup | restore [folder]" ;;
 esac
