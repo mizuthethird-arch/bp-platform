@@ -15,6 +15,7 @@ const FULL = [
   'part1-group3',
   'part1-group5',
   'part1-group5-panel',
+  'playbooks',
   'print-comanda',
   'promo-codes',
   'public-account',
