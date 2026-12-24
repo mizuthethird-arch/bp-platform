@@ -1,23 +1,23 @@
 import { createServer, type Server } from 'node:http';
 import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { hostname, tmpdir } from 'node:os';
+import { basename, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cutNetwork, restartContainer } from '../e2e/helpers/docker.ts';
+import { cutNetwork, restartContainer, startContainer, stopContainer } from '../e2e/helpers/docker.ts';
 
 let server: Server | undefined;
 let folder = '';
 
-async function listen(status: number, seen: string[], answer = ''): Promise<void> {
+async function listen(status: number | ((url: string) => number), seen: string[], answer = ''): Promise<void> {
   folder = mkdtempSync(join(tmpdir(), 'docker-'));
-  const socket = join(folder, 'docker.sock');
+  const socket = process.platform === 'win32' ? `\\\\.\\pipe\\${basename(folder)}` : join(folder, 'docker.sock');
   process.env.DOCKER_SOCKET = socket;
   server = createServer((req, res) => {
     let body = '';
     req.on('data', (chunk: Buffer) => (body += chunk.toString()));
     req.on('end', () => {
       seen.push(`${req.method} ${req.url} ${body}`.trim());
-      res.statusCode = status;
+      res.statusCode = typeof status === 'number' ? status : status(req.url ?? '');
       res.end(answer);
     });
   });
@@ -37,6 +37,14 @@ describe('restartContainer', () => {
     await listen(204, seen);
     await restartContainer('bp-platform-realtime-1');
     expect(seen).toEqual(['POST /containers/bp-platform-realtime-1/restart?t=2']);
+  });
+
+  it('stops and starts a container', async () => {
+    const seen: string[] = [];
+    await listen(204, seen);
+    await stopContainer('bp-platform-growth-1');
+    await startContainer('bp-platform-growth-1');
+    expect(seen).toEqual(['POST /containers/bp-platform-growth-1/stop?t=2', 'POST /containers/bp-platform-growth-1/start']);
   });
 
   it('fails with the status when the container is unknown', async () => {
@@ -70,6 +78,18 @@ describe('cutNetwork', () => {
     ]);
     await restore();
     expect(seen.slice(3)).toEqual([`POST /networks/edge/connect ${body}`, `POST /networks/core/connect ${body}`]);
+  });
+
+  it('fails when a network does not let the container go', async () => {
+    await listen((url) => (url.includes('/networks/') ? 500 : 200), [], inspected);
+    await expect(cutNetwork('runner')).rejects.toThrow('disconnect edge answered 500');
+  });
+
+  it('cuts the container it runs in when no name is given', async () => {
+    const seen: string[] = [];
+    await listen(200, seen, inspected);
+    await cutNetwork();
+    expect(seen[0]).toBe(`GET /containers/${hostname()}/json`);
   });
 
   it('fails when the container is unknown', async () => {

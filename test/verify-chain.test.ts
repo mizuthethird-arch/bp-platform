@@ -15,6 +15,14 @@ describe('verifyChain', () => {
     expect(call.mock.calls[1]?.[1]?.headers).toEqual({ authorization: 'Bearer tok' });
   });
 
+  it('uses the fetch of Node when it gets none', async () => {
+    const call = vi.fn((url: string) => (url.includes('/oauth/') ? json({ access_token: 'tok' }) : json({ valid: true, record_count: 0, broken_at: null })));
+    vi.stubGlobal('fetch', call);
+    expect(await verifyChain(options)).toMatchObject({ valid: true });
+    expect(call).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
+  });
+
   it('fails when identity refuses the token or fiscal does not answer 200', async () => {
     await expect(verifyChain({ ...options, fetch: () => json({}, 401) })).rejects.toThrow('identity token request failed: 401');
     const down = (url: string | URL | Request) => (String(url).includes('/oauth/') ? json({ access_token: 'tok' }) : json({}, 503));

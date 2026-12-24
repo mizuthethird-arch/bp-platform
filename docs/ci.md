@@ -39,7 +39,7 @@ GitHub runners cannot reach the Verdaccio on your PC. Each job starts its own em
 | `restore` | `make backup`, then the volumes of MySQL, RabbitMQ, Valkey and ClickHouse are deleted, then `make restore`, `make up-full`, `make reports-rebuild` and `make smoke` |
 | `alerts` | A stopped service and a message in a DLQ fire their alert within 2 minutes, and an order is found by its trace |
 | `contracts` | `make contracts`: the contract suite of every mocked provider |
-| `unit` | The type check and the unit tests of this repo and its simulators. The coverage threshold is not checked here yet: `pnpm coverage` is under it |
+| `unit` | The type check and the unit tests of this repo and its simulators, with a coverage of 98% or more |
 
 `smoke` and `contracts` keep their reports 14 days as artifacts. `.github/actions/prepare` clones the repos, writes the secrets and fills Verdaccio for all of them.
 
