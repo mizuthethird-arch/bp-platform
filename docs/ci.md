@@ -48,6 +48,9 @@ A spec that needs a service of the full profile is in the list `FULL` of `e2e/pl
 | `restore` | `make backup`, then the volumes of MySQL, RabbitMQ, Valkey and ClickHouse are deleted, then `make restore`, `make up-full`, `make reports-rebuild` and `make smoke` |
 | `alerts` | A stopped service and a message in a DLQ fire their alert within 2 minutes, and an order is found by its trace |
 | `chaos` | No order event is lost while ordering is killed, RabbitMQ stops for 2 minutes and MySQL restarts ([docs/playbooks/chaos.md](playbooks/chaos.md)) |
+| `load` | `make load` and `make load x=3`: the traffic of a Saturday night and three times that ([docs/acceptance/load-local.md](acceptance/load-local.md)) |
+| `scan` | `make scan`: known holes in the packages and the images ([docs/security/asvs-l1.md](security/asvs-l1.md)) |
+| `zap` | `make zap`: the panel, the public site and the API seen from outside |
 | `contracts` | `make contracts`: the contract suite of every mocked provider |
 | `unit` | The type check and the unit tests of this repo and its simulators, with a coverage of 98% or more |
 
