@@ -12,4 +12,4 @@ Use it when the MySQL volume is lost or broken. Needs a folder in `backups/` and
 
 What happened after the backup is not in it. The binary logs in `binlogs/` reach up to the moment of the backup. If the old volume can still be read, copy its newer `binlog.*` files, find the position in the line `CHANGE REPLICATION SOURCE` at the top of each dump, and replay from there with `mysqlbinlog --start-position=<position> --database=<database> <files>`.
 
-The `restore` job of the `system` workflow rehearses these steps on every run and writes the time in its summary.
+The `restore` job of the `system` workflow rehearses these steps on every run and writes the time in its summary. On 2026-12-24, with the 20 databases of the seed: backup 6 seconds, restore and comparison 16 seconds, and 99 seconds from losing the data to a green smoke run.
