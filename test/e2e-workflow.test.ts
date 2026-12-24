@@ -43,6 +43,12 @@ describe('e2e.yml', () => {
     expect(run).toBeGreaterThan(up);
   });
 
+  it('prints the load of the machine before it measures the public site', () => {
+    const load = commands.findIndex((c) => c.includes('docker stats --no-stream'));
+    expect(load).toBeGreaterThan(-1);
+    expect(commands.findIndex((c) => c.includes('scripts/lighthouse.sh'))).toBe(load + 1);
+  });
+
   it('clones every repo the core platform builds from, at dev, next to this checkout', () => {
     const clone = commands.find((c) => c.includes('git clone')) ?? '';
     for (const repo of ['bp-gateway', 'bp-identity', 'bp-venue', 'bp-realtime', 'bp-catalog', 'bp-ordering', 'bp-ops', 'bp-content', 'bp-reports', 'dasboard-backend-bar-praza-project', 'dashboard-frontend-bar-praza-project']) {

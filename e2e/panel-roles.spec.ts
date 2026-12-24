@@ -28,6 +28,14 @@ const NEEDS: Record<string, string[]> = {
   '/pedidos': ['orders.view'],
   '/stock': ['stock.adjust', 'stock.manage'],
   '/tomar-pedido': ['orders.take'],
+  '/turnos/cuadrante': ['schedule.manage'],
+  '/turnos/propinas': ['schedule.manage'],
+  '/ajustes/seguridad': ['staff.manage', 'settings.manage'],
+  '/ajustes/alertas': ['settings.manage'],
+  '/ajustes/impresoras': ['hardware.manage'],
+  '/cocina': ['orders.view'],
+  '/crecimiento/promos': ['growth.manage'],
+  '/opiniones': ['reports.view'],
 };
 const ALL_PAGES = Object.keys(NEEDS);
 
@@ -49,6 +57,10 @@ const LINKS: Record<string, string[]> = {
   'Página Historia': ['content.manage'],
   Anuncios: ['content.manage'],
   'Consola en vivo': ['orders.view'],
+  'Pantalla de cocina': ['orders.view'],
+  Crecimiento: ['growth.manage'],
+  Notificaciones: ['settings.manage'],
+  Hardware: ['hardware.manage'],
   'Tomar pedido (móvil)': ['orders.take'],
 };
 
