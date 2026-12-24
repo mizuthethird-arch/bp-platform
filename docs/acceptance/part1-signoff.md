@@ -1,6 +1,6 @@
 # Sign-off of Part 1
 
-**Not signed.** The session with the client has not taken place. This sheet is ready for it; fill it in during the session and never before.
+**Not signed.** The session with the client has not taken place. This sheet is ready for it; fill it in during the session and never before. Part 1 does not wait for it.
 
 ## 1. The demo
 
@@ -23,12 +23,13 @@ Part 1 runs on one computer, with simulated providers. The client reads this lis
 - Card and Bizum payments, SMS, WhatsApp, mail, Glovo, Uber Eats, Just Eat, Google, Instagram and the tax agency are simulated. `docs/handover.md` lists all of them.
 - The English and Portuguese texts, and the Galician ones, have not been read by a native speaker.
 - The tax adviser has not confirmed the VAT rates and the invoice settings.
+- The legal details, the data-keeping periods and every other demo value are in `people-only.md`, with the real value that replaces each one.
 
 ## 3. Papers of the session
 
 | Paper | State |
 | --- | --- |
-| Allergen sheet of the real menu, signed (`docs/legal/allergens-<date>.pdf`) | Missing: needs the real menu |
+| Allergen sheet of the real menu, signed (`docs/legal/allergens-<date>.pdf`) | Ready with the demo menu, which must not be signed. The real one needs the real menu |
 | Walkthrough of the panel with the owner (`panel-walkthrough.md`) | Missing: the session has not taken place |
 
 ## 4. Remarks

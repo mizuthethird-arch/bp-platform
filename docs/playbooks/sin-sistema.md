@@ -10,6 +10,6 @@ Una página para imprimir y dejar junto a la barra.
 6. **Los pedidos de la web que ya entraron** siguen en la consola. Si la consola no abre, pide al cliente que te enseñe su pedido en el móvil.
 7. **Cuando vuelva,** mete las hojas en el sistema por orden, cóbralas con el mismo método y cierra la caja como siempre. Después, activa de nuevo los pedidos de la web.
 
-**Teléfono del técnico:** ______________________
+**Teléfono del técnico:** 000 000 001 (DEMO, pendiente de confirmar)
 
-**Teléfono del datáfono:** ______________________
+**Teléfono del datáfono:** 000 000 002 (DEMO, pendiente de confirmar)

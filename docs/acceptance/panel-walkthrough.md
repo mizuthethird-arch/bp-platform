@@ -1,6 +1,6 @@
 # Walkthrough of the panel with the owner
 
-One task per section of the panel, to do with the owner on the tablet. The owner does each task without help. The session has not taken place yet, so the result column is empty.
+One task per section of the panel, to do with the owner on the tablet. The owner does each task without help. The session has not taken place yet, so the result column is empty. Part 1 does not wait for it: this page is the ready script.
 
 Before it, load the demo data (`docs/acceptance/demo-script.md`) and open the panel as the owner in the installed app of the tablet.
 
