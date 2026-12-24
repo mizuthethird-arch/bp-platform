@@ -38,6 +38,12 @@ GitHub runners cannot reach the Verdaccio on your PC. Each job starts its own em
 
 A spec that needs a service of the full profile is in the list `FULL` of `e2e/playwright.config.ts`. Traces of failed specs and all artifacts are kept 14 days.
 
+## Unit tests of this repo
+
+`.github/workflows/unit.yml` runs on every pull request, on every push to `dev` and by hand, on Linux and Windows: the type check and the unit tests of this repo and its simulators, with a coverage of 98% or more. It starts no containers.
+
+On a Windows PC run `pnpm test` from Git Bash. PowerShell finds no `sh`, and its `bash` can be the one of WSL.
+
 ## The whole system on an empty machine
 
 `.github/workflows/system.yml` runs every night, by hand and on pull requests with the label `system`:
@@ -52,7 +58,6 @@ A spec that needs a service of the full profile is in the list `FULL` of `e2e/pl
 | `scan` | `make scan`: known holes in the packages and the images ([docs/security/asvs-l1.md](security/asvs-l1.md)) |
 | `zap` | `make zap`: the panel, the public site and the API seen from outside |
 | `contracts` | `make contracts`: the contract suite of every mocked provider |
-| `unit` | The type check and the unit tests of this repo and its simulators, with a coverage of 98% or more |
 
 `smoke` and `contracts` keep their reports 14 days as artifacts. `.github/actions/prepare` clones the repos, writes the secrets and fills Verdaccio for all of them.
 

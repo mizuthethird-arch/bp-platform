@@ -27,6 +27,10 @@ describe('docs/ci.md', () => {
     expect(doc).toContain('label');
   });
 
+  it('says that the unit tests run on Linux and Windows', () => {
+    expect(doc).toMatch(/unit\.yml.*Windows/);
+  });
+
   it('explains how to run the workflows locally', () => {
     expect(doc).toContain('make ci-local REPO=');
     expect(doc).toContain('act');
