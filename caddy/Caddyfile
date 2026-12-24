@@ -6,6 +6,7 @@ https://bp.localhost {
 	tls internal
 
 	header {
+		defer
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
@@ -13,7 +14,7 @@ https://bp.localhost {
 	}
 
 	@static expression "{$PANEL_MODE}" == "static"
-	header @static Content-Security-Policy "default-src 'self'; script-src 'self'; connect-src 'self' wss://bp.localhost https://media.bp.localhost; img-src 'self' data:; frame-ancestors 'none'"
+	header @static Content-Security-Policy "default-src 'self'; script-src 'self'; connect-src 'self' wss://bp.localhost https://media.bp.localhost; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'self'"
 
 	handle /api/v1/orders/*/events {
 		reverse_proxy gateway:3000 {
@@ -76,6 +77,7 @@ https://public.bp.localhost {
 	tls internal
 
 	header {
+		defer
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
@@ -110,6 +112,7 @@ https://{$LAN_HOST:bar.bp.invalid} {
 	tls internal
 
 	header {
+		defer
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer

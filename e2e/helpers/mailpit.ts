@@ -11,13 +11,20 @@ export async function clearMailbox(): Promise<void> {
   await callJson(`${base()}/api/v1/messages`, { method: 'DELETE' });
 }
 
+const search = (address: string) => callJson<Search>(`${base()}/api/v1/search?query=${encodeURIComponent(`to:${address}`)}`);
+const textOf = async ({ ID }: { ID: string }) => (await callJson<{ Text: string }>(`${base()}/api/v1/message/${ID}`)).Text;
+
+/** The text of every mail to the address. Use it when several mails can arrive in any order. */
+export async function mailsTo(address: string): Promise<string[]> {
+  return Promise.all((await search(address)).messages.map(textOf));
+}
+
 /** The plain-text body of the newest message sent to the address. Waits for it, because services send mail after they answer. */
 export async function latestMailTo(address: string, timeoutMs = 10_000): Promise<string> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    const found = await callJson<Search>(`${base()}/api/v1/search?query=${encodeURIComponent(`to:${address}`)}`);
-    const newest = found.messages[0];
-    if (newest) return (await callJson<{ Text: string }>(`${base()}/api/v1/message/${newest.ID}`)).Text;
+    const newest = (await search(address)).messages[0];
+    if (newest) return textOf(newest);
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
   throw new Error(`No mail to ${address} reached Mailpit within ${timeoutMs} ms`);

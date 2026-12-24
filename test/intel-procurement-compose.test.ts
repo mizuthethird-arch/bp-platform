@@ -62,7 +62,7 @@ describe.each(['intel', 'procurement'])('%s on the platform', (name) => {
   it('is cloned, seeded and started by the e2e workflow', () => {
     expect(workflow).toMatch(new RegExp(`for repo in .*\\bbp-${name}\\b`));
     expect(workflow).toMatch(new RegExp(`for dir in .*\\.\\./bp-${name}\\b`));
-    expect(workflow).toMatch(new RegExp(`--wait fiscal .*\\b${name}\\b`));
+    expect(workflow).toContain('run: make up-full');
   });
 });
 

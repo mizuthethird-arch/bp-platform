@@ -27,20 +27,32 @@ GitHub runners cannot reach the Verdaccio on your PC. Each job starts its own em
 
 ## Nightly e2e
 
-`.github/workflows/e2e.yml` runs `make up` and `make e2e` every night at 02:30 UTC, by hand, and on pull requests that have the label `e2e`. The e2e artifacts are kept 14 days.
+`.github/workflows/nightly.yml` starts `e2e.yml` and `system.yml` on `dev` every night at 02:30 UTC. GitHub reads schedules only from `main`, so the same file is there too.
+
+`.github/workflows/e2e.yml` also runs by hand and on pull requests that have the label `e2e`:
+
+| Job | What it runs |
+| --- | --- |
+| `e2e` | `make up-full` and `make e2e-full`: every spec, with the routes of the gateway they used in `e2e/artifacts/routes.md`. At night each spec runs 3 times, and one failure of the three fails the job. No spec is retried |
+| `core` | `make up` and `make e2e`: the specs that need only the core profile. Not on pull requests |
+
+A spec that needs a service of the full profile is in the list `FULL` of `e2e/playwright.config.ts`. Traces of failed specs and all artifacts are kept 14 days.
 
 ## The whole system on an empty machine
 
-`.github/workflows/system.yml` runs by hand and on pull requests with the label `system`:
+`.github/workflows/system.yml` runs every night, by hand and on pull requests with the label `system`:
 
 | Job | What it proves |
 | --- | --- |
-| `smoke` | `make up-full`, `make seed`, `make smoke` and `make memory` on a machine with nothing on it |
+| `smoke` | `make up-full`, `make seed`, `make smoke` and `make memory` on a machine with nothing on it. Then a customer asks for the export and the erasure, and no database keeps the name or the email |
 | `restore` | `make backup`, then the volumes of MySQL, RabbitMQ, Valkey and ClickHouse are deleted, then `make restore`, `make up-full`, `make reports-rebuild` and `make smoke` |
 | `alerts` | A stopped service and a message in a DLQ fire their alert within 2 minutes, and an order is found by its trace |
-| `chaos` | No order event is lost while ordering is killed, RabbitMQ stops for 2 minutes and MySQL restarts ([docs/playbooks/chaos.md](playbooks/chaos.md)) |
+| `chaos` | No order event is lost while ordering is killed, RabbitMQ stops for 2 minutes and MySQL stops for a minute ([docs/playbooks/chaos.md](playbooks/chaos.md)) |
+| `load` | `make load` and `make load x=3`: the traffic of a Saturday night and three times that ([docs/acceptance/load-local.md](acceptance/load-local.md)) |
+| `scan` | `make scan`: known holes in the packages and the images ([docs/security/asvs-l1.md](security/asvs-l1.md)) |
+| `zap` | `make zap`: the panel, the public site and the API seen from outside |
 | `contracts` | `make contracts`: the contract suite of every mocked provider |
-| `unit` | The type check and the unit tests of this repo and its simulators. The coverage threshold is not checked here yet: `pnpm coverage` is under it |
+| `unit` | The type check and the unit tests of this repo and its simulators, with a coverage of 98% or more |
 
 `smoke` and `contracts` keep their reports 14 days as artifacts. `.github/actions/prepare` clones the repos, writes the secrets and fills Verdaccio for all of them.
 

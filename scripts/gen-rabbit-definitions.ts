@@ -39,6 +39,9 @@ const exchange = (name: string, type: string) => ({
   arguments: {},
 });
 
+/** RabbitMQ drops a message of a quorum queue after 20 deliveries, which a consumer reaches in 20 seconds without its database. The consumers count their own retries. */
+const keepMessages = { name: 'keep-messages', vhost: VHOST, pattern: '.*', 'apply-to': 'quorum_queues', priority: 0, definition: { 'delivery-limit': -1 } };
+
 /**
  * Builds the RabbitMQ definitions for the dev platform: vhost bp, the exchanges bp.events (topic), bp.retry
  * and bp.dlq (direct), one user per service limited to its own queues, and guest as the dev administrator.
@@ -53,6 +56,7 @@ export function buildDefinitions() {
       { user: 'guest', vhost: VHOST, configure: '.*', write: '.*', read: '.*' },
     ],
     exchanges: [exchange('bp.events', 'topic'), exchange('bp.retry', 'direct'), exchange('bp.dlq', 'direct')],
+    policies: [keepMessages],
   };
 }
 

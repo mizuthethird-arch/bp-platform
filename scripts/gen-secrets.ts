@@ -49,14 +49,14 @@ function vapidKeys(): { publicKey: string; privateKey: string } {
 function databasesSql(read: (name: string) => string): string {
   const statements = DATABASES.flatMap((service) => {
     const users = [
-      { user: service, password: read(`db_password_${service}`) },
-      { user: `${service}_migrator`, password: read(`db_migrator_password_${service}`) },
+      { user: service, password: read(`db_password_${service}`), grants: 'SELECT, INSERT, UPDATE, DELETE, LOCK TABLES' },
+      { user: `${service}_migrator`, password: read(`db_migrator_password_${service}`), grants: 'ALL' },
     ];
     return [
       `CREATE DATABASE IF NOT EXISTS \`${service}\`;`,
-      ...users.flatMap(({ user, password }) => [
+      ...users.flatMap(({ user, password, grants }) => [
         `CREATE USER IF NOT EXISTS '${user}'@'%' IDENTIFIED BY '${password}';`,
-        `GRANT ALL ON \`${service}\`.* TO '${user}'@'%';`,
+        `GRANT ${grants} ON \`${service}\`.* TO '${user}'@'%';`,
       ]),
     ];
   });

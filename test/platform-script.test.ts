@@ -120,7 +120,14 @@ describe('scripts/platform.sh', () => {
   it('runs the e2e container with the e2e and core profiles, because it waits for ops', () => {
     const { status, out } = platform('e2e');
     expect(status).toBe(0);
-    expect(dockerLines(out)).toEqual(['docker compose --profile core --profile e2e run --rm --build e2e']);
+    expect(dockerLines(out)).toEqual(['docker compose --profile core --profile e2e run --rm --build e2e sh e2e/run.sh --project=core']);
+  });
+
+  it('e2e-full runs every spec with both profiles, as often as asked, and then lists the routes used', () => {
+    const run = 'docker compose --profile core --profile full --profile e2e run --rm --build e2e sh e2e/run.sh';
+    const routes = 'docker compose --profile core --profile full --profile e2e run --rm --no-deps e2e node scripts/run-route-coverage.ts';
+    expect(dockerLines(platform('e2e-full').out)).toEqual([`${run} --repeat-each=1`, routes]);
+    expect(dockerLines(platform('e2e-full', '3').out)).toEqual([`${run} --repeat-each=3`, routes]);
   });
 
   it('keeps the service logs in e2e/artifacts and fails when the suite fails', () => {
@@ -148,6 +155,11 @@ describe('scripts/platform.sh', () => {
     expect(platform('restore', '20260101T000000Z').out.trim()).toBe('bash scripts/restore.sh 20260101T000000Z');
   });
 
+  it('load runs k6 once, or as many times over the Saturday load as asked', () => {
+    expect(platform('load').out.trim()).toBe('env LOAD=1 docker compose --profile load run --rm k6');
+    expect(platform('load', '3').out.trim()).toBe('env LOAD=3 docker compose --profile load run --rm k6');
+  });
+
   it('memory and contracts run their scripts', () => {
     expect(platform('memory').out.trim()).toBe('node scripts/run-memory.ts');
     expect(platform('contracts').out.trim()).toBe('node scripts/run-contract-suites.ts');
@@ -169,7 +181,7 @@ describe('scripts/platform.sh', () => {
 describe('Makefile', () => {
   const makefile = readFileSync('Makefile', 'utf8');
 
-  it.each(['up', 'up-full', 'down', 'reset', 'seed', 'e2e', 'smoke', 'memory', 'contracts', 'secrets', 'logs', 'ps', 'migrate', 'test-platform'])(
+  it.each(['up', 'up-full', 'down', 'reset', 'seed', 'e2e', 'e2e-full', 'smoke', 'memory', 'contracts', 'secrets', 'logs', 'ps', 'migrate', 'test-platform'])(
     'has the %s target calling the platform script',
     (target) => {
       expect(makefile).toMatch(new RegExp(`^${target}:`, 'm'));

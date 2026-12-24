@@ -20,7 +20,7 @@
     "@types/node": "26.6.6",
     "@types/nodemailer": "^8.0.2",
     "@vitest/coverage-v8": "5.1.1",
-    "mysql2": "3.24.6",
+    "mysql2": "3.25.0",
     "nodemailer": "^10.6.1",
     "typescript": "6.0.3",
     "vitest": "5.1.1",
@@ -30,7 +30,8 @@
   "pnpm": {
     "overrides": {
       "glob": ">=14.0.2",
-      "minimatch": ">=11.0.1"
+      "minimatch": ">=11.0.1",
+      "mysql2": "3.25.0"
     }
   }
 }

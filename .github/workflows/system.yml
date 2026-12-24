@@ -5,6 +5,11 @@ on:
     types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
+# A new push of a pull request stops the run of the push before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -29,6 +34,12 @@ jobs:
       - run: make seed
       - run: make smoke
       - run: make memory
+      - uses: pnpm/action-setup@v4
+      - run: echo "127.0.0.1 verdaccio" | sudo tee -a /etc/hosts
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run --config vitest.platform.config.ts privacy
+      - if: success()
+        run: cat e2e/artifacts/privacy.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -83,7 +94,53 @@ jobs:
       - if: failure()
         run: docker compose logs --no-color --tail 80 lgtm mysql
 
-  chaos:
+  scan:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+        with:
+          token: ${{ github.token }}
+      - uses: pnpm/action-setup@v4
+      - run: make scan
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scan-report
+          path: |
+            e2e/artifacts
+            security/sbom
+          retention-days: 14
+
+  zap:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PANEL_MODE: static
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+        with:
+          token: ${{ github.token }}
+      - run: make up
+      - run: make seed
+      - run: make public-build
+      - run: make zap
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-report
+          path: e2e/artifacts
+          retention-days: 14
+
+  load:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -94,20 +151,12 @@ jobs:
       - uses: ./.github/actions/prepare
         with:
           token: ${{ github.token }}
-      - uses: pnpm/action-setup@v4
       - run: make up-full
       - run: make seed
-      - run: echo "127.0.0.1 verdaccio" | sudo tee -a /etc/hosts
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec vitest run --config vitest.platform.config.ts chaos
+      - run: make load
+      - run: make load x=3
       - if: failure()
-        run: docker compose --profile core --profile full logs --no-color --tail 60 ordering reports notify inventory rabbitmq
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: chaos-report
-          path: e2e/artifacts
-          retention-days: 14
+        run: docker compose --profile core --profile full logs --no-color --tail 60 gateway catalog ordering
 
   contracts:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
@@ -146,4 +195,30 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: for mock in payments-sim push-sink printer-sim; do cp .npmrc "mocks/$mock"; pnpm --dir "mocks/$mock" install --frozen-lockfile; done
       - run: pnpm typecheck
-      - run: pnpm test
+      - run: pnpm coverage
+
+  chaos:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'system')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+        with:
+          token: ${{ github.token }}
+      - uses: pnpm/action-setup@v4
+      - run: make up-full
+      - run: make seed
+      - run: echo "127.0.0.1 verdaccio" | sudo tee -a /etc/hosts
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run --config vitest.platform.config.ts chaos
+      - if: failure()
+        run: docker compose --profile core --profile full logs --no-color --tail 60 ordering reports notify inventory rabbitmq
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chaos-report
+          path: e2e/artifacts
+          retention-days: 14

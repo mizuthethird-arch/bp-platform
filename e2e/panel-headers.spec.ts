@@ -3,7 +3,7 @@ import { closeContexts } from './helpers/close-contexts.ts';
 
 test.afterEach(closeContexts);
 
-const CSP = "default-src 'self'; script-src 'self'; connect-src 'self' wss://bp.localhost; img-src 'self' data:; frame-ancestors 'none'";
+const CSP = "default-src 'self'; script-src 'self'; connect-src 'self' wss://bp.localhost; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'self'";
 
 test.describe('the login page at https://bp.localhost', () => {
   test('requests nothing outside the app origin', async ({ page, baseURL }) => {

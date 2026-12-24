@@ -32,8 +32,22 @@ describe('system.yml', () => {
     expect(commands(drill)).toContain(`pnpm exec vitest run --config vitest.platform.config.ts ${drill}`);
   });
 
+  it('runs the Saturday load and three times that load', () => {
+    expect(commands('load').filter((command) => command.startsWith('make load'))).toEqual(['make load', 'make load x=3']);
+  });
+
+  it('exports and erases a customer on the same stack', () => {
+    expect(commands('smoke')).toContain('pnpm exec vitest run --config vitest.platform.config.ts privacy');
+  });
+
   it('runs the contract suite of every provider', () => {
     expect(commands('contracts')).toContain('make contracts');
+  });
+
+  it('scans every image, and the running site with the built panel', () => {
+    expect(commands('scan')).toContain('make scan');
+    expect(commands('zap').filter((command) => command.startsWith('make'))).toEqual(['make up', 'make seed', 'make public-build', 'make zap']);
+    expect(readFileSync('.github/workflows/system.yml', 'utf8')).toContain('PANEL_MODE: static');
   });
 });
 

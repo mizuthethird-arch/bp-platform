@@ -11,16 +11,16 @@ pnpm exec vitest run --config vitest.platform.config.ts chaos
 
 | Drill | Result |
 | --- | --- |
-| ordering killed for 10 s | Next order 7 s after it started |
-| RabbitMQ stopped for 2 minutes | 63 orders taken, 224 events waited, all left 8 s after it started |
-| MySQL restarted | Next order 1 s after the restart |
-| Whole run | 68 orders, 8 calls repeated by the client, 0 events lost, 0 orders twice, DLQs empty |
+| ordering killed for 10 s | Next order 5 s after it started |
+| RabbitMQ stopped for 2 minutes | 62 orders taken, 226 events waited, all left 5 s after it started |
+| MySQL stopped for 1 minute | Next order 5 s after it started |
+| Whole run | 68 orders, 37 calls repeated by the client, 0 events lost, 0 orders twice, DLQs empty |
 
 ## What a customer sees
 
 - **A service is down:** the call fails and the app sends it again with the same `Idempotency-Key`, so the order is placed once.
 - **RabbitMQ is down:** an order is taken, but the stock does not answer. After 10 seconds ordering cancels it with the reason `saga_failed`, and 57 of the 68 orders of the drill ended like that. Nothing is lost, but the customer has to order again. If RabbitMQ does not start at once, pause the orders in the panel and take them on paper.
-- **MySQL is down:** nothing works until it is back. The services connect again by themselves.
+- **MySQL is down:** nothing works until it is back. The services connect again by themselves. The messages wait in RabbitMQ: the policy `keep-messages` of `rabbitmq/definitions.json` stops it from dropping a message after 20 deliveries.
 
 ## What to do
 

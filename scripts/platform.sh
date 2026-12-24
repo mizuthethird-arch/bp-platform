@@ -48,6 +48,18 @@ up() {
   run docker compose exec -T mysql sh < scripts/outbox-view.sh
 }
 
+# specs "<profiles>" <arguments of Playwright>
+specs() {
+  profiles="$1"
+  shift
+  run mkdir -p e2e/artifacts
+  # shellcheck disable=SC2086
+  if ! run docker compose $profiles --profile e2e run --rm --build e2e sh e2e/run.sh "$@"; then
+    save_logs
+    exit 1
+  fi
+}
+
 trust_ca() {
   run docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt caddy/root.crt
   case "$(uname -s)" in
@@ -113,20 +125,20 @@ case "$target" in
     done
     ;;
   e2e)
-    run mkdir -p e2e/artifacts
-    if ! run docker compose --profile core --profile e2e run --rm --build e2e; then
-      save_logs
-      exit 1
-    fi
+    specs "--profile core" --project=core
+    ;;
+  e2e-full)
+    specs "$ALL_PROFILES" --repeat-each="${service:-1}"
+    [ -n "${PLATFORM_DRY_RUN:-}" ] || docker compose $ALL_PROFILES logs --no-color --no-log-prefix gateway > e2e/artifacts/gateway.log
+    run docker compose $ALL_PROFILES --profile e2e run --rm --no-deps e2e node scripts/run-route-coverage.ts
     ;;
   smoke)
-    run mkdir -p e2e/artifacts
-    if ! run docker compose $ALL_PROFILES --profile e2e run --rm --build e2e sh e2e/run.sh smoke/; then
-      save_logs
-      exit 1
-    fi
+    specs "$ALL_PROFILES" smoke/
     ;;
+  scan) run bash scripts/scan.sh ;;
+  zap) run bash scripts/zap.sh ;;
   memory) run node scripts/run-memory.ts ;;
   contracts) run node scripts/run-contract-suites.ts ;;
-  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e | smoke | memory | contracts | backup | restore [folder]" ;;
+  load) run env "LOAD=${service:-1}" docker compose --profile load run --rm k6 ;;
+  *) fail "usage: platform.sh up | up-full | down | reset | ps | logs <svc> | migrate <svc> | trust-ca | export-ca | secrets | hook <provider> <event> | simulate-aggregator <platform> [store id] [key] | test-platform | public-build | seed | e2e | e2e-full [times] | smoke | load [times] | memory | contracts | scan | zap | backup | restore [folder]" ;;
 esac
