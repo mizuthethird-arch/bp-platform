@@ -27,6 +27,10 @@ describe('customers in compose.yaml', () => {
     expect(env).toMatch(new RegExp(`^${name}=.+`, 'm'));
   });
 
+  it.each(['payments', 'notify', 'growth', 'booking', 'channels'])('knows where %s is, to put its data in the export', (name) => {
+    expect(env).toContain(`${name.toUpperCase()}_URL=http://${name}:3000`);
+  });
+
   it('uses a phone pepper of at least 32 characters', () => {
     const pepper = /^CUSTOMER_PHONE_PEPPER=(.+)$/m.exec(env)?.[1] ?? '';
     expect(pepper.length).toBeGreaterThanOrEqual(32);
