@@ -21,7 +21,7 @@ test('the legal pages come prerendered in both languages, with a CSP and no cook
     await expect(page.getByRole('heading', { level: 1 }), path).toHaveText(heading);
   }
   await page.goto('/privacidad');
-  await expect(page.getByText('Versión 2026-12')).toBeVisible();
+  await expect(page.getByText('Versión 2027-01')).toBeVisible();
 });
 
 test('the footer of every page links the three legal pages', async ({ page }) => {
