@@ -48,6 +48,7 @@ test('the owner sees the five tasks, at the times of the scheduler', async ({ br
   const page = await openTasks(browser);
   await expect(page.getByRole('heading', { level: 1, name: 'Funciones y tareas' })).toBeVisible();
   for (const name of TASKS) await expect(task(page, name)).toBeVisible();
+  await page.screenshot({ path: 'e2e/artifacts/scheduled-tasks.png', fullPage: true });
 
   const { items } = await page.evaluate(async () => (await fetch('/api/v1/jobs')).json());
   const times = Object.fromEntries(items.map((job: { name: string; runs_at: string }) => [job.name, job.runs_at]));
