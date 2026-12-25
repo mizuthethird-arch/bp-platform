@@ -13,8 +13,8 @@ Sign in to `https://bp.localhost` as the owner, `encargado@example.com`. The pub
 
 ## The allergens of an extra
 
-1. Open Carta, "Modificadores", and open a group. Each option has its allergens, and "Sin revisar" until someone sets them.
-2. Mark "Lácteos" on one option and save.
+1. Open Carta, "Modificadores", and open a group. Each option has "Alérgenos". Open it and mark "Alérgenos revisados".
+2. Set "Lácteos" to "Contiene" on one option and save.
 3. Open the dish on the public carta. The option shows its allergen.
 4. Choose "Lácteos" in the allergen filter. A dish that already has the allergen hides. A dish that only has it in an extra stays, without that extra.
 
