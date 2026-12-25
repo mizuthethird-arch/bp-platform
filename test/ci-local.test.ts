@@ -1,5 +1,5 @@
-import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -81,13 +81,16 @@ describe('ci-local.sh', () => {
 
   it('fails when there is no token and gh is not signed in', () => {
     workflow('ci.yml', '  pull_request:');
-    const result = ciLocal([repo], { GITHUB_TOKEN: '', PATH: '/nonexistent:/usr/bin:/bin', PLATFORM_DRY_RUN: '' });
+    const narrowPath = 'PATH=/nonexistent:/usr/bin:/bin exec bash scripts/ci-local.sh "$1"';
+    const result = spawnSync('bash', ['-c', narrowPath, 'ci-local', repo], {
+      encoding: 'utf8',
+      env: { ...process.env, GITHUB_TOKEN: '', PLATFORM_DRY_RUN: '' },
+    });
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(/GITHUB_TOKEN|act|docker/);
   });
 
   it('is wired to make ci-local', () => {
-    const out = execFileSync('make', ['-n', 'ci-local', `REPO=${repo}`], { encoding: 'utf8' });
-    expect(out).toContain('scripts/ci-local.sh');
+    expect(readFileSync('Makefile', 'utf8')).toMatch(/^ci-local:\r?\n\tbash scripts\/ci-local\.sh \$\(REPO\)\r?$/m);
   });
 });

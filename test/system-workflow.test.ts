@@ -52,6 +52,10 @@ describe('system.yml', () => {
     expect(commands('smoke')).toContain('pnpm exec vitest run --config vitest.platform.config.ts privacy');
   });
 
+  it('leaves the unit tests to unit.yml', () => {
+    expect(jobs).not.toHaveProperty('unit');
+  });
+
   it('runs the contract suite of every provider', () => {
     expect(commands('contracts')).toContain('make contracts');
   });
