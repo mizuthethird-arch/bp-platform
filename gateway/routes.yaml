@@ -64,6 +64,9 @@ routes:
   - { prefix: /audit-log, upstream: ops, auth: staff, exact: true, methods: [GET] }
   - { prefix: /feature-flags, upstream: ops, auth: staff, exact: true, methods: [GET] }
   - { prefix: /feature-flags/*, upstream: ops, auth: staff, exact: true, methods: [PATCH] }
+  # The nightly jobs: ops checks settings.manage.
+  - { prefix: /jobs, upstream: ops, auth: staff, exact: true, methods: [GET] }
+  - { prefix: /jobs/close-business-day, upstream: ops, auth: staff, exact: true, methods: [POST] }
   - { prefix: /printers, upstream: hardware, auth: staff }
   # The print bridge calls these two with the token of its printer, which hardware checks. stream: /next waits up to 25 s.
   - { prefix: /print-jobs/next, upstream: hardware, auth: pub, exact: true, methods: [GET], stream: true }

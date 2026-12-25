@@ -10,6 +10,8 @@ The `scheduler` container (core profile) runs [supercronic](https://github.com/a
 | 05:00 daily   | `cost-refresh` | `scripts/run-job.ts procurement cost-refresh` works out the cost of every dish again. |
 | 06:00 daily   | `close-business-day` | `scripts/run-close-business-day.ts` gets a `jobs.run` service token from identity and calls `POST /internal/jobs/close-business-day` on ops. |
 
+After each job of another service, the scheduler tells ops how it went (`POST /internal/job-runs`), and the panel shows the last run of every job in "Funciones y tareas". When that report fails, the scheduler only logs it. The times are also in `src/application/schedule.ts` of bp-ops: change both. `e2e/scheduled-tasks.spec.ts` compares them.
+
 Ops closes the calendar day before today in Madrid, so the run at 06:00 on 29 March or 25 October (DST changes) still closes 28 March or 24 October. It records the run in `ops.jobs` with the key (name, run_key) and writes `business_day.closed` to its outbox in the same transaction, so a second call for the same day changes nothing. Ordering, reports, payments and fiscal consume that event once they exist.
 
 `/internal/*` is not routed by Caddy or the gateway; only containers on the compose network reach it, with a service token. A request with a cookie gets 403.

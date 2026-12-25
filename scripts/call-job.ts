@@ -39,3 +39,41 @@ export async function callJob(
   if (!response.ok) throw new Error(`${jobName} failed: ${response.status}`);
   return { status: response.status, body: await response.json() };
 }
+
+type ReportOptions = Options & { serviceUrl: string; opsUrl: string; now?: () => Date };
+
+/** Runs a job of another service and tells ops how it went. A report that fails is only logged. */
+export async function runAndReport(
+  jobName: string,
+  options: ReportOptions,
+): Promise<{ status: number; body: unknown }> {
+  const now = options.now ?? (() => new Date());
+  const startedAt = now();
+  const report = (status: 'done' | 'failed') =>
+    reportRun({ name: jobName, status, started_at: startedAt, finished_at: now() }, options);
+  try {
+    const result = await callJob(jobName, options);
+    await report('done');
+    return result;
+  } catch (error) {
+    await report('failed');
+    throw error;
+  }
+}
+
+type Run = { name: string; status: 'done' | 'failed'; started_at: Date; finished_at: Date };
+
+async function reportRun(run: Run, options: ReportOptions): Promise<void> {
+  const call = options.fetch ?? fetch;
+  try {
+    const token = await serviceToken('jobs.run', options);
+    const response = await call(`${options.opsUrl}/internal/job-runs`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify(run),
+    });
+    if (!response.ok) throw new Error(`ops answered ${response.status}`);
+  } catch (error) {
+    console.error(`${run.name}: the run was not reported to ops`, error);
+  }
+}
