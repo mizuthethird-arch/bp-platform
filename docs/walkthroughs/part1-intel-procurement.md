@@ -98,5 +98,5 @@ Sign in to `https://bp.localhost` as the owner, `encargado@example.com`.
 ## Pending
 
 - The providers need real accounts before they can replace the mocks.
-- The feature flags have no screen. Each part is on by default.
+- Each part is on by default. The owner turns it off in Personal y ajustes, "Funciones".
 - The upload of a dish photo works from `https://bp.localhost`, not yet from the address of the local network.

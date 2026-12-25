@@ -98,6 +98,6 @@ const api = async (method, path, body) => {
 
 ## Pending
 
-- The gestoría has not confirmed the export formats, or the decision that v1 issues no fiscal tickets.
+- **DEMO, pendiente de confirmar.** The export formats, the VAT rates and the decision that v1 issues no fiscal tickets are demo values. The gestoría has not confirmed them.
 - The A3 layout was written without the official document of A3.
 - The AEAT test environment has never been used. It needs a certificate (Part 2).

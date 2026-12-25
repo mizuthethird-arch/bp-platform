@@ -291,7 +291,7 @@ test('five stars from a customer who accepts messages send one mail with the Goo
   const page = await visitor(browser);
   const email = `resena-${randomUUID().slice(0, 8)}@example.com`;
   await signInSharedCustomer((method, path, body) => api(page, method, path, body));
-  const consent = { kind: 'marketing', granted: true, policy_version: '2026-12', source: 'pwa' };
+  const consent = { kind: 'marketing', granted: true, policy_version: '2027-01', source: 'pwa' };
   expect((await api(page, 'POST', '/me/consents', consent)).status).toBe(201);
 
   const placed = await order(page, { customer_email: email });

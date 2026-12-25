@@ -1,6 +1,6 @@
 # Walkthrough of the panel with the owner
 
-One task per section of the panel, to do with the owner on the tablet. The owner does each task without help. The session has not taken place yet, so the result column is empty.
+One task per section of the panel, to do with the owner on the tablet. The owner does each task without help. The session has not taken place yet, so the result column is empty. Part 1 does not wait for it: this page is the ready script.
 
 Before it, load the demo data (`docs/acceptance/demo-script.md`) and open the panel as the owner in the installed app of the tablet.
 
@@ -16,7 +16,7 @@ Before it, load the demo data (`docs/acceptance/demo-script.md`) and open the pa
 | --- | --- | --- | --- | --- | --- |
 | 1 | Resumen | Say how much was sold today and how many orders are waiting | Both numbers are on the first screen | | |
 | 2 | Pedidos | Find an order of today and open its history | Who did each change, and when | | |
-| 3 | Mi jornada | Clock in, take a break and clock out | The time worked today is right | | |
+| 3 | Mi jornada | Clock in, clock out for a break, clock in again and clock out | The time worked today is right, without the break | | |
 | 4 | Carta y productos | Change the price of a dish and put it back | The web shows the new price in seconds | | |
 | 5 | Carta y productos | Mark a dish as sold out and then available | The web shows it, and lets it be ordered again | | |
 | 6 | Stock | Write down that a delivery came in | The quantity goes up, and the movement has a name | | |

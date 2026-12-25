@@ -1,6 +1,6 @@
 # Stock: from sale to sold out
 
-Checked against `make up` (core profile) on https://bp.localhost with `INVENTORY_RESERVE=on`. Owner sign-off is pending.
+Checked against `make up` (core profile) on https://bp.localhost with `INVENTORY_RESERVE=on`. The rules are mocked for Part 1 (DEMO, pendiente de confirmar): the owner has not approved them.
 
 ## Checklist
 

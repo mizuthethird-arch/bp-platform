@@ -103,6 +103,5 @@ docker compose -p bp-platform -f compose.yaml -f compose.telemetry.yaml --profil
 
 - The agreement with the client about a second venue (T263_03). It is a decision of the client.
 - Two venues in the same stack. `docs/multi-venue.md` lists what has to change first.
-- The week view of the reservations and the export of the guests of an event.
 - Payments, new tickets and sold-out dishes without network.
 - The texts of the new public pages in English and Portuguese need a review by a person.

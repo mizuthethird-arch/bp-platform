@@ -29,7 +29,7 @@ A ZIP with one JSON file for each part: `perfil`, `preferencias`, `consentimient
 | identity · `users` | The row, as a closed account with the id | Email (replaced by `erased-<id>@erased.invalid`), name, phone, password hash, provider links, pending email changes, all sessions |
 | customers | The count of orders of the customer and the request itself | Name, phone hash, last 3 digits, email, link to the account, usual items, preferences, consents, the name on the request |
 | ordering · `orders` | Amounts, lines, statuses and dates for 6 years (accounting) | `customer_name`, `customer_email`, `notes`, tracking token, link to the account, item notes |
-| payments | Amounts and methods for 6 years (accounting) | The label of the parts of a split bill, the saved cards |
+| payments | Amounts and methods for 6 years (accounting). The brand, last 4 digits and provider reference of the removed cards. See the demo periods | The label of the parts of a split bill. The saved cards are hidden and deleted at the provider |
 | notify | Nothing about the person | Contacts, consents, notifications, devices and WhatsApp opt-in |
 | growth | Ratings and used promo codes, without the customer | Stamp card and its movements, review requests, the comment of the ratings |
 | booking | Reservations, which are not linked to an account and go after 90 days | Waitlist entries |
@@ -39,7 +39,7 @@ A ZIP with one JSON file for each part: `perfil`, `preferencias`, `consentimient
 
 | Data | Service | Promised | What happens |
 | --- | --- | --- | --- |
-| Name and notes of an order | ordering | 30 days after it ends | Cleared once a day. Amounts, items and dates stay. An open order is never touched |
+| Name, email and notes of an order | ordering | 30 days after it ends | Cleared once a day. Amounts, items and dates stay. An open order is never touched |
 | Stored answers to a repeated order | ordering | None. They repeat the name | Deleted once a day after they expire (24 hours) |
 | Sessions and sign-in links | identity | 30 days after they end | Deleted once a day |
 | Sign-in attempts | identity | 12 months | Deleted once a day |
@@ -53,17 +53,24 @@ A ZIP with one JSON file for each part: `perfil`, `preferencias`, `consentimient
 | Published events | every service | 7 days | Deleted every hour |
 | Amounts of orders and payments, invoices and fiscal records | ordering, payments, fiscal | 6 years, never earlier | Nothing deletes them |
 
-The daily jobs of ordering, identity, ops and notify run with `RETENTION=on`. Before turning it on over old data, make a backup and count what it will change. The log of each run has the counts.
+The daily jobs of ordering, identity, ops, notify, customers, payments, growth and fiscal run with `RETENTION=on`. Before turning it on over old data, make a backup and count what it will change. The log of each run has the counts.
 
-## Open points
+## Demo periods
 
-Nothing deletes this data by age, because its period is missing or two rules contradict each other. The bar and its gestoría have to decide.
+**DEMO, pendiente de confirmar.** Part 1 uses these periods so that nothing waits for them. The real ones are a decision of phase 2.
 
-- **Guests in customers.** A guest who orders gets a customer record with name, email and hash of the phone. The rule is "while the account exists", but a guest has no account.
-- **Email of an order.** The notice gives 30 days to the name and the notes and says nothing of the email in `ordering.orders`.
-- **Names of former staff.** The rule was 12 months after they leave, but the working-time record of 4 years takes the names from identity, so they stay. Orders, payments, stock and purchases also keep the name of who did each thing.
-- **Gift cards.** The address and the message stay until the card expires, 2 years, and not only until it is sent.
-- **Files in `bp-exports`.** The links expire, but the accounting and report files stay.
+| Data | Service | Demo period | Setting |
+| --- | --- | --- | --- |
+| Record of a guest, who has no account | customers | 12 months after the last order | `GUEST_RETENTION_MONTHS` |
+| Email of an order | ordering | 30 days after it ends, with the name and the notes | None, in `src/application/retention.ts` |
+| Removed cards: brand, last 4 digits, provider reference | payments | 30 days after the provider deletes the card | `REMOVED_CARD_RETENTION_DAYS` |
+| Names of former staff | identity | 4 years after they leave, as the working-time record needs them | `STAFF_NAME_RETENTION_YEARS` |
+| Address and message of a gift card | growth | 30 days after it is used up or expires | `GIFT_MESSAGE_RETENTION_DAYS` |
+| Accounting files in `bp-exports` | fiscal | 7 days. The same period can be exported again | `EXPORT_RETENTION_DAYS` |
+
+The clean-up is off unless `RETENTION=on`. The examples of customers, payments, growth and fiscal leave it off, and the demo leaves it off in every service. The public privacy page already promises these periods, so turn it on before opening to the public.
+
+Orders, payments, stock and purchases also keep the name of who did each thing. No period covers those names yet.
 
 ## Retention times
 

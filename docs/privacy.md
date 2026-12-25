@@ -28,7 +28,7 @@ The full record of processing activities, with every service, is in [docs/legal/
 | `identity.auth_attempts` | Delete rows older than 12 months | Daily job in identity |
 | `ops.audit_log` | Delete rows older than 12 months | Daily job in ops |
 | `identity.sessions`, `identity.magic_links` | Delete 30 days after `expires_at` (or `revoked_at`) | Daily job in identity |
-| `ordering.orders` | Kept 6 years for accounting (Código de Comercio art. 30, LGT art. 66). 30 days after the order is collected, paid or cancelled, `customer_name`, `notes` and the notes of its lines are cleared. Ordering does not store the phone: customers keeps a hash and its last 3 digits | Daily job in ordering |
+| `ordering.orders` | Kept 6 years for accounting (Código de Comercio art. 30, LGT art. 66). 30 days after the order is collected, paid or cancelled, `customer_name`, `customer_email`, `notes` and the notes of its lines are cleared. Ordering does not store the phone: customers keeps a hash and its last 3 digits | Daily job in ordering |
 | `notify.notifications`, `notify.order_contacts` | Delete rows older than 90 days | Daily job in notify; the addresses in every tick of its worker |
 | Erased account | Personal fields removed within one month of the request | `customer.erasure_requested` flow below |
 

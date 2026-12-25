@@ -3,6 +3,7 @@ import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeF
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 
 let root = '';
 
@@ -65,8 +66,16 @@ describe('make scan', { timeout: 120_000 }, () => {
 });
 
 describe('the accepted images', () => {
+  const lines = readFileSync('security/accepted-images.txt', 'utf8').split(/\r?\n/).filter(Boolean);
+  const accepted = lines.map((line) => line.split(' ')[0]);
+
   it('are outside images with a review date and a reason, never our own', () => {
-    const lines = readFileSync('security/accepted-images.txt', 'utf8').split(/\r?\n/).filter(Boolean);
     for (const line of lines) expect(line).toMatch(/^(?!bp-)\S+ \d{4}-\d{2}-\d{2} \S+/);
+  });
+
+  it('are all used by a service of compose.yaml', () => {
+    const { services } = parse(readFileSync('compose.yaml', 'utf8')) as { services: Record<string, { image?: string }> };
+    const used = Object.values(services).map(({ image }) => image?.split('@')[0]);
+    for (const image of accepted) expect(used).toContain(image);
   });
 });
