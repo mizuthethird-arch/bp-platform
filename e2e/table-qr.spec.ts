@@ -108,7 +108,7 @@ test('a guest scans the QR of table 4, orders from the table and the console sho
     await expect(add).toBeVisible({ timeout: 8000 });
     await add.click();
     await guest.locator('[data-island="cart"] a').click();
-    await expect(guest.getByText('Para la mesa 4')).toBeVisible();
+    await expect(guest.getByRole('heading', { name: 'Para la mesa 4' })).toBeVisible();
     await expect(guest.getByText('Hora de recogida')).toHaveCount(0);
     await expect(guest.getByText('Pago al recoger')).toHaveCount(0);
 

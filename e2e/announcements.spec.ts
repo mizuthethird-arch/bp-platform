@@ -113,7 +113,7 @@ test('an archived announcement leaves the web and stays in the archive of the pa
   await panel.getByRole('button', { name: 'Archivar anuncio' }).click();
   await expect(panel.getByText('Anuncio archivado.')).toBeVisible();
   await expect(switchOf(panel, text)).toHaveCount(0);
-  await panel.getByRole('button', { name: 'Ver archivados' }).click();
+  await panel.getByRole('button', { name: 'Ver archivados' }).first().click();
   await expect(panel.getByRole('listitem').filter({ hasText: text })).toContainText('Archivado el');
 
   await textsReadBy(page, () => page.goto('/'));
