@@ -31,16 +31,20 @@ A mock is a value, never an act. Nobody has signed, approved or confirmed anythi
 | Script | What is empty | Task |
 | --- | --- | --- |
 | The 27 tasks of the panel, `panel-walkthrough.md` | The results and the signature of the owner | T219_02, T219_03 |
-| The demo from start to end, `demo-script.md`, and the sign-off sheet, `part1-signoff.md` | The remarks, the date and the signatures | T290 |
+| The demo from start to end, `demo-script.md` | The remarks of the client | T290 |
+| Sign-off of Part 1 by the client, [`part1-signoff.md`](part1-signoff.md). Not signed | The remarks, the names, the date and the signatures | T290 |
 
 ## Decisions of phase 2
 
 | Decision | How |
 | --- | --- |
-| Archive the old backend repo (T291_03) | The command below. It makes the repo read-only, and it can be undone in its settings |
 | Update the demo with the last changes | After the showing to the client. Set `POLICY_VERSION=2027-01` in its `env/customers.env` and keep `RETENTION=off` |
 | On 2027-02-01, look again at the outside images and at the law on digital working-time records | `docs/security/asvs-l1.md`, and `docs/legal.md` of bp-staffing |
 
+## Done
+
+The old backend repo was archived on 2026-12-25, after the owner of the project said yes (T291_03). Nothing was deleted. It is read-only, and this command undoes it:
+
 ```powershell
-gh repo archive mizuthethird-arch/dasboard-backend-bar-praza-project --yes
+gh repo unarchive mizuthethird-arch/dasboard-backend-bar-praza-project --yes
 ```
