@@ -1,6 +1,6 @@
 # The real menu of the bar
 
-`menu.csv` is not here yet: the bar has not given its menu. Until then the stack shows the demo menu of `seed/demo/menu.csv`, which is an example and not the carta of the bar.
+`menu.csv` is not here yet: the bar has not given its menu. Until then the stack shows the demo menu of `seed/demo/menu.csv`, which is an example and not the carta of the bar. Its allergen sheet comes out marked as a demo. **DEMO, pendiente de confirmar.**
 
 ## How to fill it
 

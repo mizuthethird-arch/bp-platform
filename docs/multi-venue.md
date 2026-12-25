@@ -2,6 +2,8 @@
 
 What the platform needs to serve a second bar. Nothing here is built. The bar has not decided whether it wants it, and that agreement is still open.
 
+**DEMO, pendiente de confirmar.** Part 1 assumes one bar. For a second one it takes the recommendation below, a stack per venue.
+
 ## How the venue is used today
 
 - Every service with a database reads one `VENUE_ID` when it starts and works for that venue only. No request chooses a venue.

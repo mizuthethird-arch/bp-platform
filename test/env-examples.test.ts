@@ -68,6 +68,19 @@ describe('env/<service>.env.example', () => {
     expect(variables(service)).toContain('RETENTION=on');
   });
 
+  it.each([
+    ['customers', 'GUEST_RETENTION_MONTHS=12'],
+    ['payments', 'REMOVED_CARD_RETENTION_DAYS=30'],
+    ['fiscal', 'EXPORT_RETENTION_DAYS=7'],
+    ['growth', 'GIFT_MESSAGE_RETENTION_DAYS=30'],
+  ])('%s has the demo period %s and leaves the clean-up off', (service, period) => {
+    expect(variables(service)).toEqual(expect.arrayContaining([period, 'RETENTION=off']));
+  });
+
+  it('identity keeps the names of former staff for 4 years', () => {
+    expect(variables('identity')).toContain('STAFF_NAME_RETENTION_YEARS=4');
+  });
+
   it('gives every service the gateway internal key', () => {
     for (const service of SERVICES) expect(variables(service)).toContain('GATEWAY_INTERNAL_KEY_FILE=/run/secrets/gateway_internal_key');
   });

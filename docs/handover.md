@@ -155,11 +155,13 @@ Names that end in `_FILE` hold the path of a secret of section 2, not its value.
 | `DB_PASSWORD_FILE` | Database password file (Docker secret db_password_booking) | booking, catalog, channels, content, customers, fiscal, growth, hardware, identity, intel, inventory, notify, ops, ordering, payments, procurement, reports, staffing, venue |
 | `DB_PORT` | MySQL port | booking, catalog, channels, content, customers, fiscal, growth, hardware, identity, intel, inventory, notify, ops, ordering, payments, procurement, reports, staffing, venue |
 | `DB_USER` | This service's own database user | booking, catalog, channels, content, customers, fiscal, growth, hardware, identity, intel, inventory, notify, ops, ordering, payments, procurement, reports, staffing, venue |
+| `EXPORT_RETENTION_DAYS` | Days that an accounting file is kept. DEMO, pendiente de confirmar | fiscal |
 | `FIXTURES_URL` | Football fixtures mock | intel |
 | `GATEWAY_INTERNAL_KEY_FILE` | Gateway internal key file, shared by the gateway and every service (Docker secret) | every service |
 | `GIFT_CARD_CODE_SECRET_FILE` | Key that encrypts the codes of the gift cards (Docker secret) | growth |
 | `GIFT_CARD_CODES_PER_IP_PER_MINUTE` | Codes one client address may try per minute; high here for the same reason | growth |
 | `GIFT_CARD_ORDERS_PER_IP_PER_MINUTE` | Gift cards one client address may order per minute; high here because the local stack gets every test from one address | growth |
+| `GIFT_MESSAGE_RETENTION_DAYS` | Days that the message of a gift card is kept after it is used up or expires. DEMO, pendiente de confirmar | growth |
 | `GOOGLE_BUSINESS_URL` | The bar in Google Business, answered by WireMock | venue |
 | `GOOGLE_CLIENT_ID` | Google client id, also the audience of the mock's ID tokens | identity |
 | `GOOGLE_CLIENT_SECRET` | Dev-only secret: the mock accepts any value. P20 stores the real one as a cloud secret | identity |
@@ -167,6 +169,7 @@ Names that end in `_FILE` hold the path of a secret of section 2, not its value.
 | `GOOGLE_REDIRECT_URI` | Page of the panel that Google sends the person back to. Google refuses the code when it is not the same here | identity |
 | `GOOGLE_REVIEW_URL` | Page of Google where a customer writes a review of the bar | growth |
 | `GROWTH_URL` | Growth, which gives the stamps, codes and ratings of a customer for the export | customers, ordering |
+| `GUEST_RETENTION_MONTHS` | Months that the record of a guest is kept after the last order. DEMO, pendiente de confirmar | customers |
 | `IDENTITY_URL` | Where booking gets its service tokens | booking, channels, content, customers, growth, intel, notify, ops, ordering, payments, procurement, reports, staffing, venue |
 | `INSTAGRAM_URL` | The Instagram account of the bar, answered by WireMock | content |
 | `INVENTORY_RESERVE` | Stock step of the order saga: on asks bp-inventory to hold the recipes of the order, off reserves at once | ordering |
@@ -221,9 +224,10 @@ Names that end in `_FILE` hold the path of a secret of section 2, not its value.
 | `QR_READS_PER_IP_PER_MINUTE` | QR reads one client address may do per minute; the local stack gets every test from one address, so it is high | booking |
 | `RABBITMQ_URL` | RabbitMQ on vhost bp with this service's dev-only broker user | every service |
 | `RATE_LIMIT_PER_MINUTE` | Requests per minute and IP in each route group | gateway |
+| `REMOVED_CARD_RETENTION_DAYS` | Days that a removed card is kept after the provider deletes it. DEMO, pendiente de confirmar | payments |
 | `REPORTS_URL` | Reports, for the units sold | intel |
 | `RESERVATION_CAPACITY` | People the bar takes in reservations at the same time | booking |
-| `RETENTION` | Daily clean-up of old personal data: on or off (docs/privacy/retention.md) | identity, notify, ops, ordering |
+| `RETENTION` | Daily clean-up of old personal data: on or off (docs/privacy/retention.md) | customers, fiscal, growth, identity, notify, ops, ordering, payments |
 | `ROUTE_OVERRIDES` | Prefixes moved to another upstream without editing the table, such as /venue=venue | gateway |
 | `ROUTE_TABLE` | Route table mounted from gateway/routes.yaml | gateway |
 | `S3_ACCESS_KEY` | Dev-only key of the fiscal identity in seaweedfs/s3.json | fiscal, ops, procurement |
@@ -242,6 +246,7 @@ Names that end in `_FILE` hold the path of a secret of section 2, not its value.
 | `SERVICE_NAME` | Service name used in logs and traces | every service |
 | `SMS_AUTH_TOKEN_FILE` | Key that signs the SMS receipts (Docker secret) | notify |
 | `SMS_URL` | Twilio Messages, answered by WireMock | notify |
+| `STAFF_NAME_RETENTION_YEARS` | Years that the name of former staff is kept, for the working-time record. DEMO, pendiente de confirmar | identity |
 | `SUBMIT_POLL_MS` | Milliseconds between two rounds that send pending records to the AEAT | fiscal |
 | `SWEEP_MS` | How often waiting erasures are checked, in ms (the local stack checks fast so the walkthrough is short) | customers |
 | `TRUST_PROXY` | Two reverse proxies (Caddy, then the gateway) in front of identity | identity |

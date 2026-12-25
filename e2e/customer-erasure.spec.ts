@@ -112,7 +112,7 @@ test('deleting the account erases the personal data in every service and closes 
   const owner = await staff(browser);
   const { page, email } = await customer(browser);
   await api(page, 'PATCH', '/me/preferences', { language: 'gl' });
-  await api(page, 'POST', '/me/consents', { kind: 'privacy', granted: true, policy_version: '2026-12', source: 'pwa' });
+  await api(page, 'POST', '/me/consents', { kind: 'privacy', granted: true, policy_version: '2027-01', source: 'pwa' });
   const orderId = await placeOrder(page, 'Ana Borrada');
   await collect(owner, orderId);
   expect((await api(owner, 'GET', `/orders/${orderId}`)).body['customer_name']).toBe('Ana Borrada');

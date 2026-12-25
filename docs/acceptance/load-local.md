@@ -2,7 +2,7 @@
 
 `make load` sends the traffic of a busy Saturday for 3 minutes, and `make load x=3` sends 3 times as much. Both run in the `load` job of `.github/workflows/system.yml` and fail when the target is missed.
 
-**Assumed peak, not confirmed by the owner yet:** 120 orders an hour, 300 menu views a minute and 3 consoles open.
+**DEMO, pendiente de confirmar.** Peak used for Part 1: 120 orders an hour, 300 menu views a minute and 3 consoles open.
 
 **Target:** 95 of 100 requests answered in less than 500 ms, no server error and no request left out.
 
