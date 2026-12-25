@@ -100,3 +100,23 @@ test('an announcement shows on the home page in both languages only while it is 
     await deleteAnnouncements(panel, stamp);
   }
 });
+
+test('an archived announcement leaves the web and stays in the archive of the panel', async ({ browser }) => {
+  const panel = await owner(browser);
+  const page = await visitor(browser);
+  const text = `Fiesta de la vendimia ${Date.now()}`;
+  await panel.goto('/contenido/anuncios');
+  await createAnnouncement(panel, text, `Gl ${text}`, true);
+  expect(await textsReadBy(page, () => page.goto('/'))).toContain(text);
+
+  await panel.getByRole('button', { name: `Archivar: ${text}`, exact: true }).click();
+  await panel.getByRole('button', { name: 'Archivar anuncio' }).click();
+  await expect(panel.getByText('Anuncio archivado.')).toBeVisible();
+  await expect(switchOf(panel, text)).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Ver archivados' }).click();
+  await expect(panel.getByRole('listitem').filter({ hasText: text })).toContainText('Archivado el');
+
+  await textsReadBy(page, () => page.goto('/'));
+  expect(await textsReadBy(page, () => page.reload())).not.toContain(text);
+  await expect(page.getByText(text)).toHaveCount(0);
+});

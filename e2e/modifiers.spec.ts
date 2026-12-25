@@ -242,3 +242,46 @@ test('a guest and a kitchen account cannot change modifiers or combos', async ({
     expect((await api(kitchen, method, path, body)).status).toBe(403);
   }
 });
+
+test('a new combo and the allergens of a new option reach the public carta without building it again', async ({ browser }) => {
+  const PUBLIC = 'https://public.bp.localhost';
+  await withChoices(browser, async ({ owner, dish }) => {
+    const groups = [
+      {
+        name: 'Extra',
+        min_choices: 0,
+        max_choices: 1,
+        modifiers: [{ name: 'Con queso', price_delta_cents: 100, allergens: [{ code: 'leche', may_contain: false }] }],
+      },
+    ];
+    const saved = await api(owner, 'PUT', `/products/${dish.id}/modifiers`, { groups });
+    expect(saved.status, JSON.stringify(saved.body)).toBe(200);
+    const name = `Menú de Nadal ${randomUUID().slice(0, 8)}`;
+    const combo = {
+      name,
+      price_cents: 2500,
+      days: EVERY_DAY,
+      starts_at: '00:00',
+      ends_at: '23:59',
+      starts_on: '2020-01-01',
+      ends_on: '2099-12-31',
+      translations: { en: { name: `${name} EN`, courses: ['Starter'] } },
+      courses: [{ name: 'Primero', options: [{ variant_id: dish.variants[0]?.id, price_delta_cents: 0 }] }],
+    };
+    const created = await api(owner, 'POST', '/bundles', combo);
+    expect(created.status, JSON.stringify(created.body)).toBe(200);
+    try {
+      const guest = await (await browser.newContext()).newPage();
+      await guest.goto(`${PUBLIC}/carta`);
+      await expect(guest.locator('[data-bundle]').filter({ hasText: name })).toContainText('Del 1 ene al 31 dic');
+      await expect(guest.locator(`[data-dish="${dish.id}"] [data-allergens~="leche"]`).first()).toBeAttached();
+      await guest.goto(`${PUBLIC}/en/carta`);
+      const translated = guest.locator('[data-bundle]').filter({ hasText: `${name} EN` });
+      await expect(translated).toContainText('Starter');
+      await expect(translated).toContainText('From 1 Jan to 31 Dec');
+    } finally {
+      const hidden = await api(owner, 'PUT', `/bundles/${created.body['id']}`, { ...combo, is_active: false });
+      expect(hidden.status).toBe(200);
+    }
+  });
+});

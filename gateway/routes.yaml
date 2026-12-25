@@ -41,6 +41,8 @@ routes:
   - { prefix: /tables/*/qr, upstream: booking, auth: staff, exact: true, methods: [POST] }
   - { prefix: /qr/*, upstream: booking, auth: pub, exact: true, methods: [GET] }
   - { prefix: /qr/*/orders, upstream: ordering, auth: pub, exact: true, methods: [POST] }
+  - { prefix: /qr/*/bill, upstream: ordering, auth: pub, exact: true, methods: [GET] }
+  - { prefix: /qr/*/calls, upstream: ordering, auth: pub, exact: true, methods: [POST] }
   - { prefix: /demo-codes, upstream: venue, auth: staff }
   - { prefix: /timeclock, upstream: staffing, auth: staff }
   # Text drafts and the followed teams of the forecast. The forecast itself is a report.
