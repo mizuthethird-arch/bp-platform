@@ -1,10 +1,26 @@
 # Sign-off of Part 1
 
-**Not signed.** The session with the client has not taken place. This sheet is ready for it; fill it in during the session and never before. Part 1 does not wait for it.
+**DEMO, pendiente de confirmar**
+
+**The client has not signed.** The session with the client has not taken place. This sheet is ready for it; fill it in during the session and never before. Part 1 does not wait for it.
+
+## What Part 1 delivers
+
+Everything runs on one computer, with example data and simulated providers.
+
+| Part | What it does |
+| --- | --- |
+| Public web | Menu with allergens, orders to pick up or from the table, reservations, events and legal pages, in Spanish, Galician, English and Portuguese |
+| Console and kitchen | Orders arrive live, move through the kitchen, are paid and are delivered |
+| Owner panel | Menu, opening hours, stock, purchases, reservations, team, working time, reports and settings |
+| Services behind them | One service per area behind one gateway. The first backend is no longer used, see `../strangler.md` |
+| Checks and papers | Browser tests, load test, security review, playbooks and `../handover.md` |
+
+Proof: [the latest full run of the browser tests on `dev`](https://github.com/mizuthethird-arch/bp-platform/actions/runs/51792295892), on 2026-12-25, commit `58a7f30`: 347 tests passed and none failed.
 
 ## 1. The demo
 
-Follow `demo-script.md` from start to end. Date: ____________ People: ____________________________
+Follow [the demo script](demo-script.md) from start to end. Date: ____________ People: ____________________________
 
 | Part of the script | Seen and accepted | Remark |
 | --- | --- | --- |
@@ -41,6 +57,8 @@ Each remark becomes a task. A remark without a task stays open.
 | | | | |
 
 ## 5. Start of Part 2
+
+Part 2 has not started. The owner of the project, Mizu, decides when it starts.
 
 To mark by the client, not before:
 
