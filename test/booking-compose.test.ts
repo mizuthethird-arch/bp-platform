@@ -83,9 +83,11 @@ describe('booking at the gateway', () => {
     ]);
   });
 
-  it('sends the orders of a QR to ordering', () => {
+  it('sends the orders, the bill and the calls of a QR to ordering', () => {
     expect(table.routes.filter((route) => route.prefix.startsWith('/qr/') && route.upstream !== 'booking')).toEqual([
       { prefix: '/qr/*/orders', upstream: 'ordering', auth: 'pub', exact: true, methods: ['POST'] },
+      { prefix: '/qr/*/bill', upstream: 'ordering', auth: 'pub', exact: true, methods: ['GET'] },
+      { prefix: '/qr/*/calls', upstream: 'ordering', auth: 'pub', exact: true, methods: ['POST'] },
     ]);
   });
 

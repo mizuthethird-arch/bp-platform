@@ -90,7 +90,7 @@ async function carta(page: Page): Promise<void> {
 test('the carta shows prices, allergens with names, tabs and the demo banner', async ({ page }) => {
   await carta(page);
   await expect(page.locator('.dish-price').first()).toContainText('€');
-  await expect(page.locator('.cat-tabs a').first()).toBeVisible();
+  await expect(page.locator('.cat-tabs a:not([hidden])').first()).toBeVisible();
   await expect(page.locator('.dish-allergens').first()).toContainText(/Alérgenos/);
   await expect(page.locator('.status-banners .banner').first()).toContainText('CARTA DE PRUEBA');
   await expect(page.locator('details.sheet').first()).toBeVisible();

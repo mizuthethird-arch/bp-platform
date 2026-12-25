@@ -3,6 +3,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { ensureOpenShift } from './helpers/shift.ts';
 import { keepBarOpen } from './helpers/open-all-day.ts';
 import { closeContexts } from './helpers/close-contexts.ts';
+import { openConsole } from './helpers/console.ts';
 
 test.afterEach(closeContexts);
 
@@ -107,7 +108,7 @@ test('a guest scans the QR of table 4, orders from the table and the console sho
     await expect(add).toBeVisible({ timeout: 8000 });
     await add.click();
     await guest.locator('[data-island="cart"] a').click();
-    await expect(guest.getByText('Para la mesa 4')).toBeVisible();
+    await expect(guest.getByRole('heading', { name: 'Para la mesa 4' })).toBeVisible();
     await expect(guest.getByText('Hora de recogida')).toHaveCount(0);
     await expect(guest.getByText('Pago al recoger')).toHaveCount(0);
 
@@ -174,6 +175,51 @@ test('a table order is refused while orders are paused, and when it names its ow
         .toEqual([409, 'not_accepting_orders']);
     } finally {
       expect((await api(staff, 'DELETE', '/venue/pause')).status).toBe(200);
+    }
+  });
+});
+
+test('a table sees its running bill and calls the staff, and the console shows each call until it is attended', async ({
+  browser,
+}) => {
+  await withTableFour(browser, async (staff, tableId) => {
+    const token = await createQr(staff, tableId);
+    const guest = await visitor(browser);
+    const order = await orderBody(guest);
+    expect((await api(guest, 'POST', `/qr/${token}/orders`, order)).status).toBe(201);
+    const bill = await api(guest, 'GET', `/qr/${token}/bill`);
+    expect(bill.status, JSON.stringify(bill.body)).toBe(200);
+    expect(bill.body).toMatchObject({ table_label: '4' });
+    expect(bill.body['total_cents']).toBeGreaterThan(bill.body['paid_cents']);
+
+    await openConsole(staff);
+    await guest.goto(`${PUBLIC}/carta#mesa=${token}`);
+    await expect(guest.getByText('Ya en la mesa')).toBeVisible();
+    await expect(guest.getByText(bill.body['lines'][0].name).first()).toBeVisible();
+
+    await guest.getByRole('button', { name: 'Llamar al camarero' }).click();
+    await expect(guest.getByText('Aviso enviado')).toBeVisible();
+    const waiter = staff.getByRole('button', { name: 'Atendido: Mesa 4: llama al camarero' });
+    await expect(waiter).toBeVisible({ timeout: 10_000 });
+    await guest.getByRole('button', { name: 'Pedir la cuenta' }).click();
+    await expect(guest.getByText('Te traemos la cuenta')).toBeVisible();
+    await expect(staff.getByRole('button', { name: 'Atendido: Mesa 4: pide la cuenta' })).toBeVisible({ timeout: 10_000 });
+    await waiter.click();
+    await expect(waiter).toBeHidden();
+  });
+});
+
+test('a dead or a forged QR gives no bill and no call', async ({ browser }) => {
+  await withTableFour(browser, async (staff, tableId) => {
+    const old = await createQr(staff, tableId);
+    await createQr(staff, tableId);
+    const guest = await visitor(browser);
+    for (const [token, refusal] of [
+      [old, [410, 'qr_rotated']],
+      [randomUUID().replaceAll('-', ''), [404, 'not_found']],
+    ] as const) {
+      expect(outcome(await api(guest, 'GET', `/qr/${token}/bill`))).toEqual(refusal);
+      expect(outcome(await api(guest, 'POST', `/qr/${token}/calls`, { kind: 'waiter' }))).toEqual(refusal);
     }
   });
 });
